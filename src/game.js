@@ -47,10 +47,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.running = false;
       this.gameOver = false;
       this.showAiDebug = false;
-      this.isSplitScreen = false;
 
       this.player = null;
-      this.player2 = null;
       this.mallCop = null;
       this.rivals = [];
       this.activeRival = null;
@@ -65,8 +63,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.koDecals = [];
 
       this.cam = { x: 1500, y: 1100, shake: 0, zoom: 1 };
-      this.cam1 = { x: 1000, y: 1100, shake: 0, zoom: 0.96 };
-      this.cam2 = { x: 2000, y: 1100, shake: 0, zoom: 0.96 };
 
       this.hitstop = 0;
       this.score = 0;
@@ -439,7 +435,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // Launch TOP-DOWN OPEN-WORLD CITY MODE!
       this.sideEngine.active = false;
-      this.isSplitScreen = false;
       const spots = [...this.world.spawnPoints].sort(() => Math.random() - 0.5);
       const p1Spot = spots[0];
 
@@ -452,7 +447,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         y: p1Spot.y,
         specialName: SG.currentLang === 'tr' ? p1Tpl.specialNameTr : p1Tpl.specialNameEn
       });
-      this.player2 = null;
 
       this.rivals = [];
       const usedSpots = spots.filter((s) => s !== p1Spot);
