@@ -16,7 +16,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   'use strict';
 
   const STAGE_W = 5000;
-  const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
 
   class SideFighterEngine {
@@ -27,7 +26,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
-      this.splitCrack = 0;
 
       this.p1 = null;
       this.p2 = null;
@@ -162,8 +160,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         // AI state
         aiState: SG.AI_STATES.WANDER,
-        aiDecisionTimer: 0.6,
-        aiDistractTimer: 0
+        aiDecisionTimer: 0.6
       };
     }
 
@@ -853,7 +850,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       const absDx = Math.abs(dx);
 
       if (!this.merged) {
-        // AI walks LEFT (or toward player's floor/position!) while occasionally getting distracted!
         r.blocking = false;
         r.crouching = false;
 
