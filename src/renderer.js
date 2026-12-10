@@ -1,7 +1,7 @@
 /**
  * Street Grudge v3 — Cel-Shaded Comic-Book 2D Top-Down Renderer
  * Adds: Dynamic Day/Sunset/Evening Lighting, Comic Speedlines, Kiosks, Pigeons,
- * Street Weapons, KO Chalk Decals, Segway Mall Cop, and 2P Split-Screen!
+ * Street Weapons, KO Chalk Decals, and Segway Mall Cop.
  */
 window.StreetGrudge = window.StreetGrudge || {};
 
@@ -24,32 +24,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(0, 0, vw, vh);
 
-      if (game.running && game.mode === '2p' && game.isSplitScreen) {
-        const halfW = Math.floor(vw / 2);
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, halfW, vh);
-        ctx.clip();
-        this.renderWorldViewport(ctx, game, game.cam1, 0, 0, halfW, vh);
-        this.drawViewportBadge(ctx, 14, vh - 36, 'P1 CAM', '#ffe135', '#dc2626');
-        ctx.restore();
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(halfW, 0, vw - halfW, vh);
-        ctx.clip();
-        this.renderWorldViewport(ctx, game, game.cam2, halfW, 0, vw - halfW, vh);
-        this.drawViewportBadge(ctx, vw - 98, vh - 36, 'P2 CAM', '#38bdf8', '#1d4ed8');
-        ctx.restore();
-
-        ctx.fillStyle = '#111111';
-        ctx.fillRect(halfW - 3, 0, 6, vh);
-        ctx.fillStyle = '#ffe135';
-        ctx.fillRect(halfW - 1, 0, 2, vh);
-      } else {
-        this.renderWorldViewport(ctx, game, game.cam, 0, 0, vw, vh);
-      }
+      this.renderWorldViewport(ctx, game, game.cam, 0, 0, vw, vh);
 
       // Dynamic Time-of-Day Atmosphere (Morning -> Golden Sunset -> Neon Dusk!)
       this.drawTimeOfDayOverlay(ctx, vw, vh, game.dayMinutes);
@@ -60,7 +35,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       if (game.running && game.player) {
-        if (game.mode === '1p') this.drawOffscreenRivalPointers(ctx, game);
         this.drawMinimap(game);
       }
 
@@ -108,19 +82,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.stroke();
       }
       ctx.restore();
-    }
-
-    drawViewportBadge(ctx, x, y, label, bg, fg) {
-      ctx.fillStyle = bg;
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 2.5;
-      ctx.fillRect(x, y, 82, 24);
-      ctx.strokeRect(x, y, 82, 24);
-      ctx.fillStyle = fg;
-      ctx.font = '900 13px Impact, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, x + 41, y + 17);
-      ctx.textAlign = 'left';
     }
 
     drawSubwayExpressTransition(ctx, vw, vh, timer) {
@@ -174,7 +135,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       for (const r of game.rivals) this.drawFighter(ctx, r, game.showAiDebug);
       if (game.mallCop && !game.mallCop.ko) this.drawFighter(ctx, game.mallCop, game.showAiDebug);
-      if (game.player2) this.drawFighter(ctx, game.player2, game.showAiDebug);
       if (game.player) this.drawFighter(ctx, game.player, game.showAiDebug);
 
       this.drawProjectiles(ctx, game.projectiles);
@@ -970,7 +930,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     drawSpeechBubbles(ctx, game) {
-      const speakers = [game.player, game.player2, game.mallCop, ...game.rivals, ...game.pedestrians]
+      const speakers = [game.player, game.mallCop, ...game.rivals, ...game.pedestrians]
         .filter((s) => s && s.speechTimer > 0 && s.speech);
       ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
       for (const s of speakers) {
@@ -1016,35 +976,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.strokeText(pp.text, 0, 0);
         ctx.fillStyle = pp.color;
         ctx.fillText(pp.text, 0, 0);
-        ctx.restore();
-      }
-    }
-
-    drawOffscreenRivalPointers(ctx, game) {
-      const margin = 52;
-      for (const r of game.rivals) {
-        if (r.ko || r.aiState === SG.AI_STATES.CALMED) continue;
-        const sx = (r.x - game.cam.x) * game.cam.zoom + game.viewW / 2;
-        const sy = (r.y - game.cam.y) * game.cam.zoom + game.viewH / 2;
-        if (sx > 20 && sx < game.viewW - 20 && sy > 20 && sy < game.viewH - 20) continue;
-
-        const dist = Math.hypot(r.x - game.player.x, r.y - game.player.y);
-        if (dist > 1150) continue;
-
-        const ang = Math.atan2(sy - game.viewH / 2, sx - game.viewW / 2);
-        const px = Math.max(margin, Math.min(game.viewW - margin, game.viewW / 2 + Math.cos(ang) * (game.viewW * 0.44)));
-        const py = Math.max(105, Math.min(game.viewH - margin, game.viewH / 2 + Math.sin(ang) * (game.viewH * 0.40)));
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(ang);
-        ctx.fillStyle = dist < 500 ? '#ef4444' : '#f97316';
-        ctx.strokeStyle = '#111';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(14, 0); ctx.lineTo(-9, -9); ctx.lineTo(-5, 0); ctx.lineTo(-9, 9);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
         ctx.restore();
       }
     }
@@ -1101,15 +1032,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         mctx.beginPath();
         mctx.arc(game.mallCop.x * sx, game.mallCop.y * sy, 3.8, 0, Math.PI * 2);
         mctx.fill();
-      }
-
-      if (game.player2) {
-        mctx.fillStyle = '#38bdf8';
-        mctx.strokeStyle = '#111';
-        mctx.lineWidth = 1.5;
-        mctx.beginPath();
-        mctx.arc(game.player2.x * sx, game.player2.y * sy, 4.4, 0, Math.PI * 2);
-        mctx.fill(); mctx.stroke();
       }
 
       if (game.player) {
