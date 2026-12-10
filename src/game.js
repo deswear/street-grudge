@@ -81,14 +81,44 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.subwayOverlayTimer = 0;
       this.speedlineTimer = 0;
 
+      this.applyTrustedPreferences();
       this.resize();
       this.renderFighterPicker();
       this.bindEvents();
+      this.selectMode(this.mode);
+      this.syncAudioButtons();
       this.syncLanguageUI();
       this.initPreviewScene();
 
       this.lastTime = performance.now();
       requestAnimationFrame((ts) => this.loop(ts));
+    }
+
+    applyTrustedPreferences() {
+      try {
+        const settings = SEC.readSettings(SEC.getSafeStorage());
+        if (settings.lang === 'tr' || settings.lang === 'en') SG.currentLang = settings.lang;
+        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown') {
+          this.mode = settings.mode;
+        }
+        if (settings.fighter >= 0 && settings.fighter <= 3) this.selectedFighterIdx = settings.fighter;
+        this.sfx.muted = settings.muted === true;
+        this.sfx.musicEnabled = settings.music !== false;
+        const search = (typeof location !== 'undefined' && location && typeof location.search === 'string')
+          ? location.search
+          : '';
+        const launch = SEC.readLaunchQuery(search);
+        if (launch.lang) SG.currentLang = launch.lang;
+      } catch (_) {
+        /* Corrupt storage or a hostile query string must not stop the game from booting. */
+      }
+    }
+
+    syncAudioButtons() {
+      const mute = document.getElementById('btnMute');
+      const music = document.getElementById('btnMusic');
+      if (mute) mute.textContent = this.sfx.muted ? 'SFX: OFF' : 'SFX: ON';
+      if (music) music.textContent = this.sfx.musicEnabled ? 'BGM: ON' : 'BGM: OFF';
     }
 
     resize() {
@@ -129,6 +159,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         btn.addEventListener('click', () => {
           this.selectedFighterIdx = idx;
           this.renderFighterPicker();
+          this.persistSettings();
         });
         frag.appendChild(btn);
       });
@@ -198,9 +229,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       // Mode selectors
-      document.getElementById('btnModeSF1P').addEventListener('click', () => this.selectMode('sf1p'));
-      document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p'));
-      document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown'));
+      document.getElementById('btnModeSF1P').addEventListener('click', () => this.selectMode('sf1p', true));
+      document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p', true));
+      document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown', true));
 
       document.getElementById('btnStartGame').addEventListener('click', () => {
         this.sfx.unlock();
@@ -258,12 +289,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       });
     }
 
-    selectMode(m) {
+    selectMode(m, persist) {
       this.mode = m;
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       document.getElementById('btnModeSF2P').classList.toggle('mode-active', m === 'sf2p');
       document.getElementById('btnModeTopDown').classList.toggle('mode-active', m === 'topdown');
       this.updateControlsLegend();
+      if (persist) this.persistSettings();
     }
 
     renderControlsLegend(container) {
@@ -337,12 +369,28 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     toggleMute() {
       this.sfx.muted = !this.sfx.muted;
-      document.getElementById('btnMute').textContent = this.sfx.muted ? 'SFX: OFF' : 'SFX: ON';
+      this.syncAudioButtons();
+      this.persistSettings();
     }
 
     toggleMusic() {
       this.sfx.musicEnabled = !this.sfx.musicEnabled;
-      document.getElementById('btnMusic').textContent = this.sfx.musicEnabled ? 'BGM: ON' : 'BGM: OFF';
+      this.syncAudioButtons();
+      this.persistSettings();
+    }
+
+    persistSettings() {
+      try {
+        SEC.writeSettings(SEC.getSafeStorage(), {
+          lang: SG.currentLang,
+          muted: this.sfx.muted,
+          music: this.sfx.musicEnabled,
+          mode: this.mode,
+          fighter: this.selectedFighterIdx
+        });
+      } catch (_) {
+        /* Storage may be unavailable in a sandboxed or file:// window. */
+      }
     }
 
     toggleAiDebug() {
@@ -354,6 +402,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       SG.currentLang = SG.currentLang === 'en' ? 'tr' : 'en';
       this.syncLanguageUI();
       this.renderFighterPicker();
+      this.persistSettings();
     }
 
     syncLanguageUI() {

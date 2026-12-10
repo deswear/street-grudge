@@ -142,12 +142,14 @@ canvas#gameCanvas {
 .bar-trail {
   position: absolute;
   top: 0; bottom: 0;
+  width: 100%;
   background: #fb923c;
   transition: width 0.3s ease;
 }
 .bar-fill-hp {
   position: absolute;
   top: 0; bottom: 0;
+  width: 100%;
   background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
 }
 .bar-align-right { right: 0; }
@@ -195,9 +197,12 @@ canvas#gameCanvas {
 .grudge-fill {
   position: absolute;
   top: 0; bottom: 0; left: 0;
+  width: 100%;
   background-color: #ef4444;
   transition: background-color 0.2s;
 }
+#rivalGrudgeFill { background-color: #f97316; }
+#rivalZoneHint { color: #fde047; font-size: 10px; }
 .grudge-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -607,6 +612,21 @@ canvas#gameCanvas {
   font-size: 12px;
   cursor: pointer;
 }
+.touch-punch { background: #facc15; color: #111; }
+.touch-kick { background: #fb923c; color: #111; }
+.touch-spec { background: #ef4444; color: #fff; }
+.touch-dash { background: #38bdf8; color: #111; }
+.touch-parry { background: #a855f7; color: #fff; }
+.touch-yell { background: #4ade80; color: #111; }
+
+.hi-score-label { font-size: 11px; color: #b91c1c; }
+.pick-label { margin-top: 10px; font-size: 11px; color: #1e293b; }
+.meta-note { font-size: 11px; color: #475569; }
+.end-badge { display: inline-block; margin-bottom: 8px; }
+.end-title { margin: 0; font-size: 38px; }
+.end-quote { font-style: italic; }
+.end-reason { margin-top: 10px; font-size: 11px; color: #475569; }
+.play-again-btn { width: 100%; margin-top: 14px; }
 
 @media (max-width: 760px) {
   .cards-grid { grid-template-columns: 1fr; }
@@ -631,6 +651,7 @@ canvas#gameCanvas {
 }
 .super-fill {
   height: 100%;
+  width: 0%;
   background: #38bdf8;
   transition: width 0.12s linear;
 }

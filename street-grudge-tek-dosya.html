@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UQrGk78i4YKCR0cv22bJ9MGWLz/2AnI95zH7pDRRhmc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CJrZi68nO3uH5hHlwNHeP8zj3WHjbA8HNQSWRFx263o='; style-src 'self' 'sha256-Pu4/nbGdnmo2wmhIWqMwUMuyrO1H3RoUI5gQwEROIvE='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -151,12 +151,14 @@ canvas#gameCanvas {
 .bar-trail {
   position: absolute;
   top: 0; bottom: 0;
+  width: 100%;
   background: #fb923c;
   transition: width 0.3s ease;
 }
 .bar-fill-hp {
   position: absolute;
   top: 0; bottom: 0;
+  width: 100%;
   background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
 }
 .bar-align-right { right: 0; }
@@ -204,9 +206,12 @@ canvas#gameCanvas {
 .grudge-fill {
   position: absolute;
   top: 0; bottom: 0; left: 0;
+  width: 100%;
   background-color: #ef4444;
   transition: background-color 0.2s;
 }
+#rivalGrudgeFill { background-color: #f97316; }
+#rivalZoneHint { color: #fde047; font-size: 10px; }
 .grudge-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -616,6 +621,21 @@ canvas#gameCanvas {
   font-size: 12px;
   cursor: pointer;
 }
+.touch-punch { background: #facc15; color: #111; }
+.touch-kick { background: #fb923c; color: #111; }
+.touch-spec { background: #ef4444; color: #fff; }
+.touch-dash { background: #38bdf8; color: #111; }
+.touch-parry { background: #a855f7; color: #fff; }
+.touch-yell { background: #4ade80; color: #111; }
+
+.hi-score-label { font-size: 11px; color: #b91c1c; }
+.pick-label { margin-top: 10px; font-size: 11px; color: #1e293b; }
+.meta-note { font-size: 11px; color: #475569; }
+.end-badge { display: inline-block; margin-bottom: 8px; }
+.end-title { margin: 0; font-size: 38px; }
+.end-quote { font-style: italic; }
+.end-reason { margin-top: 10px; font-size: 11px; color: #475569; }
+.play-again-btn { width: 100%; margin-top: 14px; }
 
 @media (max-width: 760px) {
   .cards-grid { grid-template-columns: 1fr; }
@@ -640,6 +660,7 @@ canvas#gameCanvas {
 }
 .super-fill {
   height: 100%;
+  width: 0%;
   background: #38bdf8;
   transition: width 0.12s linear;
 }
@@ -703,7 +724,6 @@ canvas#gameCanvas {
   .mode-row.mode-3 { grid-template-columns: 1fr; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
 }
-
 </style>
 </head>
 <body>
@@ -730,8 +750,8 @@ canvas#gameCanvas {
             <span id="scoreDisplay" class="font-pixel score-text text-outline-sm">SCORE 000000</span>
           </div>
           <div class="bar-track comic-border-sm">
-            <div id="p1HealthTrail" class="bar-trail bar-align-right" style="width: 100%;"></div>
-            <div id="p1HealthFill" class="bar-fill-hp bar-align-right" style="width: 100%;"></div>
+            <div id="p1HealthTrail" class="bar-trail bar-align-right"></div>
+            <div id="p1HealthFill" class="bar-fill-hp bar-align-right"></div>
             <div class="bar-overlay-text dark font-pixel">
               <span id="p1HpText">125/125</span>
               <span id="koCountText" class="ko-chip">SUPER 0%</span>
@@ -740,7 +760,7 @@ canvas#gameCanvas {
           <div class="grudge-row">
             <span id="grudgeLabel" class="font-arcade grudge-label text-outline-sm">ÖFKE</span>
             <div class="grudge-track comic-border-sm">
-              <div id="grudgeFill" class="grudge-fill grudge-stripes" style="width: 100%;"></div>
+              <div id="grudgeFill" class="grudge-fill grudge-stripes"></div>
               <div class="grudge-overlay-text font-pixel text-outline-sm">
                 <span id="grudgeStateText">SAF ÖFKE (+%35 HASAR)</span>
                 <span id="grudgePctText">100%</span>
@@ -749,7 +769,7 @@ canvas#gameCanvas {
           </div>
           <!-- ULTRA SUPER GAUGE -->
           <div class="super-track">
-            <div id="superFill" class="super-fill" style="width: 0%;"></div>
+            <div id="superFill" class="super-fill"></div>
           </div>
         </div>
 
@@ -769,16 +789,16 @@ canvas#gameCanvas {
             <span id="rivalName" class="font-arcade fighter-name rival text-outline-sm">RAKİP</span>
           </div>
           <div class="bar-track rival-bg comic-border-sm">
-            <div id="rivalHealthTrail" class="bar-trail bar-align-left" style="width: 100%;"></div>
-            <div id="rivalHealthFill" class="bar-fill-hp bar-align-left" style="width: 100%;"></div>
+            <div id="rivalHealthTrail" class="bar-trail bar-align-left"></div>
+            <div id="rivalHealthFill" class="bar-fill-hp bar-align-left"></div>
             <div class="bar-overlay-text light font-pixel text-outline-sm">
               <span id="rivalHpText">120/120</span>
-              <span id="rivalZoneHint" style="color:#fde047; font-size:10px;">GRUDGE 100%</span>
+              <span id="rivalZoneHint">GRUDGE 100%</span>
             </div>
           </div>
           <div class="grudge-row">
             <div class="grudge-track comic-border-sm">
-              <div id="rivalGrudgeFill" class="grudge-fill" style="width: 100%; background:#f97316;"></div>
+              <div id="rivalGrudgeFill" class="grudge-fill"></div>
               <div class="grudge-overlay-text center font-pixel text-outline-sm">
                 <span id="grudgeReasonHud">KİN: ...</span>
               </div>
@@ -837,12 +857,12 @@ canvas#gameCanvas {
       <button data-key="KeyD" class="touch-btn comic-border-sm font-arcade">▶</button>
     </div>
     <div class="touch-actions">
-      <button data-key="KeyJ" class="touch-btn comic-border-sm font-arcade" style="background:#facc15;color:#111;">PUNCH</button>
-      <button data-key="KeyK" class="touch-btn comic-border-sm font-arcade" style="background:#fb923c;color:#111;">KICK</button>
-      <button data-key="KeyU" class="touch-btn comic-border-sm font-arcade" style="background:#ef4444;">SPEC</button>
-      <button data-key="Space" class="touch-btn comic-border-sm font-arcade" style="background:#38bdf8;color:#111;">DASH</button>
-      <button data-key="KeyL" class="touch-btn comic-border-sm font-arcade" style="background:#a855f7;">PARRY</button>
-      <button data-key="KeyE" class="touch-btn comic-border-sm font-arcade" style="background:#4ade80;color:#111;">YELL</button>
+      <button data-key="KeyJ" class="touch-btn touch-punch comic-border-sm font-arcade">PUNCH</button>
+      <button data-key="KeyK" class="touch-btn touch-kick comic-border-sm font-arcade">KICK</button>
+      <button data-key="KeyU" class="touch-btn touch-spec comic-border-sm font-arcade">SPEC</button>
+      <button data-key="Space" class="touch-btn touch-dash comic-border-sm font-arcade">DASH</button>
+      <button data-key="KeyL" class="touch-btn touch-parry comic-border-sm font-arcade">PARRY</button>
+      <button data-key="KeyE" class="touch-btn touch-yell comic-border-sm font-arcade">YELL</button>
     </div>
   </div>
 
@@ -853,7 +873,7 @@ canvas#gameCanvas {
     <div class="modal-card comic-border halftone-bg">
       <div class="modal-top-bar">
         <span class="ribbon-tag comic-border-sm font-pixel">STREET GRUDGE v3 — DIRECTOR'S CUT</span>
-        <span id="hiScoreStart" class="font-pixel" style="font-size:11px; color:#b91c1c;">HIGH SCORE: 0</span>
+        <span id="hiScoreStart" class="font-pixel hi-score-label">HIGH SCORE: 0</span>
         <button id="startLangBtn" class="lang-toggle-btn comic-border-sm font-pixel">TR / EN</button>
       </div>
 
@@ -870,7 +890,7 @@ canvas#gameCanvas {
       </div>
 
       <!-- PLAYABLE FIGHTER ROSTER PICKER -->
-      <div id="pickFighterLabel" class="font-pixel" style="margin-top:10px; font-size:11px; color:#1e293b;">DÖVÜŞÇÜNÜ SEÇ:</div>
+      <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÜŞÇÜNÜ SEÇ:</div>
       <div id="fighterPicker" class="fighter-grid"></div>
 
       <div class="cards-grid">
@@ -882,7 +902,7 @@ canvas#gameCanvas {
       <div id="startControlsBox" class="start-controls-box comic-border-sm font-pixel"></div>
 
       <div class="cta-row">
-        <span class="font-pixel" style="font-size:11px; color:#475569;">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
+        <span class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
         <button id="btnStartGame" class="primary-cta comic-border font-arcade text-outline-sm">GÜNE BAŞLA!</button>
       </div>
     </div>
@@ -893,9 +913,9 @@ canvas#gameCanvas {
        ========================================================================= -->
   <div id="endModal" class="hidden modal-backdrop">
     <div class="modal-card compact comic-border halftone-bg">
-      <div id="endBadge" class="ribbon-tag comic-border-sm font-pixel" style="display:inline-block; margin-bottom:8px;">DRAW</div>
-      <h2 id="endTitle" class="font-arcade text-outline" style="margin:0; font-size:38px;">FORGOT WHY YOU WERE MAD!</h2>
-      <p id="endQuote" class="pitch-box comic-border-sm" style="font-style:italic;"></p>
+      <div id="endBadge" class="ribbon-tag comic-border-sm font-pixel end-badge">DRAW</div>
+      <h2 id="endTitle" class="font-arcade text-outline end-title">FORGOT WHY YOU WERE MAD!</h2>
+      <p id="endQuote" class="pitch-box comic-border-sm end-quote"></p>
 
       <div class="stats-grid font-pixel">
         <div class="stat-box s1 comic-border-sm"><div class="lbl">SCORE</div><div id="statScore" class="val">0</div></div>
@@ -904,13 +924,12 @@ canvas#gameCanvas {
         <div class="stat-box s4 comic-border-sm"><div class="lbl">PROPS</div><div id="statProps" class="val">0</div></div>
       </div>
 
-      <div id="endForgottenReason" class="font-pixel" style="margin-top:10px; font-size:11px; color:#475569;"></div>
+      <div id="endForgottenReason" class="font-pixel end-reason"></div>
 
-      <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm" style="width:100%; margin-top:14px;">YENİ KİN BAŞLAT [R]</button>
+      <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">YENİ KİN BAŞLAT [R]</button>
       <button id="btnBackTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ</button>
     </div>
   </div>
-
   <script>
 /* === src/security.js === */
 /**
@@ -1079,8 +1098,69 @@ canvas#gameCanvas {
     }
   }
 
+  const SETTINGS_KEY = 'street_grudge_settings';
+  const ALLOWED_LANGS = new Set(['tr', 'en']);
+  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown']);
+  const MAX_QUERY_LENGTH = 512;
+  const MAX_SETTINGS_BYTES = 2048;
+
+  function defaultSettings() {
+    return { v: 1, lang: 'tr', muted: false, music: true, mode: 'sf1p', fighter: 0 };
+  }
+
+  function readLaunchQuery(search) {
+    const result = { lang: null };
+    if (typeof search !== 'string' || search.length > MAX_QUERY_LENGTH) return result;
+    const raw = search.charAt(0) === '?' ? search.slice(1) : search;
+    let params;
+    try {
+      params = new URLSearchParams(raw);
+    } catch (_) {
+      return result;
+    }
+    const lang = params.get('lang');
+    if (lang === 'tr' || lang === 'en') result.lang = lang;
+    return result;
+  }
+
+  function normalizeSettings(value) {
+    const clean = defaultSettings();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return clean;
+    if (ALLOWED_LANGS.has(value.lang)) clean.lang = value.lang;
+    if (value.muted === true || value.muted === false) clean.muted = value.muted;
+    if (value.music === true || value.music === false) clean.music = value.music;
+    if (ALLOWED_MODES.has(value.mode)) clean.mode = value.mode;
+    if (value.fighter === 0 || value.fighter === 1 || value.fighter === 2 || value.fighter === 3) {
+      clean.fighter = value.fighter;
+    } else if (typeof value.fighter === 'string' && /^[0-3]$/.test(value.fighter)) {
+      clean.fighter = Number(value.fighter);
+    }
+    return clean;
+  }
+
+  function readSettings(storage) {
+    try {
+      const raw = safeGetItem(storage, SETTINGS_KEY, null);
+      if (raw == null || raw === '') return defaultSettings();
+      const parsed = safeJsonParse(String(raw), null, MAX_SETTINGS_BYTES);
+      return normalizeSettings(parsed);
+    } catch (_) {
+      return defaultSettings();
+    }
+  }
+
+  function writeSettings(storage, settings) {
+    try {
+      const clean = normalizeSettings(settings);
+      return safeSetItem(storage, SETTINGS_KEY, JSON.stringify(clean));
+    } catch (_) {
+      return false;
+    }
+  }
+
   const Security = Object.freeze({
     DANGEROUS_KEYS,
+    SETTINGS_KEY,
     escapeHtml,
     sanitizeHexColor,
     stripDangerousKeys,
@@ -1092,7 +1172,11 @@ canvas#gameCanvas {
     safeRemoveItem,
     readBoundedInt,
     writeBoundedInt,
-    setSafeFormattedText
+    setSafeFormattedText,
+    readLaunchQuery,
+    normalizeSettings,
+    readSettings,
+    writeSettings
   });
 
   if (typeof root !== 'undefined' && root) {
@@ -1103,7 +1187,6 @@ canvas#gameCanvas {
     module.exports = Security;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 
 /* === src/config.js === */
 /**
@@ -1493,7 +1576,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.t = (key) => SG.I18N[SG.currentLang][key];
 })(window.StreetGrudge);
 
-
 /* === src/audio.js === */
 /**
  * Street Grudge v3 — Procedural Web Audio Engine + Adaptive Chiptune Arcade Music!
@@ -1664,7 +1746,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.SoundEngine = SoundEngine;
 })(window.StreetGrudge);
-
 
 /* === src/world.js === */
 /**
@@ -2031,7 +2112,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.CityWorld = CityWorld;
 })(window.StreetGrudge);
 
-
 /* === src/fighters.js === */
 /**
  * Street Grudge v3 — Fighter Entity with Perfect Parry, Super Meter, Street Weapons & Caffeine Rush
@@ -2219,7 +2299,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.Fighter = Fighter;
 })(window.StreetGrudge);
-
 
 /* === src/renderer.js === */
 /**
@@ -3271,7 +3350,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.ComicRenderer = ComicRenderer;
 })(window.StreetGrudge);
-
 
 /* === src/sidefighter.js === */
 /**
@@ -4727,7 +4805,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.SideFighterEngine = SideFighterEngine;
 })(window.StreetGrudge);
 
-
 /* === src/game.js === */
 /**
  * Street Grudge v3 — Unified Game Engine
@@ -4812,14 +4889,44 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.subwayOverlayTimer = 0;
       this.speedlineTimer = 0;
 
+      this.applyTrustedPreferences();
       this.resize();
       this.renderFighterPicker();
       this.bindEvents();
+      this.selectMode(this.mode);
+      this.syncAudioButtons();
       this.syncLanguageUI();
       this.initPreviewScene();
 
       this.lastTime = performance.now();
       requestAnimationFrame((ts) => this.loop(ts));
+    }
+
+    applyTrustedPreferences() {
+      try {
+        const settings = SEC.readSettings(SEC.getSafeStorage());
+        if (settings.lang === 'tr' || settings.lang === 'en') SG.currentLang = settings.lang;
+        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown') {
+          this.mode = settings.mode;
+        }
+        if (settings.fighter >= 0 && settings.fighter <= 3) this.selectedFighterIdx = settings.fighter;
+        this.sfx.muted = settings.muted === true;
+        this.sfx.musicEnabled = settings.music !== false;
+        const search = (typeof location !== 'undefined' && location && typeof location.search === 'string')
+          ? location.search
+          : '';
+        const launch = SEC.readLaunchQuery(search);
+        if (launch.lang) SG.currentLang = launch.lang;
+      } catch (_) {
+        /* Corrupt storage or a hostile query string must not stop the game from booting. */
+      }
+    }
+
+    syncAudioButtons() {
+      const mute = document.getElementById('btnMute');
+      const music = document.getElementById('btnMusic');
+      if (mute) mute.textContent = this.sfx.muted ? 'SFX: OFF' : 'SFX: ON';
+      if (music) music.textContent = this.sfx.musicEnabled ? 'BGM: ON' : 'BGM: OFF';
     }
 
     resize() {
@@ -4860,6 +4967,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         btn.addEventListener('click', () => {
           this.selectedFighterIdx = idx;
           this.renderFighterPicker();
+          this.persistSettings();
         });
         frag.appendChild(btn);
       });
@@ -4929,9 +5037,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       // Mode selectors
-      document.getElementById('btnModeSF1P').addEventListener('click', () => this.selectMode('sf1p'));
-      document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p'));
-      document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown'));
+      document.getElementById('btnModeSF1P').addEventListener('click', () => this.selectMode('sf1p', true));
+      document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p', true));
+      document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown', true));
 
       document.getElementById('btnStartGame').addEventListener('click', () => {
         this.sfx.unlock();
@@ -4989,12 +5097,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       });
     }
 
-    selectMode(m) {
+    selectMode(m, persist) {
       this.mode = m;
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       document.getElementById('btnModeSF2P').classList.toggle('mode-active', m === 'sf2p');
       document.getElementById('btnModeTopDown').classList.toggle('mode-active', m === 'topdown');
       this.updateControlsLegend();
+      if (persist) this.persistSettings();
     }
 
     renderControlsLegend(container) {
@@ -5068,12 +5177,28 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     toggleMute() {
       this.sfx.muted = !this.sfx.muted;
-      document.getElementById('btnMute').textContent = this.sfx.muted ? 'SFX: OFF' : 'SFX: ON';
+      this.syncAudioButtons();
+      this.persistSettings();
     }
 
     toggleMusic() {
       this.sfx.musicEnabled = !this.sfx.musicEnabled;
-      document.getElementById('btnMusic').textContent = this.sfx.musicEnabled ? 'BGM: ON' : 'BGM: OFF';
+      this.syncAudioButtons();
+      this.persistSettings();
+    }
+
+    persistSettings() {
+      try {
+        SEC.writeSettings(SEC.getSafeStorage(), {
+          lang: SG.currentLang,
+          muted: this.sfx.muted,
+          music: this.sfx.musicEnabled,
+          mode: this.mode,
+          fighter: this.selectedFighterIdx
+        });
+      } catch (_) {
+        /* Storage may be unavailable in a sandboxed or file:// window. */
+      }
     }
 
     toggleAiDebug() {
@@ -5085,6 +5210,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       SG.currentLang = SG.currentLang === 'en' ? 'tr' : 'en';
       this.syncLanguageUI();
       this.renderFighterPicker();
+      this.persistSettings();
     }
 
     syncLanguageUI() {
@@ -6425,7 +6551,6 @@ window.StreetGrudge = window.StreetGrudge || {};
     window.streetGrudgeGame = new StreetGrudgeGame();
   });
 })(window.StreetGrudge);
-
 </script>
 </body>
 </html>

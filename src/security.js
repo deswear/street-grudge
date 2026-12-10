@@ -164,8 +164,69 @@
     }
   }
 
+  const SETTINGS_KEY = 'street_grudge_settings';
+  const ALLOWED_LANGS = new Set(['tr', 'en']);
+  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown']);
+  const MAX_QUERY_LENGTH = 512;
+  const MAX_SETTINGS_BYTES = 2048;
+
+  function defaultSettings() {
+    return { v: 1, lang: 'tr', muted: false, music: true, mode: 'sf1p', fighter: 0 };
+  }
+
+  function readLaunchQuery(search) {
+    const result = { lang: null };
+    if (typeof search !== 'string' || search.length > MAX_QUERY_LENGTH) return result;
+    const raw = search.charAt(0) === '?' ? search.slice(1) : search;
+    let params;
+    try {
+      params = new URLSearchParams(raw);
+    } catch (_) {
+      return result;
+    }
+    const lang = params.get('lang');
+    if (lang === 'tr' || lang === 'en') result.lang = lang;
+    return result;
+  }
+
+  function normalizeSettings(value) {
+    const clean = defaultSettings();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return clean;
+    if (ALLOWED_LANGS.has(value.lang)) clean.lang = value.lang;
+    if (value.muted === true || value.muted === false) clean.muted = value.muted;
+    if (value.music === true || value.music === false) clean.music = value.music;
+    if (ALLOWED_MODES.has(value.mode)) clean.mode = value.mode;
+    if (value.fighter === 0 || value.fighter === 1 || value.fighter === 2 || value.fighter === 3) {
+      clean.fighter = value.fighter;
+    } else if (typeof value.fighter === 'string' && /^[0-3]$/.test(value.fighter)) {
+      clean.fighter = Number(value.fighter);
+    }
+    return clean;
+  }
+
+  function readSettings(storage) {
+    try {
+      const raw = safeGetItem(storage, SETTINGS_KEY, null);
+      if (raw == null || raw === '') return defaultSettings();
+      const parsed = safeJsonParse(String(raw), null, MAX_SETTINGS_BYTES);
+      return normalizeSettings(parsed);
+    } catch (_) {
+      return defaultSettings();
+    }
+  }
+
+  function writeSettings(storage, settings) {
+    try {
+      const clean = normalizeSettings(settings);
+      return safeSetItem(storage, SETTINGS_KEY, JSON.stringify(clean));
+    } catch (_) {
+      return false;
+    }
+  }
+
   const Security = Object.freeze({
     DANGEROUS_KEYS,
+    SETTINGS_KEY,
     escapeHtml,
     sanitizeHexColor,
     stripDangerousKeys,
@@ -177,7 +238,11 @@
     safeRemoveItem,
     readBoundedInt,
     writeBoundedInt,
-    setSafeFormattedText
+    setSafeFormattedText,
+    readLaunchQuery,
+    normalizeSettings,
+    readSettings,
+    writeSettings
   });
 
   if (typeof root !== 'undefined' && root) {

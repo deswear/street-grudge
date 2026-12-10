@@ -29,6 +29,16 @@ function extractCspDirectives(html, filename) {
   return directives;
 }
 
+function extractInlineStyles(html) {
+  const normalized = html.replace(/\r\n?/g, '\n');
+  const styles = [...normalized.matchAll(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi)];
+  return styles.map((m) => {
+    const body = m[2];
+    const digest = crypto.createHash('sha256').update(body, 'utf8').digest('base64');
+    return { body, hash: `'sha256-${digest}'` };
+  });
+}
+
 function extractInlineScripts(html) {
   const normalized = html.replace(/\r\n?/g, '\n');
   const scripts = [...normalized.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
@@ -93,6 +103,19 @@ test('index.html and street-grudge-tek-dosya.html enforce strict CSP with exact 
     assert.ok(!scriptSrc.includes("'unsafe-hashes'"), `${file} script-src must NOT contain 'unsafe-hashes'`);
     assert.ok(!scriptSrc.includes('*'), `${file} script-src must NOT allow wildcard *`);
 
+    const styleSrc = directives.get('style-src') || [];
+    assert.ok(styleSrc.includes("'self'"), `${file} style-src must include 'self'`);
+    assert.ok(!styleSrc.includes("'unsafe-inline'"), `${file} style-src must NOT contain 'unsafe-inline'`);
+    const inlineStyles = extractInlineStyles(html);
+    const styleHashes = styleSrc.filter((token) => /^'sha256-[A-Za-z0-9+/]+=*'$/.test(token));
+    const expectedStyleHashes = [...new Set(inlineStyles.map((s) => s.hash))];
+    assert.deepEqual(
+      [...styleHashes].sort(),
+      [...expectedStyleHashes].sort(),
+      `${file} style-src SHA-256 hashes must match exact inline <style> blocks`
+    );
+    assert.deepEqual(directives.get('frame-src'), ["'none'"], `${file} must set frame-src 'none'`);
+
     const cspHashes = scriptSrc.filter((t) => /^'sha256-[A-Za-z0-9+/]+=*'$/.test(t));
     const expectedHashes = [...new Set(inlineScripts.map((s) => s.hash))];
     assert.deepEqual(
@@ -117,6 +140,11 @@ test('index.html and street-grudge-tek-dosya.html enforce strict CSP with exact 
       markupOnly,
       /\son[a-z]+\s*=/i,
       `${file} must not contain inline on* HTML event handler attributes`
+    );
+    assert.doesNotMatch(
+      markupOnly,
+      /\sstyle\s*=/i,
+      `${file} must not contain inline style attributes`
     );
   }
 });

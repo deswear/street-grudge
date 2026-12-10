@@ -36,11 +36,14 @@ test('index.html enforces Referrer-Policy, strict CSP, and loads src/security.js
   const csp = cspMatch[1];
   assert.match(csp, /default-src\s+'self'/);
   assert.match(csp, /script-src\s+'self';/);
-  assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
+  assert.match(csp, /style-src\s+'self';/);
+  assert.doesNotMatch(csp, /unsafe-inline/);
   assert.doesNotMatch(csp, /script-src[^;]*'unsafe-eval'/);
   assert.match(csp, /object-src\s+'none'/);
   assert.match(csp, /base-uri\s+'self'/);
   assert.match(csp, /form-action\s+'none'/);
+  assert.match(csp, /frame-src\s+'none'/);
+  assert.doesNotMatch(html, /\sstyle\s*=/i);
   assert.doesNotMatch(html, /\son(?:click|load|error|change|input|submit|keydown|keyup|mouseover)=/i);
 
   const secPos = html.indexOf('src="src/security.js"');
@@ -53,9 +56,11 @@ test('street-grudge-tek-dosya.html enforces Referrer-Policy and strict hash-base
   assert.match(html, /<meta\s+name="referrer"\s+content="no-referrer"\s*\/?>/i);
   const cspMatch = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"\s*\/?>/i);
   assert.ok(cspMatch, 'street-grudge-tek-dosya.html must define a CSP meta tag');
-  assert.doesNotMatch(cspMatch[1], /script-src[^;]*'unsafe-inline'/);
+  assert.doesNotMatch(cspMatch[1], /unsafe-inline/);
   assert.match(cspMatch[1], /script-src[^;]*'sha256-[A-Za-z0-9+/]+=*'/);
+  assert.match(cspMatch[1], /style-src[^;]*'sha256-[A-Za-z0-9+/]+=*'/);
   assert.match(cspMatch[1], /object-src\s+'none'/);
+  assert.match(cspMatch[1], /frame-src\s+'none'/);
   assert.match(cspMatch[1], /base-uri\s+'self'/);
   assert.match(cspMatch[1], /form-action\s+'none'/);
   assert.doesNotMatch(cspMatch[1], /'unsafe-eval'/);
@@ -184,6 +189,54 @@ test('launcher scripts use safe quoting and HTTPS shortcut', () => {
   assert.match(batScript, /exit \/b 0/);
 
   const urlFile = read('Street_Grudge_Oyna.url');
-  assert.match(urlFile, /^URL=https:\/\//m);
-  assert.doesNotMatch(urlFile, /URL=(?:http|file|javascript):/i);
+  assert.match(urlFile, /^URL=https:\/\/deswear\.github\.io\/street-grudge\/\s*$/m);
+  assert.doesNotMatch(urlFile, /URL=(?:file|javascript):/i);
+  assert.doesNotMatch(urlFile, /[A-Za-z]:\\/);
+});
+
+test('Security.readLaunchQuery accepts only tr/en and ignores hostile query strings', () => {
+  assert.deepEqual(Security.readLaunchQuery(''), { lang: null });
+  assert.deepEqual(Security.readLaunchQuery('?lang=en'), { lang: 'en' });
+  assert.deepEqual(Security.readLaunchQuery('lang=tr&mode=sf2p'), { lang: 'tr' });
+  assert.deepEqual(Security.readLaunchQuery('?lang=<script>alert(1)</script>'), { lang: null });
+  assert.deepEqual(Security.readLaunchQuery('?lang=EN'), { lang: null });
+  assert.deepEqual(Security.readLaunchQuery('?lang=en&lang=tr'), { lang: 'en' });
+  assert.deepEqual(Security.readLaunchQuery('?lang=en' + '&x='.repeat(200)), { lang: null });
+  assert.deepEqual(Security.readLaunchQuery(null), { lang: null });
+});
+
+test('Security.readSettings rejects corrupt, oversized, and polluted saves', () => {
+  const store = new Map();
+  const mockStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v))
+  };
+
+  assert.deepEqual(Security.readSettings(mockStorage), {
+    v: 1, lang: 'tr', muted: false, music: true, mode: 'sf1p', fighter: 0
+  });
+
+  assert.equal(Security.writeSettings(mockStorage, {
+    lang: 'en', muted: true, music: false, mode: 'topdown', fighter: 3, __proto__: { pwn: true }, extra: '<img>'
+  }), true);
+  const saved = Security.readSettings(mockStorage);
+  assert.deepEqual(saved, { v: 1, lang: 'en', muted: true, music: false, mode: 'topdown', fighter: 3 });
+  assert.equal(Object.prototype.pwn, undefined);
+
+  store.set(Security.SETTINGS_KEY, '{"lang":"javascript:alert(1)","muted":"true","mode":"sf1p;alert(1)","fighter":99,"__proto__":{"x":1}}');
+  assert.deepEqual(Security.readSettings(mockStorage), {
+    v: 1, lang: 'tr', muted: false, music: true, mode: 'sf1p', fighter: 0
+  });
+
+  store.set(Security.SETTINGS_KEY, '<script>alert(1)</script>');
+  assert.equal(Security.readSettings(mockStorage).lang, 'tr');
+  store.set(Security.SETTINGS_KEY, '{"lang":"en","fighter":"2"}' + ' '.repeat(5000));
+  assert.equal(Security.readSettings(mockStorage).lang, 'tr');
+
+  const throwingStorage = {
+    getItem: () => { throw new Error('SecurityError'); },
+    setItem: () => { throw new Error('QuotaExceededError'); }
+  };
+  assert.equal(Security.readSettings(throwingStorage).mode, 'sf1p');
+  assert.equal(Security.writeSettings(throwingStorage, { lang: 'en' }), false);
 });
