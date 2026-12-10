@@ -17,7 +17,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.musicEnabled = true;
       this.musicStep = 0;
       this.musicAccum = 0;
-      this.musicMode = 'explore'; // 'explore' | 'combat' | 'chill'
     }
 
     unlock() {
@@ -76,7 +75,6 @@ window.StreetGrudge = window.StreetGrudge || {};
     /* Adaptive 16-step Chiptune Sequencer */
     updateMusic(dt, mode) {
       if (this.muted || !this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
-      this.musicMode = mode;
       const stepTime = mode === 'combat' ? 0.125 : (mode === 'chill' ? 0.25 : 0.165);
       this.musicAccum += dt;
       if (this.musicAccum < stepTime) return;

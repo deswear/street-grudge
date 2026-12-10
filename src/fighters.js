@@ -82,7 +82,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.aiAttackDelay = 0.5;
       this.aiStrafeDir = Math.random() < 0.5 ? 1 : -1;
       this.aiCalmRate = 0.48 + Math.random() * 0.25;
-      this.spawnLabel = '';
     }
 
     say(text, duration = 2.6) {

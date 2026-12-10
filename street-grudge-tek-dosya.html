@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-c0DEGVshKrfVFi3+tgh4to9ZJuGd/IZwQqryA8C85LY='; style-src 'self' 'sha256-XLQuF1Pv1ry8KWN5hGwPQ0NAgcxv5oYh0ZLjDhRI+Pw='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l37PkP+Saz5SHcNH0XsYSMa8RoTvdRy6e3gbD71c0Jk='; style-src 'self' 'sha256-XLQuF1Pv1ry8KWN5hGwPQ0NAgcxv5oYh0ZLjDhRI+Pw='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -1372,11 +1372,9 @@ button:focus-visible {
   }
 
   const Security = Object.freeze({
-    DANGEROUS_KEYS,
     SETTINGS_KEY,
     escapeHtml,
     sanitizeHexColor,
-    stripDangerousKeys,
     safeJsonParse,
     clampInt,
     getSafeStorage,
@@ -1387,7 +1385,6 @@ button:focus-visible {
     writeBoundedInt,
     setSafeFormattedText,
     readLaunchQuery,
-    normalizeSettings,
     readSettings,
     writeSettings
   });
@@ -1897,7 +1894,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.musicEnabled = true;
       this.musicStep = 0;
       this.musicAccum = 0;
-      this.musicMode = 'explore'; // 'explore' | 'combat' | 'chill'
     }
 
     unlock() {
@@ -1956,7 +1952,6 @@ window.StreetGrudge = window.StreetGrudge || {};
     /* Adaptive 16-step Chiptune Sequencer */
     updateMusic(dt, mode) {
       if (this.muted || !this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
-      this.musicMode = mode;
       const stepTime = mode === 'combat' ? 0.125 : (mode === 'chill' ? 0.25 : 0.165);
       this.musicAccum += dt;
       if (this.musicAccum < stepTime) return;
@@ -2511,7 +2506,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.aiAttackDelay = 0.5;
       this.aiStrafeDir = Math.random() < 0.5 ? 1 : -1;
       this.aiCalmRate = 0.48 + Math.random() * 0.25;
-      this.spawnLabel = '';
     }
 
     say(text, duration = 2.6) {
@@ -3684,7 +3678,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   'use strict';
 
   const STAGE_W = 5000;
-  const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
 
   class SideFighterEngine {
@@ -3695,7 +3688,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
-      this.splitCrack = 0;
 
       this.p1 = null;
       this.p2 = null;
@@ -3830,8 +3822,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         // AI state
         aiState: SG.AI_STATES.WANDER,
-        aiDecisionTimer: 0.6,
-        aiDistractTimer: 0
+        aiDecisionTimer: 0.6
       };
     }
 
@@ -4521,7 +4512,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const absDx = Math.abs(dx);
 
       if (!this.merged) {
-        // AI walks LEFT (or toward player's floor/position!) while occasionally getting distracted!
+        // AI walks LEFT (or toward player's floor/position!)
         r.blocking = false;
         r.crouching = false;
 
@@ -5836,7 +5827,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         const rival = new SG.Fighter({ ...tpl, isPlayer: false, x: sp.x, y: sp.y });
         rival.homeX = sp.x; rival.homeY = sp.y;
         rival.targetX = sp.x; rival.targetY = sp.y;
-        rival.spawnLabel = sp.label;
         this.rivals.push(rival);
       }
 

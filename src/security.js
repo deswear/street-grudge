@@ -225,11 +225,9 @@
   }
 
   const Security = Object.freeze({
-    DANGEROUS_KEYS,
     SETTINGS_KEY,
     escapeHtml,
     sanitizeHexColor,
-    stripDangerousKeys,
     safeJsonParse,
     clampInt,
     getSafeStorage,
@@ -240,7 +238,6 @@
     writeBoundedInt,
     setSafeFormattedText,
     readLaunchQuery,
-    normalizeSettings,
     readSettings,
     writeSettings
   });
