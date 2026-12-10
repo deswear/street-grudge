@@ -588,8 +588,9 @@ canvas#gameCanvas {
 #touchControls {
   display: none;
   pointer-events: auto;
+  touch-action: none;
   position: fixed;
-  bottom: 12px; left: 12px; right: 12px;
+  bottom: 8px; left: 8px; right: 8px;
   z-index: 20;
   align-items: flex-end;
   justify-content: space-between;
@@ -605,12 +606,14 @@ canvas#gameCanvas {
   gap: 6px;
 }
 .touch-btn {
-  height: 42px;
+  height: 48px;
+  min-width: 48px;
   border-radius: 6px;
   background: rgba(17, 17, 17, 0.82);
   color: #fff;
   font-size: 12px;
   cursor: pointer;
+  touch-action: none;
 }
 .touch-punch { background: #facc15; color: #111; }
 .touch-kick { background: #fb923c; color: #111; }
@@ -632,11 +635,20 @@ canvas#gameCanvas {
   .cards-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .controls-strip { display: none; }
-  .minimap-frame { width: 142px; height: 104px; }
+  .minimap-frame { width: 112px; height: 84px; }
   .title-logo { font-size: 38px; }
   .cta-row { flex-direction: column; }
   .primary-cta { width: 100%; }
+  .fighter-name { font-size: 13px; }
+  .score-text { font-size: 11px; }
+  .event-banner { font-size: 26px; padding: 6px 12px; }
+  .hud-top-row { gap: 4px; }
+  #hud.hud-touch { padding-bottom: 188px; }
   #touchControls.active { display: flex; }
+  .touch-dpad { grid-template-columns: repeat(3, 54px); gap: 6px; }
+  .touch-actions { grid-template-columns: repeat(3, 70px); gap: 6px; }
+  .touch-btn { height: 52px; }
+  .util-btn { min-height: 32px; }
 }
 
 /* =========================================================================

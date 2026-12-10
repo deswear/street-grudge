@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CJrZi68nO3uH5hHlwNHeP8zj3WHjbA8HNQSWRFx263o='; style-src 'self' 'sha256-Pu4/nbGdnmo2wmhIWqMwUMuyrO1H3RoUI5gQwEROIvE='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aWCzb/zIF5GCZ1saBH7CeCCdTYYKnabgUybfd4KM5qM='; style-src 'self' 'sha256-zDvLM5CguIBWmCZWd0q/k9fIJDZtxpu2TPGEFduylds='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -597,8 +597,9 @@ canvas#gameCanvas {
 #touchControls {
   display: none;
   pointer-events: auto;
+  touch-action: none;
   position: fixed;
-  bottom: 12px; left: 12px; right: 12px;
+  bottom: 8px; left: 8px; right: 8px;
   z-index: 20;
   align-items: flex-end;
   justify-content: space-between;
@@ -614,12 +615,14 @@ canvas#gameCanvas {
   gap: 6px;
 }
 .touch-btn {
-  height: 42px;
+  height: 48px;
+  min-width: 48px;
   border-radius: 6px;
   background: rgba(17, 17, 17, 0.82);
   color: #fff;
   font-size: 12px;
   cursor: pointer;
+  touch-action: none;
 }
 .touch-punch { background: #facc15; color: #111; }
 .touch-kick { background: #fb923c; color: #111; }
@@ -641,11 +644,20 @@ canvas#gameCanvas {
   .cards-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .controls-strip { display: none; }
-  .minimap-frame { width: 142px; height: 104px; }
+  .minimap-frame { width: 112px; height: 84px; }
   .title-logo { font-size: 38px; }
   .cta-row { flex-direction: column; }
   .primary-cta { width: 100%; }
+  .fighter-name { font-size: 13px; }
+  .score-text { font-size: 11px; }
+  .event-banner { font-size: 26px; padding: 6px 12px; }
+  .hud-top-row { gap: 4px; }
+  #hud.hud-touch { padding-bottom: 188px; }
   #touchControls.active { display: flex; }
+  .touch-dpad { grid-template-columns: repeat(3, 54px); gap: 6px; }
+  .touch-actions { grid-template-columns: repeat(3, 70px); gap: 6px; }
+  .touch-btn { height: 52px; }
+  .util-btn { min-height: 32px; }
 }
 
 /* =========================================================================
@@ -828,6 +840,7 @@ canvas#gameCanvas {
           <button id="btnMusic" class="util-btn emerald comic-border-sm font-pixel">BGM: ON</button>
           <button id="btnLang" class="util-btn sky comic-border-sm font-pixel">TR / EN</button>
           <button id="btnDebugAi" class="util-btn lilac comic-border-sm font-pixel">AI FSM: OFF</button>
+          <button id="btnPause" class="util-btn sky comic-border-sm font-pixel">DURAKLAT</button>
           <button id="btnRestartHud" class="util-btn rose comic-border-sm font-pixel">YENİ GÜN [R]</button>
         </div>
 
@@ -905,6 +918,16 @@ canvas#gameCanvas {
         <span class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
         <button id="btnStartGame" class="primary-cta comic-border font-arcade text-outline-sm">GÜNE BAŞLA!</button>
       </div>
+    </div>
+  </div>
+
+  <div id="pauseModal" class="hidden modal-backdrop">
+    <div class="modal-card compact comic-border halftone-bg">
+      <h2 id="pauseTitle" class="font-arcade text-outline end-title">DURAKLATILDI</h2>
+      <p id="pauseHint" class="pitch-box comic-border-sm">Öfke barı bekliyor. Esc ile kine geri dön.</p>
+      <button id="btnResume" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">DEVAM</button>
+      <button id="btnPauseRestart" class="secondary-cta comic-border-sm font-pixel">YENİ GÜN [R]</button>
+      <button id="btnPauseTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ</button>
     </div>
   </div>
 
@@ -1412,6 +1435,43 @@ window.StreetGrudge = window.StreetGrudge || {};
       pickFighter: 'SELECT YOUR FIGHTER:',
       startBtn: 'START THE DAY!',
       playAgainBtn: 'START A NEW PETTY GRUDGE [R]',
+      pauseBtn: 'PAUSE',
+      resumeBtn: 'RESUME',
+      pauseTitle: 'PAUSED',
+      pauseHint: 'The grudge meter holds still. Esc resumes the beef.',
+      pauseRestart: 'NEW DAY [R]',
+      pauseMenu: 'MAIN MENU',
+      p1Controls: 'P1 (LEFT→):',
+      p2Controls: 'P2 (←RIGHT):',
+      controlsSf1p: [
+        ['A/D', 'Walk'],
+        ['W', 'Jump / Stairs'],
+        ['S', 'Crouch'],
+        ['J', 'Punch'],
+        ['K', 'Kick'],
+        ['L', 'Block / Parry'],
+        ['U', 'Special / Super'],
+        ['W+U', 'Uppercut'],
+        ['E', 'Yell']
+      ],
+      controlsP1: [
+        ['WASD', ''], ['F', 'Punch'], ['G', 'Kick'], ['H', 'Block'],
+        ['T', 'Special'], ['Space', 'Dash'], ['E', 'Yell']
+      ],
+      controlsP2: [
+        ['Arrows', ''], ['J', 'Punch'], ['K', 'Kick'], ['L', 'Block'],
+        ['U', 'Special'], ['Enter', 'Dash'], ['O', 'Yell']
+      ],
+      controlsTop: [
+        ['WASD', 'Walk'],
+        ['J', 'Punch'],
+        ['K', 'Kick'],
+        ['L', 'Block / Parry'],
+        ['U', 'Special / Super'],
+        ['C', 'Throw weapon'],
+        ['Space', 'Dash'],
+        ['E', 'Yell']
+      ],
       grudge: 'GRUDGE',
       noRival: 'NO RIVAL IN SIGHT',
       searchingCity: 'ROAMING CITY',
@@ -1497,6 +1557,43 @@ window.StreetGrudge = window.StreetGrudge || {};
       pickFighter: 'DÖVÜŞÇÜNÜ SEÇ:',
       startBtn: 'GÜNE BAŞLA!',
       playAgainBtn: 'YENİ KİN BAŞLAT [R]',
+      pauseBtn: 'DURAKLAT',
+      resumeBtn: 'DEVAM',
+      pauseTitle: 'DURAKLATILDI',
+      pauseHint: 'Öfke barı bekliyor. Esc ile kine geri dön.',
+      pauseRestart: 'YENİ GÜN [R]',
+      pauseMenu: 'ANA MENÜ',
+      p1Controls: 'P1 (SOL→):',
+      p2Controls: 'P2 (←SAĞ):',
+      controlsSf1p: [
+        ['A/D', 'Yürü'],
+        ['W', 'Zıpla / Merdiven'],
+        ['S', 'Eğil'],
+        ['J', 'Yumruk'],
+        ['K', 'Tekme'],
+        ['L', 'Blok / Parry'],
+        ['U', 'Özel / Süper'],
+        ['W+U', 'Shoryuken'],
+        ['E', 'Bağır']
+      ],
+      controlsP1: [
+        ['WASD', ''], ['F', 'Yumruk'], ['G', 'Tekme'], ['H', 'Blok'],
+        ['T', 'Özel'], ['Space', 'Dash'], ['E', 'Bağır']
+      ],
+      controlsP2: [
+        ['Oklar', ''], ['J', 'Yumruk'], ['K', 'Tekme'], ['L', 'Blok'],
+        ['U', 'Özel'], ['Enter', 'Dash'], ['O', 'Bağır']
+      ],
+      controlsTop: [
+        ['WASD', 'Yürü'],
+        ['J', 'Yumruk'],
+        ['K', 'Tekme'],
+        ['L', 'Blok / Parry'],
+        ['U', 'Özel / Süper'],
+        ['C', 'Silah fırlat'],
+        ['Space', 'Dash'],
+        ['E', 'Bağır']
+      ],
       grudge: 'ÖFKE',
       noRival: 'YAKINDA RAKİP YOK',
       searchingCity: 'ŞEHİRDE ARANIYOR',
@@ -3430,13 +3527,15 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.buildStage();
 
       const floorNames = this.getFloorNames();
-      this.p1.say(
+      this.say(
+        this.p1,
         SG.currentLang === 'tr'
           ? `SAĞA DOĞRU GİDİYORUM! (${floorNames[this.p1.floor]})`
           : `HEADING RIGHT! (${floorNames[this.p1.floor]})`,
         3.0
       );
-      this.p2.say(
+      this.say(
+        this.p2,
         SG.currentLang === 'tr'
           ? `SOLA DOĞRU GELİYORUM! (${floorNames[this.p2.floor]})`
           : `HEADING LEFT! (${floorNames[this.p2.floor]})`,
@@ -4854,6 +4953,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.selectedFighterIdx = 0;
       this.running = false;
       this.gameOver = false;
+      this.paused = false;
+      this.touchPointers = new Map();
       this.showAiDebug = false;
 
       this.player = null;
@@ -4976,15 +5077,26 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     bindEvents() {
       window.addEventListener('resize', () => this.resize());
-      window.addEventListener('blur', () => { for (const k in this.keys) this.keys[k] = false; });
+      window.addEventListener('blur', () => this.releaseHeldKeys());
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) for (const k in this.keys) this.keys[k] = false;
+        this.releaseHeldKeys();
+        if (document.hidden && this.running && !this.gameOver && !this.paused) this.togglePause();
       });
 
       window.addEventListener('keydown', (e) => {
         this.sfx.unlock();
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        const scrollKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code);
+        if (scrollKey || (this.running && !this.paused && e.code === 'Enter')) e.preventDefault();
+        if (e.code === 'Escape' && this.running && !this.gameOver) {
           e.preventDefault();
+          this.togglePause();
+          return;
+        }
+        if (this.paused) return;
+        // Held keys already updated the key map. Repeats must not re-fire punches or restart the day.
+        if (e.repeat) {
+          this.keys[e.code] = true;
+          return;
         }
         this.keys[e.code] = true;
 
@@ -4996,27 +5108,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (e.code === 'KeyN') { this.toggleMusic(); return; }
         if (e.code === 'Tab') { e.preventDefault(); this.toggleAiDebug(); return; }
 
-        if (!this.running || this.gameOver) return;
-
-        // Route inputs to Side-View Street Fighter Engine when in sf1p / sf2p!
-        if (this.mode === 'sf1p' || this.mode === 'sf2p') {
-          this.sideEngine.handleKeyDown(e.code);
-          return;
-        }
-
-        // Top-Down Open-World Controls
-        if (!this.player) return;
-        if (e.code === 'KeyJ' || e.code === 'KeyZ') this.player.startAttack('punch', this);
-        else if (e.code === 'KeyK' || e.code === 'KeyX') this.player.startAttack('kick', this);
-        else if (e.code === 'KeyU' || e.code === 'KeyQ') this.player.startAttack('special', this);
-        else if (e.code === 'KeyC' || e.code === 'KeyI') this.player.throwWeapon(this);
-        else if (e.code === 'Space') {
-          const { dx, dy } = this.getMoveInput();
-          this.player.startDash(dx, dy, this);
-          this.speedlineTimer = Math.max(this.speedlineTimer, 0.16);
-        } else if (e.code === 'KeyE') {
-          this.triggerPlayerShout(this.player);
-        }
+        this.dispatchGameAction(e.code);
       });
 
       window.addEventListener('keyup', (e) => {
@@ -5055,11 +5147,27 @@ window.StreetGrudge = window.StreetGrudge || {};
         document.getElementById('startModal').classList.remove('hidden');
         this.running = false;
         this.gameOver = false;
+        this.paused = false;
         this.sideEngine.active = false;
+        this.releaseHeldKeys();
+        this.syncTouchControls();
+        const pauseModal = document.getElementById('pauseModal');
+        if (pauseModal) pauseModal.classList.add('hidden');
       });
       document.getElementById('btnRestartHud').addEventListener('click', () => {
         this.sfx.unlock();
         this.startNewDay();
+      });
+      document.getElementById('btnPause').addEventListener('click', () => this.togglePause());
+      document.getElementById('btnResume').addEventListener('click', () => {
+        if (this.paused) this.togglePause();
+      });
+      document.getElementById('btnPauseRestart').addEventListener('click', () => {
+        this.sfx.unlock();
+        this.startNewDay();
+      });
+      document.getElementById('btnPauseTitle').addEventListener('click', () => {
+        document.getElementById('btnBackTitle').click();
       });
       document.getElementById('btnMute').addEventListener('click', () => this.toggleMute());
       document.getElementById('btnMusic').addEventListener('click', () => this.toggleMusic());
@@ -5067,34 +5175,97 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnLang').addEventListener('click', () => this.toggleLang());
       document.getElementById('startLangBtn').addEventListener('click', () => this.toggleLang());
 
-      // Touch Controls
-      document.querySelectorAll('.touch-btn').forEach((btn) => {
-        const code = btn.dataset.key;
-        const down = (ev) => {
-          ev.preventDefault();
-          this.sfx.unlock();
-          this.keys[code] = true;
-          if (!this.running || this.gameOver) return;
-          if (this.mode === 'sf1p' || this.mode === 'sf2p') {
-            this.sideEngine.handleKeyDown(code);
-          } else if (this.player) {
-            if (code === 'KeyJ') this.player.startAttack('punch', this);
-            if (code === 'KeyK') this.player.startAttack('kick', this);
-            if (code === 'KeyU') this.player.startAttack('special', this);
-            if (code === 'KeyE') this.triggerPlayerShout(this.player);
-            if (code === 'Space') {
-              const { dx, dy } = this.getMoveInput();
-              this.player.startDash(dx, dy, this);
-            }
-          }
-        };
-        const up = (ev) => { ev.preventDefault(); this.keys[code] = false; };
-        btn.addEventListener('touchstart', down, { passive: false });
-        btn.addEventListener('touchend', up, { passive: false });
-        btn.addEventListener('mousedown', down);
-        btn.addEventListener('mouseup', up);
-        btn.addEventListener('mouseleave', up);
+      this.bindPointerControls();
+    }
+
+    releaseHeldKeys() {
+      for (const k in this.keys) this.keys[k] = false;
+      if (this.touchPointers) this.touchPointers.clear();
+    }
+
+    dispatchGameAction(code) {
+      if (!this.running || this.gameOver || this.paused) return;
+      if (this.mode === 'sf1p' || this.mode === 'sf2p') {
+        this.sideEngine.handleKeyDown(code);
+        return;
+      }
+      if (!this.player) return;
+      if (code === 'KeyJ' || code === 'KeyZ') this.player.startAttack('punch', this);
+      else if (code === 'KeyK' || code === 'KeyX') this.player.startAttack('kick', this);
+      else if (code === 'KeyU' || code === 'KeyQ') this.player.startAttack('special', this);
+      else if (code === 'KeyC' || code === 'KeyI') this.player.throwWeapon(this);
+      else if (code === 'Space') {
+        const { dx, dy } = this.getMoveInput();
+        this.player.startDash(dx, dy, this);
+        this.speedlineTimer = Math.max(this.speedlineTimer, 0.16);
+      } else if (code === 'KeyE') {
+        this.triggerPlayerShout(this.player);
+      }
+    }
+
+    bindPointerControls() {
+      const root = document.getElementById('touchControls');
+      if (!root) return;
+      const codeAt = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        const btn = el && el.closest ? el.closest('.touch-btn') : null;
+        if (!btn || !root.contains(btn)) return null;
+        return btn.dataset.key || null;
+      };
+      const releasePointer = (id) => {
+        const code = this.touchPointers.get(id);
+        if (!code) return;
+        this.touchPointers.delete(id);
+        const stillHeld = [...this.touchPointers.values()].includes(code);
+        if (!stillHeld) this.keys[code] = false;
+      };
+      const pressPointer = (id, code) => {
+        if (!code) return;
+        const prev = this.touchPointers.get(id);
+        if (prev === code) return;
+        if (prev) releasePointer(id);
+        this.touchPointers.set(id, code);
+        const wasDown = !!this.keys[code];
+        this.keys[code] = true;
+        this.sfx.unlock();
+        if (!wasDown) this.dispatchGameAction(code);
+      };
+      root.addEventListener('pointerdown', (ev) => {
+        const code = codeAt(ev.clientX, ev.clientY);
+        if (!code) return;
+        ev.preventDefault();
+        pressPointer(ev.pointerId, code);
       });
+      window.addEventListener('pointermove', (ev) => {
+        if (!this.touchPointers.has(ev.pointerId)) return;
+        const code = codeAt(ev.clientX, ev.clientY);
+        if (!code) releasePointer(ev.pointerId);
+        else pressPointer(ev.pointerId, code);
+      });
+      window.addEventListener('pointerup', (ev) => releasePointer(ev.pointerId));
+      window.addEventListener('pointercancel', (ev) => releasePointer(ev.pointerId));
+    }
+
+    syncTouchControls() {
+      const on = !!(this.running && !this.gameOver && this.mode !== 'sf2p');
+      const touch = document.getElementById('touchControls');
+      const hud = document.getElementById('hud');
+      if (touch) touch.classList.toggle('active', on);
+      if (hud) hud.classList.toggle('hud-touch', on);
+    }
+
+    togglePause() {
+      if (!this.running || this.gameOver) return;
+      this.paused = !this.paused;
+      this.releaseHeldKeys();
+      const modal = document.getElementById('pauseModal');
+      if (modal) modal.classList.toggle('hidden', !this.paused);
+      const btn = document.getElementById('btnPause');
+      if (btn) btn.textContent = this.paused ? t('resumeBtn') : t('pauseBtn');
+      const title = document.getElementById('pauseTitle');
+      const hint = document.getElementById('pauseHint');
+      if (title) title.textContent = t('pauseTitle');
+      if (hint) hint.textContent = t('pauseHint');
     }
 
     selectMode(m, persist) {
@@ -5135,37 +5306,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       };
 
       if (this.mode === 'sf1p') {
-        [
-          ['A/D', 'Yürü'],
-          ['W', 'Zıpla / Merdiven-Asansör'],
-          ['S', 'Eğil'],
-          ['J', 'Yumruk'],
-          ['K', 'Tekme'],
-          ['L', 'Blok/Parry'],
-          ['U', 'Hadouken / Süper'],
-          ['W+U', 'Shoryuken'],
-          ['E', 'Bağır']
-        ].forEach(([k, d]) => addItem(k, d));
+        t('controlsSf1p').forEach(([k, d]) => addItem(k, d));
       } else if (this.mode === 'sf2p') {
-        addPlayerRow('#ffe135', 'P1 (SOL→):', [
-          ['WASD', ''], ['F', 'Yumruk'], ['G', 'Tekme'], ['H', 'Blok'],
-          ['T', 'Özel'], ['Space', 'Dash'], ['E', 'Bağır']
-        ]);
-        addPlayerRow('#38bdf8', 'P2 (←SAĞ):', [
-          ['Oklar', ''], ['J', 'Yumruk'], ['K', 'Tekme'], ['L', 'Blok'],
-          ['U', 'Özel'], ['Enter', 'Dash'], ['O', 'Bağır']
-        ]);
+        addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
+        addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
       } else {
-        [
-          ['WASD', 'Yürü'],
-          ['J', 'Yumruk'],
-          ['K', 'Tekme'],
-          ['L', 'Blok/Parry'],
-          ['U', 'Özel/Süper'],
-          ['C', 'Silah Fırlat'],
-          ['Space', 'Dash'],
-          ['E', 'Bağır']
-        ].forEach(([k, d]) => addItem(k, d));
+        t('controlsTop').forEach(([k, d]) => addItem(k, d));
       }
       container.replaceChildren(frag);
     }
@@ -5226,6 +5372,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnStartGame').textContent = t('startBtn');
       document.getElementById('btnPlayAgain').textContent = t('playAgainBtn');
       document.getElementById('grudgeLabel').textContent = t('grudge');
+      const pauseBtn = document.getElementById('btnPause');
+      if (pauseBtn && !this.paused) pauseBtn.textContent = t('pauseBtn');
+      const pauseRestart = document.getElementById('btnPauseRestart');
+      const pauseTitleBtn = document.getElementById('btnPauseTitle');
+      const resumeBtn = document.getElementById('btnResume');
+      if (pauseRestart) pauseRestart.textContent = t('pauseRestart');
+      if (pauseTitleBtn) pauseTitleBtn.textContent = t('pauseMenu');
+      if (resumeBtn) resumeBtn.textContent = t('resumeBtn');
       const reasons = t('reasons');
       this.grudgeReason = reasons[this.grudgeReasonIdx % reasons.length];
       document.getElementById('hiScoreStart').textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
@@ -5260,7 +5414,15 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.speedlineTimer = 0;
       this.flashColor = null;
       this.gameOver = false;
+      this.paused = false;
       this.running = true;
+      const pauseModal = document.getElementById('pauseModal');
+      if (pauseModal) pauseModal.classList.add('hidden');
+      const pauseBtn = document.getElementById('btnPause');
+      if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
 
       const reasons = t('reasons');
       this.grudgeReasonIdx = Math.floor(Math.random() * reasons.length);
@@ -5279,7 +5441,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : SG.RIVAL_ROSTER[Math.floor(Math.random() * SG.RIVAL_ROSTER.length)];
 
         this.sideEngine.start(this.mode === 'sf2p', p1Tpl, p2Tpl);
-        document.getElementById('touchControls').classList.toggle('active', this.mode === 'sf1p');
+        this.syncTouchControls();
         document.getElementById('rivalChecklist').classList.add('hidden');
         this.showBanner(
           SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
@@ -5322,7 +5484,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.cam.y = this.player.y;
       this.cam.zoom = 1;
 
-      document.getElementById('touchControls').classList.add('active');
+      this.syncTouchControls();
       document.getElementById('rivalChecklist').classList.remove('hidden');
 
       this.player.say(
@@ -5854,6 +6016,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     update(dt) {
+      if (this.paused) return;
       if (this.hitstop > 0) { this.hitstop -= dt; return; }
       if (this.screenFlash > 0) this.screenFlash = Math.max(0, this.screenFlash - dt);
       if (this.subwayOverlayTimer > 0) this.subwayOverlayTimer = Math.max(0, this.subwayOverlayTimer - dt);

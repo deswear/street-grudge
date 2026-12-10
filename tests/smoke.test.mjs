@@ -159,6 +159,29 @@ test('street-grudge-tek-dosya.html is 100% synchronized with index.html script o
   }
 });
 
+test('side-view intro speaks through the engine helper and input ignores key repeat', () => {
+  const side = read('src', 'sidefighter.js');
+  assert.doesNotMatch(side, /this\.p[12]\.say\s*\(/);
+  assert.match(side, /this\.say\(\s*this\.p1/);
+  assert.match(side, /this\.say\(\s*this\.p2/);
+  const game = read('src', 'game.js');
+  assert.match(game, /if \(e\.repeat\)/);
+  assert.match(game, /pointercancel/);
+  assert.match(game, /togglePause/);
+});
+
+test('TR and EN catalogs expose the same keys, including localized controls', () => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(read('src', 'config.js'), sandbox);
+  const packs = sandbox.window.StreetGrudge.I18N;
+  assert.deepEqual(Object.keys(packs.en).sort(), Object.keys(packs.tr).sort());
+  assert.equal(packs.en.controlsSf1p[0][1], 'Walk');
+  assert.equal(packs.tr.controlsSf1p[0][1], 'Yürü');
+  assert.equal(packs.en.controlsSf1p.length, packs.tr.controlsSf1p.length);
+  assert.equal(packs.en.controlsP1.length, packs.tr.controlsP1.length);
+  assert.equal(packs.en.controlsTop.length, packs.tr.controlsTop.length);
+});
+
 test('README.md documents v3 Director\'s Cut architecture, modes, fighters, and desktop launchers', () => {
   const readme = read('README.md');
   const requiredTokens = [
