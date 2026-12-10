@@ -1,6 +1,12 @@
 # STREET GRUDGE v3 — Director's Cut
 
-Satirical 2D arcade fighting & city-search game blending **Classic 2-Screen Side-View Street Fighter** action with a **Top-Down Open-World** city brawl. No instant arena spawns — fighters start their day across town and must hunt each other down before their **Grudge Meter** hits `0%` and they literally forget why they were mad!
+You and your rival start the day on opposite sides of town. Find each other — across three floors, or in the open city — before the **Grudge Meter** hits `0%` and you forget why you were mad.
+
+**[Play Street Grudge](https://deswear.github.io/street-grudge/)** in the browser. Nothing to install. After the first load it also runs offline.
+
+![Side-view fight in Street Grudge](assets/screenshot.png)
+
+Satirical 2D arcade fighting & city-search game blending **Classic 2-Screen Side-View Street Fighter** action with a **Top-Down Open-World** city brawl. No instant arena spawns.
 
 ## Çalıştırma & Başlatıcılar / How to Play & Launchers
 
@@ -36,7 +42,7 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
   - **SUPER %100** dolduğunda `[U]` ile sinematik **Ultra Super** bitirici hareketini patlatın.
 - **Öfke / Sakinleşme Barı (Grudge Meter):** Yürüdükçe öfke azalır. `%70+` iken `+%35` hasar ve özel hareketler açıktır. `%0`'a inerse karakter neden sinirlendiğini unutur ve dövüş iptal olur!
 - **6 Eşsiz Top-Down Rakip & AI FSM:** `DailyRoutine_Wander`, `Searching`, `Aggro_Combat`, `CalmedDown` durum makinesi, sokak silahları fırlatma (`[C]`), kırılabilir yangın muslukları/çöp kutuları, espresso/taco takviyeleri ve Segway'li Mall Cop.
-- **Uyarlanabilir Chiptune BGM & Web Audio SFX:** Harici ses dosyası gerektirmeyen prosedürel müzik/efekt motoru, TR/EN dil değiştirici, mobil dokunmatik kontroller ve katı `file://`/özel pencere/iframe ortamlarında hatasız çalışan korumalı `localStorage` katmanı.
+- **Uyarlanabilir Chiptune BGM & Web Audio SFX:** Harici ses dosyası gerektirmeyen prosedürel müzik/efekt motoru, TR/EN dil değiştirici, mobil dokunmatik kontroller, **Esc ile duraklatma / pause**, ve katı `file://`/özel pencere/iframe ortamlarında hatasız çalışan korumalı `localStorage` katmanı.
 
 ## Modüler Dosya Yapısı / Architecture
 

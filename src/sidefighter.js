@@ -76,13 +76,15 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.buildStage();
 
       const floorNames = this.getFloorNames();
-      this.p1.say(
+      this.say(
+        this.p1,
         SG.currentLang === 'tr'
           ? `SAĞA DOĞRU GİDİYORUM! (${floorNames[this.p1.floor]})`
           : `HEADING RIGHT! (${floorNames[this.p1.floor]})`,
         3.0
       );
-      this.p2.say(
+      this.say(
+        this.p2,
         SG.currentLang === 'tr'
           ? `SOLA DOĞRU GELİYORUM! (${floorNames[this.p2.floor]})`
           : `HEADING LEFT! (${floorNames[this.p2.floor]})`,

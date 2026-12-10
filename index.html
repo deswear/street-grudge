@@ -3,12 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Satirical arcade fighter. Hunt your rival across a three-floor city before the grudge meter hits zero and you forget why you were mad." />
+  <meta name="theme-color" content="#141418" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta property="og:title" content="Street Grudge" />
+  <meta property="og:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://deswear.github.io/street-grudge/" />
+  <meta property="og:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Street Grudge" />
+  <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
+  <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+
+  <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
+    <div class="boot-card comic-border">
+      <div class="boot-mark font-arcade">SG</div>
+      <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
+      <div class="boot-track"><div class="boot-fill"></div></div>
+      <div id="bootLabel" class="font-pixel">YÜKLENİYOR</div>
+    </div>
+  </div>
 
   <!-- MAIN GAME CANVAS -->
   <canvas id="gameCanvas"></canvas>
@@ -32,8 +56,8 @@
             <span id="scoreDisplay" class="font-pixel score-text text-outline-sm">SCORE 000000</span>
           </div>
           <div class="bar-track comic-border-sm">
-            <div id="p1HealthTrail" class="bar-trail bar-align-right" style="width: 100%;"></div>
-            <div id="p1HealthFill" class="bar-fill-hp bar-align-right" style="width: 100%;"></div>
+            <div id="p1HealthTrail" class="bar-trail bar-align-right"></div>
+            <div id="p1HealthFill" class="bar-fill-hp bar-align-right"></div>
             <div class="bar-overlay-text dark font-pixel">
               <span id="p1HpText">125/125</span>
               <span id="koCountText" class="ko-chip">SUPER 0%</span>
@@ -42,7 +66,7 @@
           <div class="grudge-row">
             <span id="grudgeLabel" class="font-arcade grudge-label text-outline-sm">ÖFKE</span>
             <div class="grudge-track comic-border-sm">
-              <div id="grudgeFill" class="grudge-fill grudge-stripes" style="width: 100%;"></div>
+              <div id="grudgeFill" class="grudge-fill grudge-stripes"></div>
               <div class="grudge-overlay-text font-pixel text-outline-sm">
                 <span id="grudgeStateText">SAF ÖFKE (+%35 HASAR)</span>
                 <span id="grudgePctText">100%</span>
@@ -51,7 +75,7 @@
           </div>
           <!-- ULTRA SUPER GAUGE -->
           <div class="super-track">
-            <div id="superFill" class="super-fill" style="width: 0%;"></div>
+            <div id="superFill" class="super-fill"></div>
           </div>
         </div>
 
@@ -71,16 +95,16 @@
             <span id="rivalName" class="font-arcade fighter-name rival text-outline-sm">RAKİP</span>
           </div>
           <div class="bar-track rival-bg comic-border-sm">
-            <div id="rivalHealthTrail" class="bar-trail bar-align-left" style="width: 100%;"></div>
-            <div id="rivalHealthFill" class="bar-fill-hp bar-align-left" style="width: 100%;"></div>
+            <div id="rivalHealthTrail" class="bar-trail bar-align-left"></div>
+            <div id="rivalHealthFill" class="bar-fill-hp bar-align-left"></div>
             <div class="bar-overlay-text light font-pixel text-outline-sm">
               <span id="rivalHpText">120/120</span>
-              <span id="rivalZoneHint" style="color:#fde047; font-size:10px;">GRUDGE 100%</span>
+              <span id="rivalZoneHint">GRUDGE 100%</span>
             </div>
           </div>
           <div class="grudge-row">
             <div class="grudge-track comic-border-sm">
-              <div id="rivalGrudgeFill" class="grudge-fill" style="width: 100%; background:#f97316;"></div>
+              <div id="rivalGrudgeFill" class="grudge-fill"></div>
               <div class="grudge-overlay-text center font-pixel text-outline-sm">
                 <span id="grudgeReasonHud">KİN: ...</span>
               </div>
@@ -110,6 +134,7 @@
           <button id="btnMusic" class="util-btn emerald comic-border-sm font-pixel">BGM: ON</button>
           <button id="btnLang" class="util-btn sky comic-border-sm font-pixel">TR / EN</button>
           <button id="btnDebugAi" class="util-btn lilac comic-border-sm font-pixel">AI FSM: OFF</button>
+          <button id="btnPause" class="util-btn sky comic-border-sm font-pixel">DURAKLAT</button>
           <button id="btnRestartHud" class="util-btn rose comic-border-sm font-pixel">YENİ GÜN [R]</button>
         </div>
 
@@ -139,12 +164,12 @@
       <button data-key="KeyD" class="touch-btn comic-border-sm font-arcade">▶</button>
     </div>
     <div class="touch-actions">
-      <button data-key="KeyJ" class="touch-btn comic-border-sm font-arcade" style="background:#facc15;color:#111;">PUNCH</button>
-      <button data-key="KeyK" class="touch-btn comic-border-sm font-arcade" style="background:#fb923c;color:#111;">KICK</button>
-      <button data-key="KeyU" class="touch-btn comic-border-sm font-arcade" style="background:#ef4444;">SPEC</button>
-      <button data-key="Space" class="touch-btn comic-border-sm font-arcade" style="background:#38bdf8;color:#111;">DASH</button>
-      <button data-key="KeyL" class="touch-btn comic-border-sm font-arcade" style="background:#a855f7;">PARRY</button>
-      <button data-key="KeyE" class="touch-btn comic-border-sm font-arcade" style="background:#4ade80;color:#111;">YELL</button>
+      <button data-key="KeyJ" class="touch-btn touch-punch comic-border-sm font-arcade">PUNCH</button>
+      <button data-key="KeyK" class="touch-btn touch-kick comic-border-sm font-arcade">KICK</button>
+      <button data-key="KeyU" class="touch-btn touch-spec comic-border-sm font-arcade">SPEC</button>
+      <button data-key="Space" class="touch-btn touch-dash comic-border-sm font-arcade">DASH</button>
+      <button data-key="KeyL" class="touch-btn touch-parry comic-border-sm font-arcade">PARRY</button>
+      <button data-key="KeyE" class="touch-btn touch-yell comic-border-sm font-arcade">YELL</button>
     </div>
   </div>
 
@@ -155,11 +180,41 @@
     <div class="modal-card comic-border halftone-bg">
       <div class="modal-top-bar">
         <span class="ribbon-tag comic-border-sm font-pixel">STREET GRUDGE v3 — DIRECTOR'S CUT</span>
-        <span id="hiScoreStart" class="font-pixel" style="font-size:11px; color:#b91c1c;">HIGH SCORE: 0</span>
+        <span id="hiScoreStart" class="font-pixel hi-score-label">HIGH SCORE: 0</span>
         <button id="startLangBtn" class="lang-toggle-btn comic-border-sm font-pixel">TR / EN</button>
       </div>
 
       <h1 class="title-logo font-arcade text-outline">STREET GRUDGE</h1>
+      <svg class="title-skyline" viewBox="0 0 360 40" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <g fill="#111111">
+          <rect x="6" y="22" width="26" height="18"/>
+          <rect x="36" y="8" width="16" height="32"/>
+          <rect x="56" y="18" width="32" height="22"/>
+          <rect x="92" y="4" width="14" height="36"/>
+          <rect x="110" y="16" width="38" height="24"/>
+          <rect x="152" y="6" width="18" height="34"/>
+          <rect x="174" y="14" width="28" height="26"/>
+          <rect x="206" y="10" width="16" height="30"/>
+          <rect x="226" y="18" width="34" height="22"/>
+          <rect x="264" y="12" width="14" height="28"/>
+          <rect x="282" y="20" width="36" height="20"/>
+          <rect x="322" y="14" width="28" height="26"/>
+        </g>
+        <g fill="#ffe135">
+          <rect x="40" y="14" width="4" height="4"/>
+          <rect x="46" y="14" width="4" height="4"/>
+          <rect x="40" y="20" width="4" height="4"/>
+          <rect x="96" y="12" width="4" height="4"/>
+          <rect x="96" y="18" width="4" height="4"/>
+          <rect x="158" y="12" width="4" height="4"/>
+          <rect x="164" y="12" width="4" height="4"/>
+          <rect x="158" y="18" width="4" height="4"/>
+          <rect x="210" y="16" width="4" height="4"/>
+          <rect x="268" y="18" width="4" height="4"/>
+        </g>
+        <rect x="94" y="0" width="10" height="5" fill="#ef4444"/>
+        <rect x="156" y="2" width="10" height="4" fill="#38bdf8"/>
+      </svg>
       <p id="startSubtitle" class="title-sub font-arcade"></p>
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
@@ -172,7 +227,7 @@
       </div>
 
       <!-- PLAYABLE FIGHTER ROSTER PICKER -->
-      <div id="pickFighterLabel" class="font-pixel" style="margin-top:10px; font-size:11px; color:#1e293b;">DÖVÜŞÇÜNÜ SEÇ:</div>
+      <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÜŞÇÜNÜ SEÇ:</div>
       <div id="fighterPicker" class="fighter-grid"></div>
 
       <div class="cards-grid">
@@ -184,9 +239,19 @@
       <div id="startControlsBox" class="start-controls-box comic-border-sm font-pixel"></div>
 
       <div class="cta-row">
-        <span class="font-pixel" style="font-size:11px; color:#475569;">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
+        <span class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
         <button id="btnStartGame" class="primary-cta comic-border font-arcade text-outline-sm">GÜNE BAŞLA!</button>
       </div>
+    </div>
+  </div>
+
+  <div id="pauseModal" class="hidden modal-backdrop">
+    <div class="modal-card compact comic-border halftone-bg">
+      <h2 id="pauseTitle" class="font-arcade text-outline end-title">DURAKLATILDI</h2>
+      <p id="pauseHint" class="pitch-box comic-border-sm">Öfke barı bekliyor. Esc ile kine geri dön.</p>
+      <button id="btnResume" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">DEVAM</button>
+      <button id="btnPauseRestart" class="secondary-cta comic-border-sm font-pixel">YENİ GÜN [R]</button>
+      <button id="btnPauseTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ</button>
     </div>
   </div>
 
@@ -195,9 +260,9 @@
        ========================================================================= -->
   <div id="endModal" class="hidden modal-backdrop">
     <div class="modal-card compact comic-border halftone-bg">
-      <div id="endBadge" class="ribbon-tag comic-border-sm font-pixel" style="display:inline-block; margin-bottom:8px;">DRAW</div>
-      <h2 id="endTitle" class="font-arcade text-outline" style="margin:0; font-size:38px;">FORGOT WHY YOU WERE MAD!</h2>
-      <p id="endQuote" class="pitch-box comic-border-sm" style="font-style:italic;"></p>
+      <div id="endBadge" class="ribbon-tag comic-border-sm font-pixel end-badge">DRAW</div>
+      <h2 id="endTitle" class="font-arcade text-outline end-title">FORGOT WHY YOU WERE MAD!</h2>
+      <p id="endQuote" class="pitch-box comic-border-sm end-quote"></p>
 
       <div class="stats-grid font-pixel">
         <div class="stat-box s1 comic-border-sm"><div class="lbl">SCORE</div><div id="statScore" class="val">0</div></div>
@@ -206,9 +271,9 @@
         <div class="stat-box s4 comic-border-sm"><div class="lbl">PROPS</div><div id="statProps" class="val">0</div></div>
       </div>
 
-      <div id="endForgottenReason" class="font-pixel" style="margin-top:10px; font-size:11px; color:#475569;"></div>
+      <div id="endForgottenReason" class="font-pixel end-reason"></div>
 
-      <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm" style="width:100%; margin-top:14px;">YENİ KİN BAŞLAT [R]</button>
+      <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">YENİ KİN BAŞLAT [R]</button>
       <button id="btnBackTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ</button>
     </div>
   </div>

@@ -1,6 +1,19 @@
 /* =========================================================================
    STREET GRUDGE — 100% Offline Cel-Shaded Comic-Book & Retro Arcade Styles
+   Palette stays on system fonts (Impact + Courier) so the game needs no
+   font downloads and keeps working under the strict style policy.
    ========================================================================= */
+:root {
+  --ink: #111111;
+  --paper: #fef3c7;
+  --sun: #ffe135;
+  --ember: #f97316;
+  --rage: #ef4444;
+  --sky: #38bdf8;
+  --night: #141418;
+  --slate: #475569;
+}
+
 * {
   box-sizing: border-box;
   user-select: none;
@@ -13,7 +26,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #141418;
+  background: var(--night);
   color: #ffffff;
   font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
 }
@@ -142,12 +155,14 @@ canvas#gameCanvas {
 .bar-trail {
   position: absolute;
   top: 0; bottom: 0;
+  width: 100%;
   background: #fb923c;
   transition: width 0.3s ease;
 }
 .bar-fill-hp {
   position: absolute;
   top: 0; bottom: 0;
+  width: 100%;
   background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
 }
 .bar-align-right { right: 0; }
@@ -195,9 +210,12 @@ canvas#gameCanvas {
 .grudge-fill {
   position: absolute;
   top: 0; bottom: 0; left: 0;
+  width: 100%;
   background-color: #ef4444;
   transition: background-color 0.2s;
 }
+#rivalGrudgeFill { background-color: #f97316; }
+#rivalZoneHint { color: #fde047; font-size: 10px; }
 .grudge-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -426,12 +444,17 @@ canvas#gameCanvas {
 .modal-card {
   width: 100%;
   max-width: 680px;
-  background: #fef3c7;
-  color: #111;
+  background: var(--paper);
+  color: var(--ink);
   border-radius: 12px;
   padding: 22px 26px;
   max-height: 94vh;
   overflow-y: auto;
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes modalPop {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 .modal-card.compact {
   max-width: 520px;
@@ -463,8 +486,19 @@ canvas#gameCanvas {
 .title-logo {
   margin: 0;
   font-size: 52px;
-  color: #f97316;
-  line-height: 1;
+  color: var(--ember);
+  line-height: 0.95;
+  animation: titleBreathe 2.8s ease-in-out infinite;
+}
+@keyframes titleBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.title-skyline {
+  display: block;
+  width: min(100%, 420px);
+  height: 40px;
+  margin: 6px auto 0;
 }
 .title-sub {
   margin: 4px 0 0;
@@ -536,19 +570,46 @@ canvas#gameCanvas {
 }
 
 .cta-row {
-  margin-top: 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 12px;
+  padding-top: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  background: var(--paper);
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+.comic-border:active,
+.comic-border-sm:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+@media (hover: hover) {
+  .mode-btn:hover,
+  .fighter-card:hover,
+  .util-btn:hover,
+  .lang-toggle-btn:hover,
+  .secondary-cta:hover {
+    filter: brightness(1.05);
+  }
 }
 .primary-cta {
   padding: 12px 30px;
-  background: #ef4444;
-  color: #ffe135;
+  background: var(--rage);
+  color: var(--sun);
   font-size: 24px;
   border-radius: 8px;
   cursor: pointer;
+  transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
 }
 .primary-cta:hover { background: #dc2626; }
 .secondary-cta {
@@ -583,8 +644,9 @@ canvas#gameCanvas {
 #touchControls {
   display: none;
   pointer-events: auto;
+  touch-action: none;
   position: fixed;
-  bottom: 12px; left: 12px; right: 12px;
+  bottom: 8px; left: 8px; right: 8px;
   z-index: 20;
   align-items: flex-end;
   justify-content: space-between;
@@ -600,23 +662,122 @@ canvas#gameCanvas {
   gap: 6px;
 }
 .touch-btn {
-  height: 42px;
+  height: 48px;
+  min-width: 48px;
   border-radius: 6px;
   background: rgba(17, 17, 17, 0.82);
   color: #fff;
   font-size: 12px;
   cursor: pointer;
+  touch-action: none;
+}
+.touch-punch { background: #facc15; color: #111; }
+.touch-kick { background: #fb923c; color: #111; }
+.touch-spec { background: #ef4444; color: #fff; }
+.touch-dash { background: #38bdf8; color: #111; }
+.touch-parry { background: #a855f7; color: #fff; }
+.touch-yell { background: #4ade80; color: #111; }
+
+.hi-score-label { font-size: 11px; color: #b91c1c; }
+.pick-label { margin-top: 10px; font-size: 11px; color: #1e293b; }
+.meta-note { font-size: 11px; color: #475569; }
+.end-badge { display: inline-block; margin-bottom: 8px; }
+.end-title { margin: 0; font-size: 38px; }
+.end-quote { font-style: italic; }
+.end-reason { margin-top: 10px; font-size: 11px; color: #475569; }
+.play-again-btn { width: 100%; margin-top: 14px; }
+
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--night);
+  transition: opacity 0.28s ease;
+}
+.boot-splash.boot-hide { opacity: 0; pointer-events: none; }
+.boot-card {
+  width: min(92vw, 420px);
+  padding: 22px 20px 18px;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 12px;
+}
+.boot-mark {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  background: var(--sun);
+  color: var(--rage);
+  font-size: 22px;
+}
+.boot-logo {
+  font-size: 34px;
+  color: var(--ember);
+  line-height: 1;
+}
+.boot-track {
+  height: 10px;
+  margin: 14px auto 8px;
+  overflow: hidden;
+  background: #1f2937;
+  border: 2px solid var(--ink);
+}
+.boot-fill {
+  width: 38%;
+  height: 100%;
+  background: var(--rage);
+  animation: bootSlide 0.85s ease-in-out infinite;
+}
+@keyframes bootSlide {
+  0% { transform: translateX(-130%); }
+  100% { transform: translateX(320%); }
+}
+.boot-card .font-pixel { font-size: 12px; letter-spacing: 0.12em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .title-logo,
+  .modal-card,
+  .boot-fill,
+  .grudge-stripes,
+  .banner-slam {
+    animation: none !important;
+  }
+  .boot-splash,
+  .comic-border,
+  .comic-border-sm,
+  .primary-cta,
+  .bar-trail,
+  .super-fill {
+    transition: none !important;
+  }
 }
 
 @media (max-width: 760px) {
   .cards-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .controls-strip { display: none; }
-  .minimap-frame { width: 142px; height: 104px; }
-  .title-logo { font-size: 38px; }
+  .minimap-frame { width: 112px; height: 84px; }
+  .title-logo { font-size: 34px; }
+  .title-sub { font-size: 14px; }
+  .modal-card { padding: 14px; }
+  #startControlsBox { display: none; }
+  .cta-row { margin: 10px -14px 0; padding: 8px 14px 2px; }
   .cta-row { flex-direction: column; }
   .primary-cta { width: 100%; }
+  .fighter-name { font-size: 13px; }
+  .score-text { font-size: 11px; }
+  .event-banner { font-size: 26px; padding: 6px 12px; }
+  .hud-top-row { gap: 4px; }
+  #hud.hud-touch { padding-bottom: 188px; }
   #touchControls.active { display: flex; }
+  .touch-dpad { grid-template-columns: repeat(3, 54px); gap: 6px; }
+  .touch-actions { grid-template-columns: repeat(3, 70px); gap: 6px; }
+  .touch-btn { height: 52px; }
+  .util-btn { min-height: 32px; }
 }
 
 /* =========================================================================
@@ -631,6 +792,7 @@ canvas#gameCanvas {
 }
 .super-fill {
   height: 100%;
+  width: 0%;
   background: #38bdf8;
   transition: width 0.12s linear;
 }

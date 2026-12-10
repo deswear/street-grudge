@@ -221,6 +221,43 @@ window.StreetGrudge = window.StreetGrudge || {};
       pickFighter: 'SELECT YOUR FIGHTER:',
       startBtn: 'START THE DAY!',
       playAgainBtn: 'START A NEW PETTY GRUDGE [R]',
+      pauseBtn: 'PAUSE',
+      resumeBtn: 'RESUME',
+      pauseTitle: 'PAUSED',
+      pauseHint: 'The grudge meter holds still. Esc resumes the beef.',
+      pauseRestart: 'NEW DAY [R]',
+      pauseMenu: 'MAIN MENU',
+      p1Controls: 'P1 (LEFT→):',
+      p2Controls: 'P2 (←RIGHT):',
+      controlsSf1p: [
+        ['A/D', 'Walk'],
+        ['W', 'Jump / Stairs'],
+        ['S', 'Crouch'],
+        ['J', 'Punch'],
+        ['K', 'Kick'],
+        ['L', 'Block / Parry'],
+        ['U', 'Special / Super'],
+        ['W+U', 'Uppercut'],
+        ['E', 'Yell']
+      ],
+      controlsP1: [
+        ['WASD', ''], ['F', 'Punch'], ['G', 'Kick'], ['H', 'Block'],
+        ['T', 'Special'], ['Space', 'Dash'], ['E', 'Yell']
+      ],
+      controlsP2: [
+        ['Arrows', ''], ['J', 'Punch'], ['K', 'Kick'], ['L', 'Block'],
+        ['U', 'Special'], ['Enter', 'Dash'], ['O', 'Yell']
+      ],
+      controlsTop: [
+        ['WASD', 'Walk'],
+        ['J', 'Punch'],
+        ['K', 'Kick'],
+        ['L', 'Block / Parry'],
+        ['U', 'Special / Super'],
+        ['C', 'Throw weapon'],
+        ['Space', 'Dash'],
+        ['E', 'Yell']
+      ],
       grudge: 'GRUDGE',
       noRival: 'NO RIVAL IN SIGHT',
       searchingCity: 'ROAMING CITY',
@@ -306,6 +343,43 @@ window.StreetGrudge = window.StreetGrudge || {};
       pickFighter: 'DÖVÜŞÇÜNÜ SEÇ:',
       startBtn: 'GÜNE BAŞLA!',
       playAgainBtn: 'YENİ KİN BAŞLAT [R]',
+      pauseBtn: 'DURAKLAT',
+      resumeBtn: 'DEVAM',
+      pauseTitle: 'DURAKLATILDI',
+      pauseHint: 'Öfke barı bekliyor. Esc ile kine geri dön.',
+      pauseRestart: 'YENİ GÜN [R]',
+      pauseMenu: 'ANA MENÜ',
+      p1Controls: 'P1 (SOL→):',
+      p2Controls: 'P2 (←SAĞ):',
+      controlsSf1p: [
+        ['A/D', 'Yürü'],
+        ['W', 'Zıpla / Merdiven'],
+        ['S', 'Eğil'],
+        ['J', 'Yumruk'],
+        ['K', 'Tekme'],
+        ['L', 'Blok / Parry'],
+        ['U', 'Özel / Süper'],
+        ['W+U', 'Shoryuken'],
+        ['E', 'Bağır']
+      ],
+      controlsP1: [
+        ['WASD', ''], ['F', 'Yumruk'], ['G', 'Tekme'], ['H', 'Blok'],
+        ['T', 'Özel'], ['Space', 'Dash'], ['E', 'Bağır']
+      ],
+      controlsP2: [
+        ['Oklar', ''], ['J', 'Yumruk'], ['K', 'Tekme'], ['L', 'Blok'],
+        ['U', 'Özel'], ['Enter', 'Dash'], ['O', 'Bağır']
+      ],
+      controlsTop: [
+        ['WASD', 'Yürü'],
+        ['J', 'Yumruk'],
+        ['K', 'Tekme'],
+        ['L', 'Blok / Parry'],
+        ['U', 'Özel / Süper'],
+        ['C', 'Silah fırlat'],
+        ['Space', 'Dash'],
+        ['E', 'Bağır']
+      ],
       grudge: 'ÖFKE',
       noRival: 'YAKINDA RAKİP YOK',
       searchingCity: 'ŞEHİRDE ARANIYOR',

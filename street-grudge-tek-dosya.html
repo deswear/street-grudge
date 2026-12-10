@@ -3,13 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Satirical arcade fighter. Hunt your rival across a three-floor city before the grudge meter hits zero and you forget why you were mad." />
+  <meta name="theme-color" content="#141418" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UQrGk78i4YKCR0cv22bJ9MGWLz/2AnI95zH7pDRRhmc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta property="og:title" content="Street Grudge" />
+  <meta property="og:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://deswear.github.io/street-grudge/" />
+  <meta property="og:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Street Grudge" />
+  <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
+  <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CorplITcOqSEs05G8KANdwhlPxK2oFqFQpinDhzXzto='; style-src 'self' 'sha256-ZMdECC+ey8HY4IHPGyecygKPvcMyYBC98iQWNUJUDWo='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
    STREET GRUDGE — 100% Offline Cel-Shaded Comic-Book & Retro Arcade Styles
+   Palette stays on system fonts (Impact + Courier) so the game needs no
+   font downloads and keeps working under the strict style policy.
    ========================================================================= */
+:root {
+  --ink: #111111;
+  --paper: #fef3c7;
+  --sun: #ffe135;
+  --ember: #f97316;
+  --rage: #ef4444;
+  --sky: #38bdf8;
+  --night: #141418;
+  --slate: #475569;
+}
+
 * {
   box-sizing: border-box;
   user-select: none;
@@ -22,7 +50,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #141418;
+  background: var(--night);
   color: #ffffff;
   font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
 }
@@ -151,12 +179,14 @@ canvas#gameCanvas {
 .bar-trail {
   position: absolute;
   top: 0; bottom: 0;
+  width: 100%;
   background: #fb923c;
   transition: width 0.3s ease;
 }
 .bar-fill-hp {
   position: absolute;
   top: 0; bottom: 0;
+  width: 100%;
   background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
 }
 .bar-align-right { right: 0; }
@@ -204,9 +234,12 @@ canvas#gameCanvas {
 .grudge-fill {
   position: absolute;
   top: 0; bottom: 0; left: 0;
+  width: 100%;
   background-color: #ef4444;
   transition: background-color 0.2s;
 }
+#rivalGrudgeFill { background-color: #f97316; }
+#rivalZoneHint { color: #fde047; font-size: 10px; }
 .grudge-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -435,12 +468,17 @@ canvas#gameCanvas {
 .modal-card {
   width: 100%;
   max-width: 680px;
-  background: #fef3c7;
-  color: #111;
+  background: var(--paper);
+  color: var(--ink);
   border-radius: 12px;
   padding: 22px 26px;
   max-height: 94vh;
   overflow-y: auto;
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes modalPop {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 .modal-card.compact {
   max-width: 520px;
@@ -472,8 +510,19 @@ canvas#gameCanvas {
 .title-logo {
   margin: 0;
   font-size: 52px;
-  color: #f97316;
-  line-height: 1;
+  color: var(--ember);
+  line-height: 0.95;
+  animation: titleBreathe 2.8s ease-in-out infinite;
+}
+@keyframes titleBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.title-skyline {
+  display: block;
+  width: min(100%, 420px);
+  height: 40px;
+  margin: 6px auto 0;
 }
 .title-sub {
   margin: 4px 0 0;
@@ -545,19 +594,46 @@ canvas#gameCanvas {
 }
 
 .cta-row {
-  margin-top: 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 12px;
+  padding-top: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  background: var(--paper);
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+.comic-border:active,
+.comic-border-sm:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+@media (hover: hover) {
+  .mode-btn:hover,
+  .fighter-card:hover,
+  .util-btn:hover,
+  .lang-toggle-btn:hover,
+  .secondary-cta:hover {
+    filter: brightness(1.05);
+  }
 }
 .primary-cta {
   padding: 12px 30px;
-  background: #ef4444;
-  color: #ffe135;
+  background: var(--rage);
+  color: var(--sun);
   font-size: 24px;
   border-radius: 8px;
   cursor: pointer;
+  transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
 }
 .primary-cta:hover { background: #dc2626; }
 .secondary-cta {
@@ -592,8 +668,9 @@ canvas#gameCanvas {
 #touchControls {
   display: none;
   pointer-events: auto;
+  touch-action: none;
   position: fixed;
-  bottom: 12px; left: 12px; right: 12px;
+  bottom: 8px; left: 8px; right: 8px;
   z-index: 20;
   align-items: flex-end;
   justify-content: space-between;
@@ -609,23 +686,122 @@ canvas#gameCanvas {
   gap: 6px;
 }
 .touch-btn {
-  height: 42px;
+  height: 48px;
+  min-width: 48px;
   border-radius: 6px;
   background: rgba(17, 17, 17, 0.82);
   color: #fff;
   font-size: 12px;
   cursor: pointer;
+  touch-action: none;
+}
+.touch-punch { background: #facc15; color: #111; }
+.touch-kick { background: #fb923c; color: #111; }
+.touch-spec { background: #ef4444; color: #fff; }
+.touch-dash { background: #38bdf8; color: #111; }
+.touch-parry { background: #a855f7; color: #fff; }
+.touch-yell { background: #4ade80; color: #111; }
+
+.hi-score-label { font-size: 11px; color: #b91c1c; }
+.pick-label { margin-top: 10px; font-size: 11px; color: #1e293b; }
+.meta-note { font-size: 11px; color: #475569; }
+.end-badge { display: inline-block; margin-bottom: 8px; }
+.end-title { margin: 0; font-size: 38px; }
+.end-quote { font-style: italic; }
+.end-reason { margin-top: 10px; font-size: 11px; color: #475569; }
+.play-again-btn { width: 100%; margin-top: 14px; }
+
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--night);
+  transition: opacity 0.28s ease;
+}
+.boot-splash.boot-hide { opacity: 0; pointer-events: none; }
+.boot-card {
+  width: min(92vw, 420px);
+  padding: 22px 20px 18px;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 12px;
+}
+.boot-mark {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  background: var(--sun);
+  color: var(--rage);
+  font-size: 22px;
+}
+.boot-logo {
+  font-size: 34px;
+  color: var(--ember);
+  line-height: 1;
+}
+.boot-track {
+  height: 10px;
+  margin: 14px auto 8px;
+  overflow: hidden;
+  background: #1f2937;
+  border: 2px solid var(--ink);
+}
+.boot-fill {
+  width: 38%;
+  height: 100%;
+  background: var(--rage);
+  animation: bootSlide 0.85s ease-in-out infinite;
+}
+@keyframes bootSlide {
+  0% { transform: translateX(-130%); }
+  100% { transform: translateX(320%); }
+}
+.boot-card .font-pixel { font-size: 12px; letter-spacing: 0.12em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .title-logo,
+  .modal-card,
+  .boot-fill,
+  .grudge-stripes,
+  .banner-slam {
+    animation: none !important;
+  }
+  .boot-splash,
+  .comic-border,
+  .comic-border-sm,
+  .primary-cta,
+  .bar-trail,
+  .super-fill {
+    transition: none !important;
+  }
 }
 
 @media (max-width: 760px) {
   .cards-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .controls-strip { display: none; }
-  .minimap-frame { width: 142px; height: 104px; }
-  .title-logo { font-size: 38px; }
+  .minimap-frame { width: 112px; height: 84px; }
+  .title-logo { font-size: 34px; }
+  .title-sub { font-size: 14px; }
+  .modal-card { padding: 14px; }
+  #startControlsBox { display: none; }
+  .cta-row { margin: 10px -14px 0; padding: 8px 14px 2px; }
   .cta-row { flex-direction: column; }
   .primary-cta { width: 100%; }
+  .fighter-name { font-size: 13px; }
+  .score-text { font-size: 11px; }
+  .event-banner { font-size: 26px; padding: 6px 12px; }
+  .hud-top-row { gap: 4px; }
+  #hud.hud-touch { padding-bottom: 188px; }
   #touchControls.active { display: flex; }
+  .touch-dpad { grid-template-columns: repeat(3, 54px); gap: 6px; }
+  .touch-actions { grid-template-columns: repeat(3, 70px); gap: 6px; }
+  .touch-btn { height: 52px; }
+  .util-btn { min-height: 32px; }
 }
 
 /* =========================================================================
@@ -640,6 +816,7 @@ canvas#gameCanvas {
 }
 .super-fill {
   height: 100%;
+  width: 0%;
   background: #38bdf8;
   transition: width 0.12s linear;
 }
@@ -703,10 +880,18 @@ canvas#gameCanvas {
   .mode-row.mode-3 { grid-template-columns: 1fr; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
 }
-
 </style>
 </head>
 <body>
+
+  <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
+    <div class="boot-card comic-border">
+      <div class="boot-mark font-arcade">SG</div>
+      <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
+      <div class="boot-track"><div class="boot-fill"></div></div>
+      <div id="bootLabel" class="font-pixel">YÜKLENİYOR</div>
+    </div>
+  </div>
 
   <!-- MAIN GAME CANVAS -->
   <canvas id="gameCanvas"></canvas>
@@ -730,8 +915,8 @@ canvas#gameCanvas {
             <span id="scoreDisplay" class="font-pixel score-text text-outline-sm">SCORE 000000</span>
           </div>
           <div class="bar-track comic-border-sm">
-            <div id="p1HealthTrail" class="bar-trail bar-align-right" style="width: 100%;"></div>
-            <div id="p1HealthFill" class="bar-fill-hp bar-align-right" style="width: 100%;"></div>
+            <div id="p1HealthTrail" class="bar-trail bar-align-right"></div>
+            <div id="p1HealthFill" class="bar-fill-hp bar-align-right"></div>
             <div class="bar-overlay-text dark font-pixel">
               <span id="p1HpText">125/125</span>
               <span id="koCountText" class="ko-chip">SUPER 0%</span>
@@ -740,7 +925,7 @@ canvas#gameCanvas {
           <div class="grudge-row">
             <span id="grudgeLabel" class="font-arcade grudge-label text-outline-sm">ÖFKE</span>
             <div class="grudge-track comic-border-sm">
-              <div id="grudgeFill" class="grudge-fill grudge-stripes" style="width: 100%;"></div>
+              <div id="grudgeFill" class="grudge-fill grudge-stripes"></div>
               <div class="grudge-overlay-text font-pixel text-outline-sm">
                 <span id="grudgeStateText">SAF ÖFKE (+%35 HASAR)</span>
                 <span id="grudgePctText">100%</span>
@@ -749,7 +934,7 @@ canvas#gameCanvas {
           </div>
           <!-- ULTRA SUPER GAUGE -->
           <div class="super-track">
-            <div id="superFill" class="super-fill" style="width: 0%;"></div>
+            <div id="superFill" class="super-fill"></div>
           </div>
         </div>
 
@@ -769,16 +954,16 @@ canvas#gameCanvas {
             <span id="rivalName" class="font-arcade fighter-name rival text-outline-sm">RAKİP</span>
           </div>
           <div class="bar-track rival-bg comic-border-sm">
-            <div id="rivalHealthTrail" class="bar-trail bar-align-left" style="width: 100%;"></div>
-            <div id="rivalHealthFill" class="bar-fill-hp bar-align-left" style="width: 100%;"></div>
+            <div id="rivalHealthTrail" class="bar-trail bar-align-left"></div>
+            <div id="rivalHealthFill" class="bar-fill-hp bar-align-left"></div>
             <div class="bar-overlay-text light font-pixel text-outline-sm">
               <span id="rivalHpText">120/120</span>
-              <span id="rivalZoneHint" style="color:#fde047; font-size:10px;">GRUDGE 100%</span>
+              <span id="rivalZoneHint">GRUDGE 100%</span>
             </div>
           </div>
           <div class="grudge-row">
             <div class="grudge-track comic-border-sm">
-              <div id="rivalGrudgeFill" class="grudge-fill" style="width: 100%; background:#f97316;"></div>
+              <div id="rivalGrudgeFill" class="grudge-fill"></div>
               <div class="grudge-overlay-text center font-pixel text-outline-sm">
                 <span id="grudgeReasonHud">KİN: ...</span>
               </div>
@@ -808,6 +993,7 @@ canvas#gameCanvas {
           <button id="btnMusic" class="util-btn emerald comic-border-sm font-pixel">BGM: ON</button>
           <button id="btnLang" class="util-btn sky comic-border-sm font-pixel">TR / EN</button>
           <button id="btnDebugAi" class="util-btn lilac comic-border-sm font-pixel">AI FSM: OFF</button>
+          <button id="btnPause" class="util-btn sky comic-border-sm font-pixel">DURAKLAT</button>
           <button id="btnRestartHud" class="util-btn rose comic-border-sm font-pixel">YENİ GÜN [R]</button>
         </div>
 
@@ -837,12 +1023,12 @@ canvas#gameCanvas {
       <button data-key="KeyD" class="touch-btn comic-border-sm font-arcade">▶</button>
     </div>
     <div class="touch-actions">
-      <button data-key="KeyJ" class="touch-btn comic-border-sm font-arcade" style="background:#facc15;color:#111;">PUNCH</button>
-      <button data-key="KeyK" class="touch-btn comic-border-sm font-arcade" style="background:#fb923c;color:#111;">KICK</button>
-      <button data-key="KeyU" class="touch-btn comic-border-sm font-arcade" style="background:#ef4444;">SPEC</button>
-      <button data-key="Space" class="touch-btn comic-border-sm font-arcade" style="background:#38bdf8;color:#111;">DASH</button>
-      <button data-key="KeyL" class="touch-btn comic-border-sm font-arcade" style="background:#a855f7;">PARRY</button>
-      <button data-key="KeyE" class="touch-btn comic-border-sm font-arcade" style="background:#4ade80;color:#111;">YELL</button>
+      <button data-key="KeyJ" class="touch-btn touch-punch comic-border-sm font-arcade">PUNCH</button>
+      <button data-key="KeyK" class="touch-btn touch-kick comic-border-sm font-arcade">KICK</button>
+      <button data-key="KeyU" class="touch-btn touch-spec comic-border-sm font-arcade">SPEC</button>
+      <button data-key="Space" class="touch-btn touch-dash comic-border-sm font-arcade">DASH</button>
+      <button data-key="KeyL" class="touch-btn touch-parry comic-border-sm font-arcade">PARRY</button>
+      <button data-key="KeyE" class="touch-btn touch-yell comic-border-sm font-arcade">YELL</button>
     </div>
   </div>
 
@@ -853,11 +1039,41 @@ canvas#gameCanvas {
     <div class="modal-card comic-border halftone-bg">
       <div class="modal-top-bar">
         <span class="ribbon-tag comic-border-sm font-pixel">STREET GRUDGE v3 — DIRECTOR'S CUT</span>
-        <span id="hiScoreStart" class="font-pixel" style="font-size:11px; color:#b91c1c;">HIGH SCORE: 0</span>
+        <span id="hiScoreStart" class="font-pixel hi-score-label">HIGH SCORE: 0</span>
         <button id="startLangBtn" class="lang-toggle-btn comic-border-sm font-pixel">TR / EN</button>
       </div>
 
       <h1 class="title-logo font-arcade text-outline">STREET GRUDGE</h1>
+      <svg class="title-skyline" viewBox="0 0 360 40" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <g fill="#111111">
+          <rect x="6" y="22" width="26" height="18"/>
+          <rect x="36" y="8" width="16" height="32"/>
+          <rect x="56" y="18" width="32" height="22"/>
+          <rect x="92" y="4" width="14" height="36"/>
+          <rect x="110" y="16" width="38" height="24"/>
+          <rect x="152" y="6" width="18" height="34"/>
+          <rect x="174" y="14" width="28" height="26"/>
+          <rect x="206" y="10" width="16" height="30"/>
+          <rect x="226" y="18" width="34" height="22"/>
+          <rect x="264" y="12" width="14" height="28"/>
+          <rect x="282" y="20" width="36" height="20"/>
+          <rect x="322" y="14" width="28" height="26"/>
+        </g>
+        <g fill="#ffe135">
+          <rect x="40" y="14" width="4" height="4"/>
+          <rect x="46" y="14" width="4" height="4"/>
+          <rect x="40" y="20" width="4" height="4"/>
+          <rect x="96" y="12" width="4" height="4"/>
+          <rect x="96" y="18" width="4" height="4"/>
+          <rect x="158" y="12" width="4" height="4"/>
+          <rect x="164" y="12" width="4" height="4"/>
+          <rect x="158" y="18" width="4" height="4"/>
+          <rect x="210" y="16" width="4" height="4"/>
+          <rect x="268" y="18" width="4" height="4"/>
+        </g>
+        <rect x="94" y="0" width="10" height="5" fill="#ef4444"/>
+        <rect x="156" y="2" width="10" height="4" fill="#38bdf8"/>
+      </svg>
       <p id="startSubtitle" class="title-sub font-arcade"></p>
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
@@ -870,7 +1086,7 @@ canvas#gameCanvas {
       </div>
 
       <!-- PLAYABLE FIGHTER ROSTER PICKER -->
-      <div id="pickFighterLabel" class="font-pixel" style="margin-top:10px; font-size:11px; color:#1e293b;">DÖVÜŞÇÜNÜ SEÇ:</div>
+      <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÜŞÇÜNÜ SEÇ:</div>
       <div id="fighterPicker" class="fighter-grid"></div>
 
       <div class="cards-grid">
@@ -882,9 +1098,19 @@ canvas#gameCanvas {
       <div id="startControlsBox" class="start-controls-box comic-border-sm font-pixel"></div>
 
       <div class="cta-row">
-        <span class="font-pixel" style="font-size:11px; color:#475569;">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
+        <span class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
         <button id="btnStartGame" class="primary-cta comic-border font-arcade text-outline-sm">GÜNE BAŞLA!</button>
       </div>
+    </div>
+  </div>
+
+  <div id="pauseModal" class="hidden modal-backdrop">
+    <div class="modal-card compact comic-border halftone-bg">
+      <h2 id="pauseTitle" class="font-arcade text-outline end-title">DURAKLATILDI</h2>
+      <p id="pauseHint" class="pitch-box comic-border-sm">Öfke barı bekliyor. Esc ile kine geri dön.</p>
+      <button id="btnResume" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">DEVAM</button>
+      <button id="btnPauseRestart" class="secondary-cta comic-border-sm font-pixel">YENİ GÜN [R]</button>
+      <button id="btnPauseTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ</button>
     </div>
   </div>
 
@@ -893,9 +1119,9 @@ canvas#gameCanvas {
        ========================================================================= -->
   <div id="endModal" class="hidden modal-backdrop">
     <div class="modal-card compact comic-border halftone-bg">
-      <div id="endBadge" class="ribbon-tag comic-border-sm font-pixel" style="display:inline-block; margin-bottom:8px;">DRAW</div>
-      <h2 id="endTitle" class="font-arcade text-outline" style="margin:0; font-size:38px;">FORGOT WHY YOU WERE MAD!</h2>
-      <p id="endQuote" class="pitch-box comic-border-sm" style="font-style:italic;"></p>
+      <div id="endBadge" class="ribbon-tag comic-border-sm font-pixel end-badge">DRAW</div>
+      <h2 id="endTitle" class="font-arcade text-outline end-title">FORGOT WHY YOU WERE MAD!</h2>
+      <p id="endQuote" class="pitch-box comic-border-sm end-quote"></p>
 
       <div class="stats-grid font-pixel">
         <div class="stat-box s1 comic-border-sm"><div class="lbl">SCORE</div><div id="statScore" class="val">0</div></div>
@@ -904,13 +1130,12 @@ canvas#gameCanvas {
         <div class="stat-box s4 comic-border-sm"><div class="lbl">PROPS</div><div id="statProps" class="val">0</div></div>
       </div>
 
-      <div id="endForgottenReason" class="font-pixel" style="margin-top:10px; font-size:11px; color:#475569;"></div>
+      <div id="endForgottenReason" class="font-pixel end-reason"></div>
 
-      <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm" style="width:100%; margin-top:14px;">YENİ KİN BAŞLAT [R]</button>
+      <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">YENİ KİN BAŞLAT [R]</button>
       <button id="btnBackTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ</button>
     </div>
   </div>
-
   <script>
 /* === src/security.js === */
 /**
@@ -1079,8 +1304,69 @@ canvas#gameCanvas {
     }
   }
 
+  const SETTINGS_KEY = 'street_grudge_settings';
+  const ALLOWED_LANGS = new Set(['tr', 'en']);
+  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown']);
+  const MAX_QUERY_LENGTH = 512;
+  const MAX_SETTINGS_BYTES = 2048;
+
+  function defaultSettings() {
+    return { v: 1, lang: 'tr', muted: false, music: true, mode: 'sf1p', fighter: 0 };
+  }
+
+  function readLaunchQuery(search) {
+    const result = { lang: null };
+    if (typeof search !== 'string' || search.length > MAX_QUERY_LENGTH) return result;
+    const raw = search.charAt(0) === '?' ? search.slice(1) : search;
+    let params;
+    try {
+      params = new URLSearchParams(raw);
+    } catch (_) {
+      return result;
+    }
+    const lang = params.get('lang');
+    if (lang === 'tr' || lang === 'en') result.lang = lang;
+    return result;
+  }
+
+  function normalizeSettings(value) {
+    const clean = defaultSettings();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return clean;
+    if (ALLOWED_LANGS.has(value.lang)) clean.lang = value.lang;
+    if (value.muted === true || value.muted === false) clean.muted = value.muted;
+    if (value.music === true || value.music === false) clean.music = value.music;
+    if (ALLOWED_MODES.has(value.mode)) clean.mode = value.mode;
+    if (value.fighter === 0 || value.fighter === 1 || value.fighter === 2 || value.fighter === 3) {
+      clean.fighter = value.fighter;
+    } else if (typeof value.fighter === 'string' && /^[0-3]$/.test(value.fighter)) {
+      clean.fighter = Number(value.fighter);
+    }
+    return clean;
+  }
+
+  function readSettings(storage) {
+    try {
+      const raw = safeGetItem(storage, SETTINGS_KEY, null);
+      if (raw == null || raw === '') return defaultSettings();
+      const parsed = safeJsonParse(String(raw), null, MAX_SETTINGS_BYTES);
+      return normalizeSettings(parsed);
+    } catch (_) {
+      return defaultSettings();
+    }
+  }
+
+  function writeSettings(storage, settings) {
+    try {
+      const clean = normalizeSettings(settings);
+      return safeSetItem(storage, SETTINGS_KEY, JSON.stringify(clean));
+    } catch (_) {
+      return false;
+    }
+  }
+
   const Security = Object.freeze({
     DANGEROUS_KEYS,
+    SETTINGS_KEY,
     escapeHtml,
     sanitizeHexColor,
     stripDangerousKeys,
@@ -1092,7 +1378,11 @@ canvas#gameCanvas {
     safeRemoveItem,
     readBoundedInt,
     writeBoundedInt,
-    setSafeFormattedText
+    setSafeFormattedText,
+    readLaunchQuery,
+    normalizeSettings,
+    readSettings,
+    writeSettings
   });
 
   if (typeof root !== 'undefined' && root) {
@@ -1103,7 +1393,6 @@ canvas#gameCanvas {
     module.exports = Security;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 
 /* === src/config.js === */
 /**
@@ -1329,6 +1618,43 @@ window.StreetGrudge = window.StreetGrudge || {};
       pickFighter: 'SELECT YOUR FIGHTER:',
       startBtn: 'START THE DAY!',
       playAgainBtn: 'START A NEW PETTY GRUDGE [R]',
+      pauseBtn: 'PAUSE',
+      resumeBtn: 'RESUME',
+      pauseTitle: 'PAUSED',
+      pauseHint: 'The grudge meter holds still. Esc resumes the beef.',
+      pauseRestart: 'NEW DAY [R]',
+      pauseMenu: 'MAIN MENU',
+      p1Controls: 'P1 (LEFT→):',
+      p2Controls: 'P2 (←RIGHT):',
+      controlsSf1p: [
+        ['A/D', 'Walk'],
+        ['W', 'Jump / Stairs'],
+        ['S', 'Crouch'],
+        ['J', 'Punch'],
+        ['K', 'Kick'],
+        ['L', 'Block / Parry'],
+        ['U', 'Special / Super'],
+        ['W+U', 'Uppercut'],
+        ['E', 'Yell']
+      ],
+      controlsP1: [
+        ['WASD', ''], ['F', 'Punch'], ['G', 'Kick'], ['H', 'Block'],
+        ['T', 'Special'], ['Space', 'Dash'], ['E', 'Yell']
+      ],
+      controlsP2: [
+        ['Arrows', ''], ['J', 'Punch'], ['K', 'Kick'], ['L', 'Block'],
+        ['U', 'Special'], ['Enter', 'Dash'], ['O', 'Yell']
+      ],
+      controlsTop: [
+        ['WASD', 'Walk'],
+        ['J', 'Punch'],
+        ['K', 'Kick'],
+        ['L', 'Block / Parry'],
+        ['U', 'Special / Super'],
+        ['C', 'Throw weapon'],
+        ['Space', 'Dash'],
+        ['E', 'Yell']
+      ],
       grudge: 'GRUDGE',
       noRival: 'NO RIVAL IN SIGHT',
       searchingCity: 'ROAMING CITY',
@@ -1414,6 +1740,43 @@ window.StreetGrudge = window.StreetGrudge || {};
       pickFighter: 'DÖVÜŞÇÜNÜ SEÇ:',
       startBtn: 'GÜNE BAŞLA!',
       playAgainBtn: 'YENİ KİN BAŞLAT [R]',
+      pauseBtn: 'DURAKLAT',
+      resumeBtn: 'DEVAM',
+      pauseTitle: 'DURAKLATILDI',
+      pauseHint: 'Öfke barı bekliyor. Esc ile kine geri dön.',
+      pauseRestart: 'YENİ GÜN [R]',
+      pauseMenu: 'ANA MENÜ',
+      p1Controls: 'P1 (SOL→):',
+      p2Controls: 'P2 (←SAĞ):',
+      controlsSf1p: [
+        ['A/D', 'Yürü'],
+        ['W', 'Zıpla / Merdiven'],
+        ['S', 'Eğil'],
+        ['J', 'Yumruk'],
+        ['K', 'Tekme'],
+        ['L', 'Blok / Parry'],
+        ['U', 'Özel / Süper'],
+        ['W+U', 'Shoryuken'],
+        ['E', 'Bağır']
+      ],
+      controlsP1: [
+        ['WASD', ''], ['F', 'Yumruk'], ['G', 'Tekme'], ['H', 'Blok'],
+        ['T', 'Özel'], ['Space', 'Dash'], ['E', 'Bağır']
+      ],
+      controlsP2: [
+        ['Oklar', ''], ['J', 'Yumruk'], ['K', 'Tekme'], ['L', 'Blok'],
+        ['U', 'Özel'], ['Enter', 'Dash'], ['O', 'Bağır']
+      ],
+      controlsTop: [
+        ['WASD', 'Yürü'],
+        ['J', 'Yumruk'],
+        ['K', 'Tekme'],
+        ['L', 'Blok / Parry'],
+        ['U', 'Özel / Süper'],
+        ['C', 'Silah fırlat'],
+        ['Space', 'Dash'],
+        ['E', 'Bağır']
+      ],
       grudge: 'ÖFKE',
       noRival: 'YAKINDA RAKİP YOK',
       searchingCity: 'ŞEHİRDE ARANIYOR',
@@ -1492,7 +1855,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.currentLang = 'tr';
   SG.t = (key) => SG.I18N[SG.currentLang][key];
 })(window.StreetGrudge);
-
 
 /* === src/audio.js === */
 /**
@@ -1664,7 +2026,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.SoundEngine = SoundEngine;
 })(window.StreetGrudge);
-
 
 /* === src/world.js === */
 /**
@@ -2031,7 +2392,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.CityWorld = CityWorld;
 })(window.StreetGrudge);
 
-
 /* === src/fighters.js === */
 /**
  * Street Grudge v3 — Fighter Entity with Perfect Parry, Super Meter, Street Weapons & Caffeine Rush
@@ -2219,7 +2579,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.Fighter = Fighter;
 })(window.StreetGrudge);
-
 
 /* === src/renderer.js === */
 /**
@@ -3272,7 +3631,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.ComicRenderer = ComicRenderer;
 })(window.StreetGrudge);
 
-
 /* === src/sidefighter.js === */
 /**
  * Street Grudge v3 — SIDE-VIEW SPLIT-SCREEN "STREET FIGHTER SEARCH" ENGINE
@@ -3352,13 +3710,15 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.buildStage();
 
       const floorNames = this.getFloorNames();
-      this.p1.say(
+      this.say(
+        this.p1,
         SG.currentLang === 'tr'
           ? `SAĞA DOĞRU GİDİYORUM! (${floorNames[this.p1.floor]})`
           : `HEADING RIGHT! (${floorNames[this.p1.floor]})`,
         3.0
       );
-      this.p2.say(
+      this.say(
+        this.p2,
         SG.currentLang === 'tr'
           ? `SOLA DOĞRU GELİYORUM! (${floorNames[this.p2.floor]})`
           : `HEADING LEFT! (${floorNames[this.p2.floor]})`,
@@ -4727,7 +5087,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.SideFighterEngine = SideFighterEngine;
 })(window.StreetGrudge);
 
-
 /* === src/game.js === */
 /**
  * Street Grudge v3 — Unified Game Engine
@@ -4777,6 +5136,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.selectedFighterIdx = 0;
       this.running = false;
       this.gameOver = false;
+      this.paused = false;
+      this.touchPointers = new Map();
       this.showAiDebug = false;
 
       this.player = null;
@@ -4812,14 +5173,60 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.subwayOverlayTimer = 0;
       this.speedlineTimer = 0;
 
+      this.applyTrustedPreferences();
       this.resize();
       this.renderFighterPicker();
       this.bindEvents();
+      this.selectMode(this.mode);
+      this.syncAudioButtons();
       this.syncLanguageUI();
       this.initPreviewScene();
 
       this.lastTime = performance.now();
       requestAnimationFrame((ts) => this.loop(ts));
+      this.dismissBootSplash();
+    }
+
+    dismissBootSplash() {
+      const boot = document.getElementById('bootSplash');
+      if (!boot) return;
+      const label = document.getElementById('bootLabel');
+      if (label) label.textContent = SG.currentLang === 'en' ? 'LOADING' : 'YÜKLENİYOR';
+      const hide = () => {
+        if (!boot.isConnected) return;
+        boot.classList.add('boot-hide');
+        const remove = () => { if (boot.isConnected) boot.remove(); };
+        boot.addEventListener('transitionend', remove, { once: true });
+        setTimeout(remove, 420);
+      };
+      setTimeout(hide, 320);
+    }
+
+    applyTrustedPreferences() {
+      try {
+        const settings = SEC.readSettings(SEC.getSafeStorage());
+        if (settings.lang === 'tr' || settings.lang === 'en') SG.currentLang = settings.lang;
+        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown') {
+          this.mode = settings.mode;
+        }
+        if (settings.fighter >= 0 && settings.fighter <= 3) this.selectedFighterIdx = settings.fighter;
+        this.sfx.muted = settings.muted === true;
+        this.sfx.musicEnabled = settings.music !== false;
+        const search = (typeof location !== 'undefined' && location && typeof location.search === 'string')
+          ? location.search
+          : '';
+        const launch = SEC.readLaunchQuery(search);
+        if (launch.lang) SG.currentLang = launch.lang;
+      } catch (_) {
+        /* Corrupt storage or a hostile query string must not stop the game from booting. */
+      }
+    }
+
+    syncAudioButtons() {
+      const mute = document.getElementById('btnMute');
+      const music = document.getElementById('btnMusic');
+      if (mute) mute.textContent = this.sfx.muted ? 'SFX: OFF' : 'SFX: ON';
+      if (music) music.textContent = this.sfx.musicEnabled ? 'BGM: ON' : 'BGM: OFF';
     }
 
     resize() {
@@ -4860,6 +5267,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         btn.addEventListener('click', () => {
           this.selectedFighterIdx = idx;
           this.renderFighterPicker();
+          this.persistSettings();
         });
         frag.appendChild(btn);
       });
@@ -4868,15 +5276,26 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     bindEvents() {
       window.addEventListener('resize', () => this.resize());
-      window.addEventListener('blur', () => { for (const k in this.keys) this.keys[k] = false; });
+      window.addEventListener('blur', () => this.releaseHeldKeys());
       document.addEventListener('visibilitychange', () => {
-        if (document.hidden) for (const k in this.keys) this.keys[k] = false;
+        this.releaseHeldKeys();
+        if (document.hidden && this.running && !this.gameOver && !this.paused) this.togglePause();
       });
 
       window.addEventListener('keydown', (e) => {
         this.sfx.unlock();
-        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        const scrollKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code);
+        if (scrollKey || (this.running && !this.paused && e.code === 'Enter')) e.preventDefault();
+        if (e.code === 'Escape' && this.running && !this.gameOver) {
           e.preventDefault();
+          this.togglePause();
+          return;
+        }
+        if (this.paused) return;
+        // Held keys already updated the key map. Repeats must not re-fire punches or restart the day.
+        if (e.repeat) {
+          this.keys[e.code] = true;
+          return;
         }
         this.keys[e.code] = true;
 
@@ -4888,27 +5307,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (e.code === 'KeyN') { this.toggleMusic(); return; }
         if (e.code === 'Tab') { e.preventDefault(); this.toggleAiDebug(); return; }
 
-        if (!this.running || this.gameOver) return;
-
-        // Route inputs to Side-View Street Fighter Engine when in sf1p / sf2p!
-        if (this.mode === 'sf1p' || this.mode === 'sf2p') {
-          this.sideEngine.handleKeyDown(e.code);
-          return;
-        }
-
-        // Top-Down Open-World Controls
-        if (!this.player) return;
-        if (e.code === 'KeyJ' || e.code === 'KeyZ') this.player.startAttack('punch', this);
-        else if (e.code === 'KeyK' || e.code === 'KeyX') this.player.startAttack('kick', this);
-        else if (e.code === 'KeyU' || e.code === 'KeyQ') this.player.startAttack('special', this);
-        else if (e.code === 'KeyC' || e.code === 'KeyI') this.player.throwWeapon(this);
-        else if (e.code === 'Space') {
-          const { dx, dy } = this.getMoveInput();
-          this.player.startDash(dx, dy, this);
-          this.speedlineTimer = Math.max(this.speedlineTimer, 0.16);
-        } else if (e.code === 'KeyE') {
-          this.triggerPlayerShout(this.player);
-        }
+        this.dispatchGameAction(e.code);
       });
 
       window.addEventListener('keyup', (e) => {
@@ -4929,9 +5328,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       // Mode selectors
-      document.getElementById('btnModeSF1P').addEventListener('click', () => this.selectMode('sf1p'));
-      document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p'));
-      document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown'));
+      document.getElementById('btnModeSF1P').addEventListener('click', () => this.selectMode('sf1p', true));
+      document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p', true));
+      document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown', true));
 
       document.getElementById('btnStartGame').addEventListener('click', () => {
         this.sfx.unlock();
@@ -4947,11 +5346,27 @@ window.StreetGrudge = window.StreetGrudge || {};
         document.getElementById('startModal').classList.remove('hidden');
         this.running = false;
         this.gameOver = false;
+        this.paused = false;
         this.sideEngine.active = false;
+        this.releaseHeldKeys();
+        this.syncTouchControls();
+        const pauseModal = document.getElementById('pauseModal');
+        if (pauseModal) pauseModal.classList.add('hidden');
       });
       document.getElementById('btnRestartHud').addEventListener('click', () => {
         this.sfx.unlock();
         this.startNewDay();
+      });
+      document.getElementById('btnPause').addEventListener('click', () => this.togglePause());
+      document.getElementById('btnResume').addEventListener('click', () => {
+        if (this.paused) this.togglePause();
+      });
+      document.getElementById('btnPauseRestart').addEventListener('click', () => {
+        this.sfx.unlock();
+        this.startNewDay();
+      });
+      document.getElementById('btnPauseTitle').addEventListener('click', () => {
+        document.getElementById('btnBackTitle').click();
       });
       document.getElementById('btnMute').addEventListener('click', () => this.toggleMute());
       document.getElementById('btnMusic').addEventListener('click', () => this.toggleMusic());
@@ -4959,42 +5374,106 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnLang').addEventListener('click', () => this.toggleLang());
       document.getElementById('startLangBtn').addEventListener('click', () => this.toggleLang());
 
-      // Touch Controls
-      document.querySelectorAll('.touch-btn').forEach((btn) => {
-        const code = btn.dataset.key;
-        const down = (ev) => {
-          ev.preventDefault();
-          this.sfx.unlock();
-          this.keys[code] = true;
-          if (!this.running || this.gameOver) return;
-          if (this.mode === 'sf1p' || this.mode === 'sf2p') {
-            this.sideEngine.handleKeyDown(code);
-          } else if (this.player) {
-            if (code === 'KeyJ') this.player.startAttack('punch', this);
-            if (code === 'KeyK') this.player.startAttack('kick', this);
-            if (code === 'KeyU') this.player.startAttack('special', this);
-            if (code === 'KeyE') this.triggerPlayerShout(this.player);
-            if (code === 'Space') {
-              const { dx, dy } = this.getMoveInput();
-              this.player.startDash(dx, dy, this);
-            }
-          }
-        };
-        const up = (ev) => { ev.preventDefault(); this.keys[code] = false; };
-        btn.addEventListener('touchstart', down, { passive: false });
-        btn.addEventListener('touchend', up, { passive: false });
-        btn.addEventListener('mousedown', down);
-        btn.addEventListener('mouseup', up);
-        btn.addEventListener('mouseleave', up);
-      });
+      this.bindPointerControls();
     }
 
-    selectMode(m) {
+    releaseHeldKeys() {
+      for (const k in this.keys) this.keys[k] = false;
+      if (this.touchPointers) this.touchPointers.clear();
+    }
+
+    dispatchGameAction(code) {
+      if (!this.running || this.gameOver || this.paused) return;
+      if (this.mode === 'sf1p' || this.mode === 'sf2p') {
+        this.sideEngine.handleKeyDown(code);
+        return;
+      }
+      if (!this.player) return;
+      if (code === 'KeyJ' || code === 'KeyZ') this.player.startAttack('punch', this);
+      else if (code === 'KeyK' || code === 'KeyX') this.player.startAttack('kick', this);
+      else if (code === 'KeyU' || code === 'KeyQ') this.player.startAttack('special', this);
+      else if (code === 'KeyC' || code === 'KeyI') this.player.throwWeapon(this);
+      else if (code === 'Space') {
+        const { dx, dy } = this.getMoveInput();
+        this.player.startDash(dx, dy, this);
+        this.speedlineTimer = Math.max(this.speedlineTimer, 0.16);
+      } else if (code === 'KeyE') {
+        this.triggerPlayerShout(this.player);
+      }
+    }
+
+    bindPointerControls() {
+      const root = document.getElementById('touchControls');
+      if (!root) return;
+      const codeAt = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        const btn = el && el.closest ? el.closest('.touch-btn') : null;
+        if (!btn || !root.contains(btn)) return null;
+        return btn.dataset.key || null;
+      };
+      const releasePointer = (id) => {
+        const code = this.touchPointers.get(id);
+        if (!code) return;
+        this.touchPointers.delete(id);
+        const stillHeld = [...this.touchPointers.values()].includes(code);
+        if (!stillHeld) this.keys[code] = false;
+      };
+      const pressPointer = (id, code) => {
+        if (!code) return;
+        const prev = this.touchPointers.get(id);
+        if (prev === code) return;
+        if (prev) releasePointer(id);
+        this.touchPointers.set(id, code);
+        const wasDown = !!this.keys[code];
+        this.keys[code] = true;
+        this.sfx.unlock();
+        if (!wasDown) this.dispatchGameAction(code);
+      };
+      root.addEventListener('pointerdown', (ev) => {
+        const code = codeAt(ev.clientX, ev.clientY);
+        if (!code) return;
+        ev.preventDefault();
+        pressPointer(ev.pointerId, code);
+      });
+      window.addEventListener('pointermove', (ev) => {
+        if (!this.touchPointers.has(ev.pointerId)) return;
+        const code = codeAt(ev.clientX, ev.clientY);
+        if (!code) releasePointer(ev.pointerId);
+        else pressPointer(ev.pointerId, code);
+      });
+      window.addEventListener('pointerup', (ev) => releasePointer(ev.pointerId));
+      window.addEventListener('pointercancel', (ev) => releasePointer(ev.pointerId));
+    }
+
+    syncTouchControls() {
+      const on = !!(this.running && !this.gameOver && this.mode !== 'sf2p');
+      const touch = document.getElementById('touchControls');
+      const hud = document.getElementById('hud');
+      if (touch) touch.classList.toggle('active', on);
+      if (hud) hud.classList.toggle('hud-touch', on);
+    }
+
+    togglePause() {
+      if (!this.running || this.gameOver) return;
+      this.paused = !this.paused;
+      this.releaseHeldKeys();
+      const modal = document.getElementById('pauseModal');
+      if (modal) modal.classList.toggle('hidden', !this.paused);
+      const btn = document.getElementById('btnPause');
+      if (btn) btn.textContent = this.paused ? t('resumeBtn') : t('pauseBtn');
+      const title = document.getElementById('pauseTitle');
+      const hint = document.getElementById('pauseHint');
+      if (title) title.textContent = t('pauseTitle');
+      if (hint) hint.textContent = t('pauseHint');
+    }
+
+    selectMode(m, persist) {
       this.mode = m;
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       document.getElementById('btnModeSF2P').classList.toggle('mode-active', m === 'sf2p');
       document.getElementById('btnModeTopDown').classList.toggle('mode-active', m === 'topdown');
       this.updateControlsLegend();
+      if (persist) this.persistSettings();
     }
 
     renderControlsLegend(container) {
@@ -5026,37 +5505,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       };
 
       if (this.mode === 'sf1p') {
-        [
-          ['A/D', 'Yürü'],
-          ['W', 'Zıpla / Merdiven-Asansör'],
-          ['S', 'Eğil'],
-          ['J', 'Yumruk'],
-          ['K', 'Tekme'],
-          ['L', 'Blok/Parry'],
-          ['U', 'Hadouken / Süper'],
-          ['W+U', 'Shoryuken'],
-          ['E', 'Bağır']
-        ].forEach(([k, d]) => addItem(k, d));
+        t('controlsSf1p').forEach(([k, d]) => addItem(k, d));
       } else if (this.mode === 'sf2p') {
-        addPlayerRow('#ffe135', 'P1 (SOL→):', [
-          ['WASD', ''], ['F', 'Yumruk'], ['G', 'Tekme'], ['H', 'Blok'],
-          ['T', 'Özel'], ['Space', 'Dash'], ['E', 'Bağır']
-        ]);
-        addPlayerRow('#38bdf8', 'P2 (←SAĞ):', [
-          ['Oklar', ''], ['J', 'Yumruk'], ['K', 'Tekme'], ['L', 'Blok'],
-          ['U', 'Özel'], ['Enter', 'Dash'], ['O', 'Bağır']
-        ]);
+        addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
+        addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
       } else {
-        [
-          ['WASD', 'Yürü'],
-          ['J', 'Yumruk'],
-          ['K', 'Tekme'],
-          ['L', 'Blok/Parry'],
-          ['U', 'Özel/Süper'],
-          ['C', 'Silah Fırlat'],
-          ['Space', 'Dash'],
-          ['E', 'Bağır']
-        ].forEach(([k, d]) => addItem(k, d));
+        t('controlsTop').forEach(([k, d]) => addItem(k, d));
       }
       container.replaceChildren(frag);
     }
@@ -5068,12 +5522,28 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     toggleMute() {
       this.sfx.muted = !this.sfx.muted;
-      document.getElementById('btnMute').textContent = this.sfx.muted ? 'SFX: OFF' : 'SFX: ON';
+      this.syncAudioButtons();
+      this.persistSettings();
     }
 
     toggleMusic() {
       this.sfx.musicEnabled = !this.sfx.musicEnabled;
-      document.getElementById('btnMusic').textContent = this.sfx.musicEnabled ? 'BGM: ON' : 'BGM: OFF';
+      this.syncAudioButtons();
+      this.persistSettings();
+    }
+
+    persistSettings() {
+      try {
+        SEC.writeSettings(SEC.getSafeStorage(), {
+          lang: SG.currentLang,
+          muted: this.sfx.muted,
+          music: this.sfx.musicEnabled,
+          mode: this.mode,
+          fighter: this.selectedFighterIdx
+        });
+      } catch (_) {
+        /* Storage may be unavailable in a sandboxed or file:// window. */
+      }
     }
 
     toggleAiDebug() {
@@ -5085,6 +5555,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       SG.currentLang = SG.currentLang === 'en' ? 'tr' : 'en';
       this.syncLanguageUI();
       this.renderFighterPicker();
+      this.persistSettings();
     }
 
     syncLanguageUI() {
@@ -5100,6 +5571,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnStartGame').textContent = t('startBtn');
       document.getElementById('btnPlayAgain').textContent = t('playAgainBtn');
       document.getElementById('grudgeLabel').textContent = t('grudge');
+      const pauseBtn = document.getElementById('btnPause');
+      if (pauseBtn && !this.paused) pauseBtn.textContent = t('pauseBtn');
+      const pauseRestart = document.getElementById('btnPauseRestart');
+      const pauseTitleBtn = document.getElementById('btnPauseTitle');
+      const resumeBtn = document.getElementById('btnResume');
+      if (pauseRestart) pauseRestart.textContent = t('pauseRestart');
+      if (pauseTitleBtn) pauseTitleBtn.textContent = t('pauseMenu');
+      if (resumeBtn) resumeBtn.textContent = t('resumeBtn');
       const reasons = t('reasons');
       this.grudgeReason = reasons[this.grudgeReasonIdx % reasons.length];
       document.getElementById('hiScoreStart').textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
@@ -5134,7 +5613,15 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.speedlineTimer = 0;
       this.flashColor = null;
       this.gameOver = false;
+      this.paused = false;
       this.running = true;
+      const pauseModal = document.getElementById('pauseModal');
+      if (pauseModal) pauseModal.classList.add('hidden');
+      const pauseBtn = document.getElementById('btnPause');
+      if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
 
       const reasons = t('reasons');
       this.grudgeReasonIdx = Math.floor(Math.random() * reasons.length);
@@ -5153,7 +5640,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : SG.RIVAL_ROSTER[Math.floor(Math.random() * SG.RIVAL_ROSTER.length)];
 
         this.sideEngine.start(this.mode === 'sf2p', p1Tpl, p2Tpl);
-        document.getElementById('touchControls').classList.toggle('active', this.mode === 'sf1p');
+        this.syncTouchControls();
         document.getElementById('rivalChecklist').classList.add('hidden');
         this.showBanner(
           SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
@@ -5196,7 +5683,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.cam.y = this.player.y;
       this.cam.zoom = 1;
 
-      document.getElementById('touchControls').classList.add('active');
+      this.syncTouchControls();
       document.getElementById('rivalChecklist').classList.remove('hidden');
 
       this.player.say(
@@ -5728,6 +6215,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     update(dt) {
+      if (this.paused) return;
       if (this.hitstop > 0) { this.hitstop -= dt; return; }
       if (this.screenFlash > 0) this.screenFlash = Math.max(0, this.screenFlash - dt);
       if (this.subwayOverlayTimer > 0) this.subwayOverlayTimer = Math.max(0, this.subwayOverlayTimer - dt);
@@ -6425,7 +6913,6 @@ window.StreetGrudge = window.StreetGrudge || {};
     window.streetGrudgeGame = new StreetGrudgeGame();
   });
 })(window.StreetGrudge);
-
 </script>
 </body>
 </html>
