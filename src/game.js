@@ -94,6 +94,22 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.lastTime = performance.now();
       requestAnimationFrame((ts) => this.loop(ts));
+      this.dismissBootSplash();
+    }
+
+    dismissBootSplash() {
+      const boot = document.getElementById('bootSplash');
+      if (!boot) return;
+      const label = document.getElementById('bootLabel');
+      if (label) label.textContent = SG.currentLang === 'en' ? 'LOADING' : 'YÜKLENİYOR';
+      const hide = () => {
+        if (!boot.isConnected) return;
+        boot.classList.add('boot-hide');
+        const remove = () => { if (boot.isConnected) boot.remove(); };
+        boot.addEventListener('transitionend', remove, { once: true });
+        setTimeout(remove, 420);
+      };
+      setTimeout(hide, 320);
     }
 
     applyTrustedPreferences() {

@@ -205,4 +205,15 @@ test('README.md documents v3 Director\'s Cut architecture, modes, fighters, and 
   for (const rel of ['index.html', 'street-grudge-tek-dosya.html', 'OYUNU_BASLAT.bat', 'OYUNU_BASLAT.command', 'Street_Grudge_Oyna.url']) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Referenced asset missing on disk: ${rel}`);
   }
+  assert.match(readme, /https:\/\/deswear\.github\.io\/street-grudge\//);
+  assert.match(readme, /assets\/screenshot\.png/);
+  const index = read('index.html');
+  assert.match(index, /property="og:image"/);
+  assert.match(index, /id="bootSplash"/);
+  assert.match(index, /assets\/favicon\.svg/);
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'favicon.svg')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'favicon.ico')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'screenshot.png')));
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'og.png')));
+  assert.match(read('src', 'game.js'), /dismissBootSplash/);
 });

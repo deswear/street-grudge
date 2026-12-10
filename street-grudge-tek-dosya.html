@@ -3,13 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Satirical arcade fighter. Hunt your rival across a three-floor city before the grudge meter hits zero and you forget why you were mad." />
+  <meta name="theme-color" content="#141418" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aWCzb/zIF5GCZ1saBH7CeCCdTYYKnabgUybfd4KM5qM='; style-src 'self' 'sha256-zDvLM5CguIBWmCZWd0q/k9fIJDZtxpu2TPGEFduylds='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta property="og:title" content="Street Grudge" />
+  <meta property="og:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://deswear.github.io/street-grudge/" />
+  <meta property="og:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Street Grudge" />
+  <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
+  <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CorplITcOqSEs05G8KANdwhlPxK2oFqFQpinDhzXzto='; style-src 'self' 'sha256-ZMdECC+ey8HY4IHPGyecygKPvcMyYBC98iQWNUJUDWo='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
    STREET GRUDGE — 100% Offline Cel-Shaded Comic-Book & Retro Arcade Styles
+   Palette stays on system fonts (Impact + Courier) so the game needs no
+   font downloads and keeps working under the strict style policy.
    ========================================================================= */
+:root {
+  --ink: #111111;
+  --paper: #fef3c7;
+  --sun: #ffe135;
+  --ember: #f97316;
+  --rage: #ef4444;
+  --sky: #38bdf8;
+  --night: #141418;
+  --slate: #475569;
+}
+
 * {
   box-sizing: border-box;
   user-select: none;
@@ -22,7 +50,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #141418;
+  background: var(--night);
   color: #ffffff;
   font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
 }
@@ -440,12 +468,17 @@ canvas#gameCanvas {
 .modal-card {
   width: 100%;
   max-width: 680px;
-  background: #fef3c7;
-  color: #111;
+  background: var(--paper);
+  color: var(--ink);
   border-radius: 12px;
   padding: 22px 26px;
   max-height: 94vh;
   overflow-y: auto;
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes modalPop {
+  from { transform: translateY(14px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 .modal-card.compact {
   max-width: 520px;
@@ -477,8 +510,19 @@ canvas#gameCanvas {
 .title-logo {
   margin: 0;
   font-size: 52px;
-  color: #f97316;
-  line-height: 1;
+  color: var(--ember);
+  line-height: 0.95;
+  animation: titleBreathe 2.8s ease-in-out infinite;
+}
+@keyframes titleBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.title-skyline {
+  display: block;
+  width: min(100%, 420px);
+  height: 40px;
+  margin: 6px auto 0;
 }
 .title-sub {
   margin: 4px 0 0;
@@ -550,19 +594,46 @@ canvas#gameCanvas {
 }
 
 .cta-row {
-  margin-top: 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 12px;
+  padding-top: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  background: var(--paper);
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+.comic-border:active,
+.comic-border-sm:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+@media (hover: hover) {
+  .mode-btn:hover,
+  .fighter-card:hover,
+  .util-btn:hover,
+  .lang-toggle-btn:hover,
+  .secondary-cta:hover {
+    filter: brightness(1.05);
+  }
 }
 .primary-cta {
   padding: 12px 30px;
-  background: #ef4444;
-  color: #ffe135;
+  background: var(--rage);
+  color: var(--sun);
   font-size: 24px;
   border-radius: 8px;
   cursor: pointer;
+  transition: transform 0.08s ease, background 0.08s ease, box-shadow 0.08s ease;
 }
 .primary-cta:hover { background: #dc2626; }
 .secondary-cta {
@@ -640,12 +711,85 @@ canvas#gameCanvas {
 .end-reason { margin-top: 10px; font-size: 11px; color: #475569; }
 .play-again-btn { width: 100%; margin-top: 14px; }
 
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--night);
+  transition: opacity 0.28s ease;
+}
+.boot-splash.boot-hide { opacity: 0; pointer-events: none; }
+.boot-card {
+  width: min(92vw, 420px);
+  padding: 22px 20px 18px;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 12px;
+}
+.boot-mark {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  background: var(--sun);
+  color: var(--rage);
+  font-size: 22px;
+}
+.boot-logo {
+  font-size: 34px;
+  color: var(--ember);
+  line-height: 1;
+}
+.boot-track {
+  height: 10px;
+  margin: 14px auto 8px;
+  overflow: hidden;
+  background: #1f2937;
+  border: 2px solid var(--ink);
+}
+.boot-fill {
+  width: 38%;
+  height: 100%;
+  background: var(--rage);
+  animation: bootSlide 0.85s ease-in-out infinite;
+}
+@keyframes bootSlide {
+  0% { transform: translateX(-130%); }
+  100% { transform: translateX(320%); }
+}
+.boot-card .font-pixel { font-size: 12px; letter-spacing: 0.12em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .title-logo,
+  .modal-card,
+  .boot-fill,
+  .grudge-stripes,
+  .banner-slam {
+    animation: none !important;
+  }
+  .boot-splash,
+  .comic-border,
+  .comic-border-sm,
+  .primary-cta,
+  .bar-trail,
+  .super-fill {
+    transition: none !important;
+  }
+}
+
 @media (max-width: 760px) {
   .cards-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .controls-strip { display: none; }
   .minimap-frame { width: 112px; height: 84px; }
-  .title-logo { font-size: 38px; }
+  .title-logo { font-size: 34px; }
+  .title-sub { font-size: 14px; }
+  .modal-card { padding: 14px; }
+  #startControlsBox { display: none; }
+  .cta-row { margin: 10px -14px 0; padding: 8px 14px 2px; }
   .cta-row { flex-direction: column; }
   .primary-cta { width: 100%; }
   .fighter-name { font-size: 13px; }
@@ -739,6 +883,15 @@ canvas#gameCanvas {
 </style>
 </head>
 <body>
+
+  <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
+    <div class="boot-card comic-border">
+      <div class="boot-mark font-arcade">SG</div>
+      <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
+      <div class="boot-track"><div class="boot-fill"></div></div>
+      <div id="bootLabel" class="font-pixel">YÜKLENİYOR</div>
+    </div>
+  </div>
 
   <!-- MAIN GAME CANVAS -->
   <canvas id="gameCanvas"></canvas>
@@ -891,6 +1044,36 @@ canvas#gameCanvas {
       </div>
 
       <h1 class="title-logo font-arcade text-outline">STREET GRUDGE</h1>
+      <svg class="title-skyline" viewBox="0 0 360 40" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <g fill="#111111">
+          <rect x="6" y="22" width="26" height="18"/>
+          <rect x="36" y="8" width="16" height="32"/>
+          <rect x="56" y="18" width="32" height="22"/>
+          <rect x="92" y="4" width="14" height="36"/>
+          <rect x="110" y="16" width="38" height="24"/>
+          <rect x="152" y="6" width="18" height="34"/>
+          <rect x="174" y="14" width="28" height="26"/>
+          <rect x="206" y="10" width="16" height="30"/>
+          <rect x="226" y="18" width="34" height="22"/>
+          <rect x="264" y="12" width="14" height="28"/>
+          <rect x="282" y="20" width="36" height="20"/>
+          <rect x="322" y="14" width="28" height="26"/>
+        </g>
+        <g fill="#ffe135">
+          <rect x="40" y="14" width="4" height="4"/>
+          <rect x="46" y="14" width="4" height="4"/>
+          <rect x="40" y="20" width="4" height="4"/>
+          <rect x="96" y="12" width="4" height="4"/>
+          <rect x="96" y="18" width="4" height="4"/>
+          <rect x="158" y="12" width="4" height="4"/>
+          <rect x="164" y="12" width="4" height="4"/>
+          <rect x="158" y="18" width="4" height="4"/>
+          <rect x="210" y="16" width="4" height="4"/>
+          <rect x="268" y="18" width="4" height="4"/>
+        </g>
+        <rect x="94" y="0" width="10" height="5" fill="#ef4444"/>
+        <rect x="156" y="2" width="10" height="4" fill="#38bdf8"/>
+      </svg>
       <p id="startSubtitle" class="title-sub font-arcade"></p>
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
@@ -5001,6 +5184,22 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.lastTime = performance.now();
       requestAnimationFrame((ts) => this.loop(ts));
+      this.dismissBootSplash();
+    }
+
+    dismissBootSplash() {
+      const boot = document.getElementById('bootSplash');
+      if (!boot) return;
+      const label = document.getElementById('bootLabel');
+      if (label) label.textContent = SG.currentLang === 'en' ? 'LOADING' : 'YÜKLENİYOR';
+      const hide = () => {
+        if (!boot.isConnected) return;
+        boot.classList.add('boot-hide');
+        const remove = () => { if (boot.isConnected) boot.remove(); };
+        boot.addEventListener('transitionend', remove, { once: true });
+        setTimeout(remove, 420);
+      };
+      setTimeout(hide, 320);
     }
 
     applyTrustedPreferences() {
