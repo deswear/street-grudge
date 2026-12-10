@@ -23,7 +23,13 @@ window.StreetGrudge = window.StreetGrudge || {};
     unlock() {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) this.ctx = new AudioCtx();
+        if (AudioCtx) {
+          try {
+            this.ctx = new AudioCtx();
+          } catch (_) {
+            this.ctx = null;
+          }
+        }
       }
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
@@ -31,7 +37,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     tone(freq, endFreq, duration, type = 'square', volume = 0.12, delay = 0) {
-      if (this.muted || !this.ctx) return;
+      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -47,7 +53,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     noise(duration, volume = 0.14, filterFreq = 900, delay = 0) {
-      if (this.muted || !this.ctx) return;
+      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime + delay;
       const bufferSize = Math.floor(this.ctx.sampleRate * duration);
       const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);

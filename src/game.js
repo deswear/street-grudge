@@ -82,6 +82,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.flashColor = null;
       this.subwayOverlayTimer = 0;
       this.speedlineTimer = 0;
+      this.pendingOutcome = null;
+      this.pendingOutcomeTimer = 0;
 
       this.applyTrustedPreferences();
       this.resize();
@@ -195,26 +197,29 @@ window.StreetGrudge = window.StreetGrudge || {};
       window.addEventListener('keydown', (e) => {
         this.sfx.unlock();
         const scrollKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code);
-        if (scrollKey || (this.running && !this.paused && e.code === 'Enter')) e.preventDefault();
+        if (this.running && !this.paused && !this.gameOver && (scrollKey || e.code === 'Enter')) {
+          e.preventDefault();
+        }
         if (e.code === 'Escape' && this.running && !this.gameOver) {
           e.preventDefault();
           this.togglePause();
           return;
         }
-        if (this.paused) return;
         // Held keys already updated the key map. Repeats must not re-fire punches or restart the day.
         if (e.repeat) {
-          this.keys[e.code] = true;
+          if (!this.paused) this.keys[e.code] = true;
           return;
         }
-        this.keys[e.code] = true;
-
         if (e.code === 'KeyR' && (this.running || this.gameOver)) {
+          e.preventDefault();
           this.startNewDay();
           return;
         }
         if (e.code === 'KeyM') { this.toggleMute(); return; }
         if (e.code === 'KeyN') { this.toggleMusic(); return; }
+        if (this.paused) return;
+
+        this.keys[e.code] = true;
         if (e.code === 'Tab') { e.preventDefault(); this.toggleAiDebug(); return; }
 
         this.dispatchGameAction(e.code);
@@ -226,7 +231,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.canvas.addEventListener('mousedown', (e) => {
         this.sfx.unlock();
-        if (!this.running || this.gameOver) return;
+        if (!this.running || this.gameOver || this.paused) return;
         if (this.mode === 'sf1p') {
           if (e.button === 0) this.sideEngine.handleKeyDown('KeyJ');
           if (e.button === 2) this.sideEngine.handleKeyDown('KeyK');
@@ -257,9 +262,15 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.running = false;
         this.gameOver = false;
         this.paused = false;
+        this.pendingOutcome = null;
+        this.pendingOutcomeTimer = 0;
+        clearTimeout(this._cueTimeout);
+        const cuePill = document.getElementById('soundCuePill');
+        if (cuePill) cuePill.classList.add('hidden');
         this.sideEngine.active = false;
         this.releaseHeldKeys();
         this.syncTouchControls();
+        document.getElementById('hiScoreStart').textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
         const pauseModal = document.getElementById('pauseModal');
         if (pauseModal) pauseModal.classList.add('hidden');
       });
@@ -481,6 +492,16 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnStartGame').textContent = t('startBtn');
       document.getElementById('btnPlayAgain').textContent = t('playAgainBtn');
       document.getElementById('grudgeLabel').textContent = t('grudge');
+      const mode1p = document.getElementById('btnModeSF1P');
+      const mode2p = document.getElementById('btnModeSF2P');
+      const modeTop = document.getElementById('btnModeTopDown');
+      if (mode1p) mode1p.textContent = t('modeSf1pBtn');
+      if (mode2p) mode2p.textContent = t('modeSf2pBtn');
+      if (modeTop) modeTop.textContent = t('modeTopBtn');
+      const restartHud = document.getElementById('btnRestartHud');
+      if (restartHud) restartHud.textContent = t('pauseRestart');
+      const backTitle = document.getElementById('btnBackTitle');
+      if (backTitle) backTitle.textContent = t('backTitleBtn');
       const pauseBtn = document.getElementById('btnPause');
       if (pauseBtn && !this.paused) pauseBtn.textContent = t('pauseBtn');
       const pauseRestart = document.getElementById('btnPauseRestart');
@@ -522,6 +543,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.subwayOverlayTimer = 0;
       this.speedlineTimer = 0;
       this.flashColor = null;
+      this.pendingOutcome = null;
+      this.pendingOutcomeTimer = 0;
+      clearTimeout(this._cueTimeout);
+      const cuePill = document.getElementById('soundCuePill');
+      if (cuePill) cuePill.classList.add('hidden');
       this.gameOver = false;
       this.paused = false;
       this.running = true;
@@ -790,6 +816,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.cam.shake = 18;
       this.showBanner(t('superBanner'), attacker.name, 1.5);
       this.soundRings.push({ x: attacker.x, y: attacker.y, r: 16, maxR: 240, color: '#ffe135', alpha: 1, lineWidth: 10 });
+      const ultraDmg = Math.round(28 * attacker.getDamageMultiplier());
       for (const spread of [-0.35, -0.17, 0, 0.17, 0.35]) {
         const a = attacker.angle + spread;
         this.projectiles.push({
@@ -803,7 +830,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
       for (const tgt of this.getOpponentsOf(attacker)) {
         if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 190) {
-          this.applyMeleeHit(attacker, tgt, 'kick');
+          this.applyMeleeHit(attacker, tgt, 'special', false, ultraDmg);
         }
       }
     }
@@ -819,7 +846,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.spawnParticles(attacker.x, attacker.y, attacker.specialColor, 22, 240, 6);
         this.cam.shake = Math.max(this.cam.shake, 14);
         for (const tgt of targets) {
-          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 155) this.applyMeleeHit(attacker, tgt, 'kick');
+          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 155) this.applyMeleeHit(attacker, tgt, 'special', false, dmg);
         }
         this.hitNearbyProps(attacker, 130);
         return;
@@ -832,7 +859,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.soundRings.push({ x: attacker.x, y: attacker.y, r: 16, maxR: 120, color: attacker.specialColor, alpha: 0.9, lineWidth: 6 });
         this.cam.shake = Math.max(this.cam.shake, 9);
         for (const tgt of targets) {
-          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 115) this.applyMeleeHit(attacker, tgt, 'kick');
+          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 115) this.applyMeleeHit(attacker, tgt, 'special', false, dmg);
         }
         this.hitNearbyProps(attacker, 95);
         return;
@@ -891,11 +918,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
-    applyMeleeHit(attacker, target, type, isWeapon = false) {
+    applyMeleeHit(attacker, target, type, isWeapon = false, customDmg = null, hitAngle = null) {
       if (target.ko || target.invulnTimer > 0) return;
 
+      const canGuard = target.blocking && !target.ko && target.hitstun <= 0;
+
       // PERFECT PARRY CHECK!
-      if (target.blocking && target.parryWindow > 0 && !target.ko) {
+      if (canGuard && target.parryWindow > 0) {
         this.sfx.parry();
         this.hitstop = 0.09;
         this.screenFlash = 0.25;
@@ -909,10 +938,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       let baseDmg = isWeapon ? 24 : (type === 'punch' ? (attacker.comboStep === 2 ? 15 : 10) : 18);
-      let kb = isWeapon ? 360 : (type === 'punch' ? (attacker.comboStep === 2 ? 260 : 140) : 340);
-      let dmg = Math.round(baseDmg * attacker.getDamageMultiplier());
+      let kb = isWeapon ? 360 : (type === 'punch' ? (attacker.comboStep === 2 ? 260 : 140) : (type === 'projectile' ? 240 : 340));
+      let dmg = customDmg !== null ? customDmg : Math.round(baseDmg * attacker.getDamageMultiplier());
 
-      const blocked = target.blocking && !target.ko && target.hitstun <= 0;
+      const blocked = canGuard;
       if (blocked && type !== 'kick' && !isWeapon) {
         dmg = Math.max(2, Math.round(dmg * 0.25));
         kb *= 0.4;
@@ -929,7 +958,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           this.cam.shake = Math.max(this.cam.shake, 11);
           this.hitstop = 0.055;
           this.spawnComicPopup(target.x, target.y - 30, 'BONK!!', '#ffe135', 1.3);
-        } else if (type === 'kick' || attacker.comboStep === 2) {
+        } else if (type === 'kick' || type === 'special' || attacker.comboStep === 2) {
           this.sfx.hitHeavy();
           this.cam.shake = Math.max(this.cam.shake, 10);
           this.hitstop = 0.055;
@@ -943,19 +972,19 @@ window.StreetGrudge = window.StreetGrudge || {};
           this.spawnComicPopup(target.x, target.y - 26, words[Math.floor(Math.random() * words.length)], '#fb923c', 1.0);
         }
         this.spawnParticles(target.x, target.y, '#fde047', 12, 210, 5);
-        target.hitstun = type === 'kick' || isWeapon ? 0.36 : 0.20;
+        target.hitstun = (type === 'kick' || type === 'special' || isWeapon) ? 0.36 : 0.20;
       }
 
       target.hp = Math.max(0, target.hp - dmg);
       target.flashTimer = 0.14;
-      const ang = Math.atan2(target.y - attacker.y, target.x - attacker.x);
+      const ang = hitAngle !== null ? hitAngle : Math.atan2(target.y - attacker.y, target.x - attacker.x);
       target.vx += Math.cos(ang) * kb;
       target.vy += Math.sin(ang) * kb;
 
       this.panicNearbyPedestrians(target.x, target.y, 260);
 
       if (attacker.isPlayer) {
-        attacker.grudge = Math.min(100, attacker.grudge + (type === 'kick' ? 3.5 : 2.0));
+        attacker.grudge = Math.min(100, attacker.grudge + (type === 'kick' || type === 'special' ? 3.5 : 2.0));
         attacker.superMeter = Math.min(100, attacker.superMeter + 12);
         this.comboCount++;
         this.comboTimer = 2.0;
@@ -974,6 +1003,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       if (target.hp <= 0) this.handleKO(attacker, target);
+    }
+
+    scheduleEndDay(outcome, delay = 1.25) {
+      if (this.gameOver || this.pendingOutcome) return;
+      this.pendingOutcome = outcome;
+      this.pendingOutcomeTimer = delay;
     }
 
     handleKO(attacker, target) {
@@ -1005,7 +1040,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const remaining = this.rivals.filter((r) => !r.ko && r.aiState !== AI_STATES.CALMED);
         if (remaining.length === 0) {
-          setTimeout(() => { if (!this.gameOver) this.endDay('victory'); }, 1300);
+          this.scheduleEndDay('victory', 1.3);
         }
       }
     }
@@ -1076,13 +1111,24 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     endDay(outcome) {
+      this.pendingOutcome = null;
+      this.pendingOutcomeTimer = 0;
       this.gameOver = true;
       this.running = false;
+      this.paused = false;
+      this.releaseHeldKeys();
+      this.syncTouchControls();
+      const pauseModal = document.getElementById('pauseModal');
+      if (pauseModal) pauseModal.classList.add('hidden');
+      const pauseBtn = document.getElementById('btnPause');
+      if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
 
       if (this.score > this.highScore) {
         this.highScore = SEC.clampInt(this.score, this.highScore, 0, MAX_HIGH_SCORE);
         writeStoredHighScore(this.highScore);
       }
+      const hiStart = document.getElementById('hiScoreStart');
+      if (hiStart) hiStart.textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
 
       const modal = document.getElementById('endModal');
       const badge = document.getElementById('endBadge');
@@ -1143,6 +1189,16 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.cam.x = 1480 + Math.sin(performance.now() * 0.00025) * 320;
         this.cam.y = 1040 + Math.cos(performance.now() * 0.0002) * 220;
         return;
+      }
+
+      if (this.pendingOutcome) {
+        this.pendingOutcomeTimer -= dt;
+        if (this.pendingOutcomeTimer <= 0) {
+          const out = this.pendingOutcome;
+          this.pendingOutcome = null;
+          this.endDay(out);
+          return;
+        }
       }
 
       this.dayMinutes += dt * 1.8;
@@ -1213,9 +1269,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       const blockPressed = !!(this.keys['KeyL'] || this.keys['ShiftLeft'] || this.keys['ShiftRight']);
-      if (blockPressed && !p.wasBlocking && p.attackTimer <= 0) p.parryWindow = 0.22;
+      if (blockPressed && !p.wasBlocking && p.hitstun <= 0 && p.attackTimer <= 0 && p.dashTimer <= 0) p.parryWindow = 0.22;
       p.wasBlocking = blockPressed;
-      p.blocking = blockPressed && p.attackTimer <= 0 && p.dashTimer <= 0;
+      p.blocking = blockPressed && p.hitstun <= 0 && p.attackTimer <= 0 && p.dashTimer <= 0;
 
       const prevX = p.x, prevY = p.y;
       if (p.dashTimer > 0) {
@@ -1360,7 +1416,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     updateRivals(dt) {
       const p = this.player;
-      let closestEngaged = null, closestDist = Infinity;
+      let closestCombat = null, closestCombatDist = Infinity;
+      let closestNearby = null, closestNearbyDist = Infinity;
 
       for (const r of this.rivals) {
         r.speechTimer = Math.max(0, r.speechTimer - dt);
@@ -1372,6 +1429,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         r.dashCooldown = Math.max(0, r.dashCooldown - dt);
 
         if (r.ko) {
+          r._announcedCombat = false;
           r.koTimer += dt;
           r.x += r.vx * dt; r.y += r.vy * dt;
           r.vx *= Math.pow(0.002, dt); r.vy *= Math.pow(0.002, dt);
@@ -1384,12 +1442,10 @@ window.StreetGrudge = window.StreetGrudge || {};
           r.grudge = Math.max(0, r.grudge - r.aiCalmRate * dt);
           if (r.grudge <= 0) {
             r.aiState = AI_STATES.CALMED;
+            r.blocking = false;
             const lines = t('calmedRivalLines');
             r.say(lines[Math.floor(Math.random() * lines.length)], 2.8);
           }
-        }
-        if (distToPlayer < 420 && distToPlayer < closestDist) {
-          closestDist = distToPlayer; closestEngaged = r;
         }
         if (r.attackTimer > 0) {
           r.attackTimer -= dt;
@@ -1401,7 +1457,9 @@ window.StreetGrudge = window.StreetGrudge || {};
             }
           }
         }
-        if (r.hitstun <= 0) {
+        if (r.hitstun > 0) {
+          r.blocking = false;
+        } else {
           if (r.dashTimer > 0) {
             r.dashTimer -= dt;
             r.x += r.dashDirX * 520 * dt; r.y += r.dashDirY * 520 * dt;
@@ -1414,16 +1472,39 @@ window.StreetGrudge = window.StreetGrudge || {};
             }
           }
         }
+        if (r.aiState === AI_STATES.COMBAT) {
+          if (distToPlayer <= 540 && distToPlayer < closestCombatDist) {
+            closestCombatDist = distToPlayer;
+            closestCombat = r;
+          }
+        } else {
+          r._announcedCombat = false;
+          if (r.aiState !== AI_STATES.CALMED && distToPlayer < 420 && distToPlayer < closestNearbyDist) {
+            closestNearbyDist = distToPlayer;
+            closestNearby = r;
+          }
+        }
         r.x += r.vx * dt; r.y += r.vy * dt;
         r.vx *= Math.pow(0.001, dt); r.vy *= Math.pow(0.001, dt);
         this.world.resolveCircleCollisions(r);
       }
 
-      if (closestEngaged && closestEngaged !== this.activeRival && closestEngaged.aiState === AI_STATES.COMBAT) {
+      const closestEngaged = closestCombat || closestNearby;
+      if (closestEngaged && closestEngaged.aiState === AI_STATES.COMBAT && !closestEngaged._announcedCombat) {
+        closestEngaged._announcedCombat = true;
         this.showBanner(t('challengerBanner'), `${closestEngaged.name} — ${t('fightSub')}`, 1.7);
         this.sfx.challenger();
       }
       this.activeRival = closestEngaged;
+
+      // Prevent softlock when all remaining rivals have calmed down!
+      if (!this.gameOver && !this.pendingOutcome && this.rivals.length > 0) {
+        const remainingHostile = this.rivals.some((rv) => !rv.ko && rv.aiState !== AI_STATES.CALMED);
+        if (!remainingHostile) {
+          const anyKo = this.rivals.some((rv) => rv.ko);
+          this.scheduleEndDay(anyKo ? 'victory' : 'forgot', 1.1);
+        }
+      }
     }
 
     aiStepWander(r, distToPlayer, dt) {
@@ -1601,7 +1682,14 @@ window.StreetGrudge = window.StreetGrudge || {};
         let hit = !!this.world.isPointInBuilding(pr.x, pr.y, 6);
         for (const tgt of this.getOpponentsOf(pr.owner)) {
           if (Math.hypot(tgt.x - pr.x, tgt.y - pr.y) < pr.r + tgt.r) {
-            this.applyMeleeHit(pr.owner, tgt, 'kick', !!pr.weaponKind);
+            this.applyMeleeHit(
+              pr.owner,
+              tgt,
+              pr.weaponKind ? 'weapon' : 'projectile',
+              !!pr.weaponKind,
+              typeof pr.dmg === 'number' ? pr.dmg : null,
+              Math.atan2(pr.vy, pr.vx)
+            );
             hit = true; break;
           }
         }
@@ -1674,7 +1762,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.updateGrudgeBarDOM(p1.grudge, p1.superMeter);
 
       const zoneBadge = document.getElementById('zoneBadge');
-      zoneBadge.textContent = this.sideEngine.merged ? 'FIGHT!!' : '2 EKRAN';
+      zoneBadge.textContent = this.sideEngine.merged ? 'FIGHT!!' : (SG.currentLang === 'tr' ? '2 EKRAN' : 'SPLIT');
       zoneBadge.style.color = this.sideEngine.merged ? '#ef4444' : '#ffe135';
       zoneBadge.style.borderColor = this.sideEngine.merged ? '#ef4444' : '#ffe135';
 
@@ -1689,7 +1777,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('rivalHealthTrail').style.width = `${hp2}%`;
       document.getElementById('rivalHpText').textContent = `${Math.ceil(p2.hp)}/${p2.maxHp}`;
       document.getElementById('rivalStateTag').textContent = flNames[p2.floor];
-      document.getElementById('rivalZoneHint').textContent = `GRUDGE ${Math.ceil(p2.grudge)}%`;
+      if (this.mode === 'sf2p') {
+        const p2Sup = p2.superMeter >= 100 ? '⚡ULTRA [U]!' : `SUP ${Math.floor(p2.superMeter)}%`;
+        document.getElementById('rivalZoneHint').textContent = `${p2Sup} • ${t('grudge')} ${Math.ceil(p2.grudge)}%`;
+      } else {
+        document.getElementById('rivalZoneHint').textContent = `${t('grudge')} ${Math.ceil(p2.grudge)}%`;
+      }
       document.getElementById('rivalGrudgeFill').style.width = `${p2.grudge}%`;
       document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
 
@@ -1735,7 +1828,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         document.getElementById('rivalHealthTrail').style.width = `${rPct}%`;
         document.getElementById('rivalHpText').textContent = `${Math.ceil(r.hp)}/${r.maxHp}`;
         document.getElementById('rivalStateTag').textContent = r.aiState;
-        document.getElementById('rivalZoneHint').textContent = `${this.world.getZone(r.x)} • GRUDGE ${Math.ceil(r.grudge)}%`;
+        document.getElementById('rivalZoneHint').textContent = `${this.world.getZone(r.x)} • ${t('grudge')} ${Math.ceil(r.grudge)}%`;
         document.getElementById('rivalGrudgeFill').style.width = `${r.grudge}%`;
       } else {
         document.getElementById('rivalName').textContent = t('noRival');
@@ -1787,10 +1880,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       if (superVal >= 100) {
+        const ultraKey = this.mode === 'sf2p' ? 'T' : 'U';
         gFill.style.backgroundColor = '#ef4444';
         statusBadge.style.backgroundColor = '#f59e0b';
-        statusBadge.textContent = 'ULTRA READY [U]!';
-        gStateText.textContent = '⚡ SUPER 100% — PRESS [U]!!';
+        statusBadge.textContent = `ULTRA READY [${ultraKey}]!`;
+        gStateText.textContent = `⚡ SUPER 100% — PRESS [${ultraKey}]!!`;
       } else if (gPct >= 70) {
         gFill.style.backgroundColor = '#ef4444'; statusBadge.style.backgroundColor = '#ef4444';
         statusBadge.textContent = t('fuming'); gStateText.textContent = t('grudgeHigh');
@@ -1807,7 +1901,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     loop(ts) {
-      const dt = Math.min(0.05, (ts - this.lastTime) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (ts - this.lastTime) / 1000));
       this.lastTime = ts;
       this.update(dt);
       if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p')) {

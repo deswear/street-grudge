@@ -287,9 +287,16 @@ window.StreetGrudge = window.StreetGrudge || {};
           const dx = ent.x - cx, dy = ent.y - cy;
           const d2 = dx * dx + dy * dy;
           if (d2 < ent.r * ent.r) {
-            const d = Math.sqrt(d2) || 0.01;
-            ent.x += (dx / d) * (ent.r - d);
-            ent.y += (dy / d) * (ent.r - d);
+            if (d2 < 0.0001) {
+              const ox = (hw + ent.r) - Math.abs(ent.x - p.x);
+              const oy = (hh + ent.r) - Math.abs(ent.y - p.y);
+              if (ox < oy) ent.x = ent.x < p.x ? p.x - hw - ent.r : p.x + hw + ent.r;
+              else ent.y = ent.y < p.y ? p.y - hh - ent.r : p.y + hh + ent.r;
+            } else {
+              const d = Math.sqrt(d2);
+              ent.x += (dx / d) * (ent.r - d);
+              ent.y += (dy / d) * (ent.r - d);
+            }
           }
         } else if (!p.broken && p.type !== 'cone') {
           const dx = ent.x - p.x, dy = ent.y - p.y;

@@ -17,9 +17,8 @@
   <meta name="twitter:title" content="Street Grudge" />
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CorplITcOqSEs05G8KANdwhlPxK2oFqFQpinDhzXzto='; style-src 'self' 'sha256-ZMdECC+ey8HY4IHPGyecygKPvcMyYBC98iQWNUJUDWo='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-c0DEGVshKrfVFi3+tgh4to9ZJuGd/IZwQqryA8C85LY='; style-src 'self' 'sha256-XLQuF1Pv1ry8KWN5hGwPQ0NAgcxv5oYh0ZLjDhRI+Pw='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -700,6 +699,7 @@ button:focus-visible {
 .touch-spec { background: #ef4444; color: #fff; }
 .touch-dash { background: #38bdf8; color: #111; }
 .touch-parry { background: #a855f7; color: #fff; }
+.touch-throw { background: #fde047; color: #111; }
 .touch-yell { background: #4ade80; color: #111; }
 
 .hi-score-label { font-size: 11px; color: #b91c1c; }
@@ -780,6 +780,14 @@ button:focus-visible {
   }
 }
 
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  #hud.hud-touch { padding-bottom: 188px; }
+  #touchControls.active { display: flex; }
+  .touch-dpad { grid-template-columns: repeat(3, 52px); gap: 6px; }
+  .touch-actions { grid-template-columns: repeat(4, 62px); gap: 6px; }
+  .touch-btn { height: 50px; }
+}
+
 @media (max-width: 760px) {
   .cards-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -796,11 +804,7 @@ button:focus-visible {
   .score-text { font-size: 11px; }
   .event-banner { font-size: 26px; padding: 6px 12px; }
   .hud-top-row { gap: 4px; }
-  #hud.hud-touch { padding-bottom: 188px; }
-  #touchControls.active { display: flex; }
-  .touch-dpad { grid-template-columns: repeat(3, 54px); gap: 6px; }
-  .touch-actions { grid-template-columns: repeat(3, 70px); gap: 6px; }
-  .touch-btn { height: 52px; }
+  .touch-actions { grid-template-columns: repeat(4, 54px); gap: 5px; }
   .util-btn { min-height: 32px; }
 }
 
@@ -880,7 +884,7 @@ button:focus-visible {
   .mode-row.mode-3 { grid-template-columns: 1fr; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
 }
-</style>
+  </style>
 </head>
 <body>
 
@@ -1028,6 +1032,7 @@ button:focus-visible {
       <button data-key="KeyU" class="touch-btn touch-spec comic-border-sm font-arcade">SPEC</button>
       <button data-key="Space" class="touch-btn touch-dash comic-border-sm font-arcade">DASH</button>
       <button data-key="KeyL" class="touch-btn touch-parry comic-border-sm font-arcade">PARRY</button>
+      <button data-key="KeyC" class="touch-btn touch-throw comic-border-sm font-arcade">THROW</button>
       <button data-key="KeyE" class="touch-btn touch-yell comic-border-sm font-arcade">YELL</button>
     </div>
   </div>
@@ -1136,6 +1141,8 @@ button:focus-visible {
       <button id="btnBackTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ</button>
     </div>
   </div>
+
+  <!-- MODULAR ENGINE SCRIPTS (100% Offline, Zero Server Needed) -->
   <script>
 /* === src/security.js === */
 /**
@@ -1624,6 +1631,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseHint: 'The grudge meter holds still. Esc resumes the beef.',
       pauseRestart: 'NEW DAY [R]',
       pauseMenu: 'MAIN MENU',
+      backTitleBtn: 'MAIN MENU / MODE & FIGHTER SELECT',
+      modeSf1pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (1P → vs AI ←)',
+      modeSf2pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (2P LOCAL)',
+      modeTopBtn: '🗺️ OPEN-WORLD TOP-DOWN (6 AI)',
+      leftScreen: 'LEFT SCREEN',
+      rightScreen: 'RIGHT SCREEN',
+      distanceLbl: 'DIST',
       p1Controls: 'P1 (LEFT→):',
       p2Controls: 'P2 (←RIGHT):',
       controlsSf1p: [
@@ -1746,6 +1760,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseHint: 'Öfke barı bekliyor. Esc ile kine geri dön.',
       pauseRestart: 'YENİ GÜN [R]',
       pauseMenu: 'ANA MENÜ',
+      backTitleBtn: 'ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ',
+      modeSf1pBtn: '🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)',
+      modeSf2pBtn: '🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)',
+      modeTopBtn: '🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)',
+      leftScreen: 'SOL EKRAN',
+      rightScreen: 'SAĞ EKRAN',
+      distanceLbl: 'MESAFE',
       p1Controls: 'P1 (SOL→):',
       p2Controls: 'P2 (←SAĞ):',
       controlsSf1p: [
@@ -1882,7 +1903,13 @@ window.StreetGrudge = window.StreetGrudge || {};
     unlock() {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) this.ctx = new AudioCtx();
+        if (AudioCtx) {
+          try {
+            this.ctx = new AudioCtx();
+          } catch (_) {
+            this.ctx = null;
+          }
+        }
       }
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
@@ -1890,7 +1917,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     tone(freq, endFreq, duration, type = 'square', volume = 0.12, delay = 0) {
-      if (this.muted || !this.ctx) return;
+      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
@@ -1906,7 +1933,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     noise(duration, volume = 0.14, filterFreq = 900, delay = 0) {
-      if (this.muted || !this.ctx) return;
+      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime + delay;
       const bufferSize = Math.floor(this.ctx.sampleRate * duration);
       const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
@@ -2317,9 +2344,16 @@ window.StreetGrudge = window.StreetGrudge || {};
           const dx = ent.x - cx, dy = ent.y - cy;
           const d2 = dx * dx + dy * dy;
           if (d2 < ent.r * ent.r) {
-            const d = Math.sqrt(d2) || 0.01;
-            ent.x += (dx / d) * (ent.r - d);
-            ent.y += (dy / d) * (ent.r - d);
+            if (d2 < 0.0001) {
+              const ox = (hw + ent.r) - Math.abs(ent.x - p.x);
+              const oy = (hh + ent.r) - Math.abs(ent.y - p.y);
+              if (ox < oy) ent.x = ent.x < p.x ? p.x - hw - ent.r : p.x + hw + ent.r;
+              else ent.y = ent.y < p.y ? p.y - hh - ent.r : p.y + hh + ent.r;
+            } else {
+              const d = Math.sqrt(d2);
+              ent.x += (dx / d) * (ent.r - d);
+              ent.y += (dy / d) * (ent.r - d);
+            }
           }
         } else if (!p.broken && p.type !== 'cone') {
           const dx = ent.x - p.x, dy = ent.y - p.y;
@@ -3770,10 +3804,11 @@ window.StreetGrudge = window.StreetGrudge || {};
         wasBlocking: false,
         parryWindow: 0,
 
-        attackType: null, // 'punch' | 'kick' | 'sweep' | 'uppercut' | 'fireball' | 'super'
+        attackType: null, // 'punch' | 'kick' | 'sweep' | 'uppercut' | 'cyclone' | 'shockwave' | 'fireball' | 'super'
         attackTimer: 0,
         attackDuration: 0,
         attackHit: false,
+        propHit: false,
         comboStep: 0,
         comboTimer: 0,
         cooldown: 0,
@@ -3945,6 +3980,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         f.cooldown = 0.13;
       }
       f.attackHit = false;
+      f.propHit = false;
       this.game.sfx.punchSwing();
     }
 
@@ -3958,7 +3994,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         f.attackDuration = 0.52;
         f.attackTimer = 0.52;
         f.invulnTimer = 0.45;
-        f.attackHit = false;
+        f.attackHit = true;
+        f.propHit = false;
         this.game.sfx.ultraSuper();
         this.game.speedlineTimer = 0.7;
         this.game.screenFlash = 0.4;
@@ -3996,34 +4033,85 @@ window.StreetGrudge = window.StreetGrudge || {};
         ? (this.game.keys['KeyW'] || (!this.is2P && this.game.keys['ArrowUp']))
         : (f.playerNum === 2 && this.game.keys['ArrowUp']);
 
-      if (holdingUp || f.y < -10 || f.specialKind === 'cyclone') {
+      const rageMult = f.grudge >= 70 ? 1.35 : 1;
+
+      if (holdingUp || f.y < -10) {
         f.attackType = 'uppercut';
         f.attackDuration = 0.40;
         f.attackTimer = 0.40;
         f.attackHit = false;
+        f.propHit = false;
         f.vy = -560;
         f.vx = f.facing * 260;
         f.invulnTimer = 0.25;
         this.game.sfx.special();
         this.say(f, 'SHORYU-KİN!!', 1.2);
         this.shake = 9;
-      } else {
-        // Classic Street Fighter HADOUKEN Energy Wave!
+      } else if (f.specialKind === 'cyclone' || f.specialKind === 'lariat') {
+        f.attackType = 'cyclone';
+        f.attackDuration = 0.38;
+        f.attackTimer = 0.38;
+        f.attackHit = false;
+        f.propHit = false;
+        f.vx = f.facing * 500;
+        f.vy = -120;
+        f.invulnTimer = 0.22;
+        this.game.sfx.special();
+        this.say(f, f.specialName, 1.2);
+        this.shake = 9;
+      } else if (f.specialKind === 'shockwave') {
+        f.attackType = 'shockwave';
+        f.attackDuration = 0.36;
+        f.attackTimer = 0.36;
+        f.attackHit = false;
+        f.propHit = false;
+        this.game.sfx.shockwave();
+        this.say(f, f.specialName, 1.2);
+        this.shake = 14;
+        this.spawnParticles(f.x + f.facing * 42, -8, f.specialColor, 18, f.floor);
+      } else if (f.specialKind === 'triple_flame') {
         f.attackType = 'fireball';
         f.attackDuration = 0.34;
         f.attackTimer = 0.34;
         f.attackHit = true;
+        f.propHit = false;
+        this.game.sfx.special();
+        this.say(f, f.specialName, 1.2);
+        const heights = [-26, -48, -70];
+        const speeds = [540, 590, 640];
+        for (let i = 0; i < 3; i++) {
+          this.projectiles.push({
+            owner: f,
+            x: f.x + f.facing * (38 + i * 10),
+            y: heights[i],
+            vx: f.facing * speeds[i],
+            floor: f.floor,
+            r: 17,
+            color: f.specialColor,
+            dmg: Math.round(14 * f.powerMult * rageMult),
+            life: 0.9,
+            heavy: false
+          });
+        }
+      } else {
+        // Classic Street Fighter HADOUKEN / PSYCHO Energy Wave!
+        const speed = f.specialKind === 'psycho_beam' ? 680 : 590;
+        f.attackType = 'fireball';
+        f.attackDuration = 0.34;
+        f.attackTimer = 0.34;
+        f.attackHit = true;
+        f.propHit = false;
         this.game.sfx.special();
         this.say(f, f.specialName, 1.2);
         this.projectiles.push({
           owner: f,
           x: f.x + f.facing * 42,
           y: -48,
-          vx: f.facing * 590,
+          vx: f.facing * speed,
           floor: f.floor,
-          r: 22,
+          r: f.specialKind === 'psycho_beam' ? 24 : 22,
           color: f.specialColor,
-          dmg: Math.round(22 * f.powerMult * (f.grudge >= 70 ? 1.35 : 1)),
+          dmg: Math.round(22 * f.powerMult * rageMult),
           life: 1.05,
           heavy: false
         });
@@ -4038,10 +4126,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.game.sfx.shout();
       shouter.grudge = Math.min(100, shouter.grudge + 3);
       if (target && !target.ko) {
-        const dirTr = target.x > shouter.x ? 'SAĞDA →' : '← SOLDA';
+        const dirLbl = target.x > shouter.x
+          ? (SG.currentLang === 'tr' ? 'SAĞDA →' : 'RIGHT →')
+          : (SG.currentLang === 'tr' ? '← SOLDA' : '← LEFT');
         const flNames = this.getFloorNames();
         const distM = Math.round(Math.abs(target.x - shouter.x) / 10);
-        this.game.showSoundCue(`♪ ${target.short}: ${distM}m ${dirTr} • ${flNames[target.floor]}`);
+        this.game.showSoundCue(`♪ ${target.short}: ${distM}m ${dirLbl} • ${flNames[target.floor]}`);
         if (!target.isPlayer) {
           target.aiState = SG.AI_STATES.SEARCH;
           this.say(target, target.taunts[Math.floor(Math.random() * target.taunts.length)], 2.0);
@@ -4068,10 +4158,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (defender.ko || defender.invulnTimer > 0 || attacker.floor !== defender.floor) return;
 
       const mult = attacker.powerMult * (attacker.grudge >= 70 ? 1.35 : (attacker.grudge < 35 ? 0.75 : 1.0));
-      let dmg = customDmg !== null ? customDmg : Math.round((type === 'punch' ? 10 : (type === 'uppercut' ? 22 : 16)) * mult);
+      const baseTable = { punch: 10, uppercut: 22, shockwave: 24, cyclone: 20 };
+      const rawBase = baseTable[type] || 16;
+      let dmg = customDmg !== null ? customDmg : Math.round(rawBase * mult);
+
+      const canGuard = defender.blocking && defender.hitstun <= 0 && defender.knockdown <= 0;
 
       // PERFECT PARRY CHECK!
-      if (defender.blocking && defender.parryWindow > 0) {
+      if (canGuard && defender.parryWindow > 0) {
         this.game.sfx.parry();
         this.game.hitstop = 0.09;
         this.game.screenFlash = 0.28;
@@ -4085,8 +4179,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         return;
       }
 
-      // Guard / Block check (Sweeps hit low unless crouching block!)
-      const blocked = defender.blocking && !(type === 'sweep' && !defender.crouching);
+      // Guard / Block check (Sweeps & ground shockwaves hit low unless crouching block!)
+      const lowAttack = type === 'sweep' || type === 'shockwave';
+      const blocked = canGuard && !(lowAttack && !defender.crouching);
       if (blocked) {
         dmg = Math.max(2, Math.round(dmg * 0.22));
         this.game.sfx.block();
@@ -4094,7 +4189,11 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.spawnPopup(defender.x, defender.y - 85, 'BLOCK!', '#38bdf8', 0.95, defender.floor);
         this.spawnParticles(defender.x, defender.y - 50, '#93c5fd', 8, defender.floor);
       } else {
-        const heavy = (type === 'kick' || type === 'sweep' || type === 'uppercut' || type === 'super' || attacker.comboStep === 2);
+        const heavy = (
+          type === 'kick' || type === 'sweep' || type === 'uppercut' ||
+          type === 'shockwave' || type === 'cyclone' || type === 'super' ||
+          attacker.comboStep === 2
+        );
         if (heavy) {
           this.game.sfx.hitHeavy();
           this.shake = 12;
@@ -4110,7 +4209,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.spawnParticles(defender.x, defender.y - 50, '#fde047', 12, defender.floor);
         defender.hitstun = heavy ? 0.34 : 0.20;
         defender.vx = attacker.facing * (heavy ? 360 : 170);
-        if (type === 'uppercut' || type === 'sweep') {
+        if (type === 'uppercut' || type === 'sweep' || type === 'shockwave') {
           defender.vy = type === 'uppercut' ? -460 : -240;
           defender.knockdown = 0.55;
         }
@@ -4133,14 +4232,13 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.game.hitstop = 0.18;
         this.shake = 18;
         this.game.screenFlash = 0.45;
+        this.game.flashColor = null;
         this.game.sfx.koFanfare();
         this.game.showBanner('K.O.!!', `${attacker.name} WINS!`, 2.2);
-        setTimeout(() => {
-          if (!this.game.gameOver) {
-            if (this.is2P) this.game.endDay(attacker === this.p1 ? 'p1_win' : 'p2_win');
-            else this.game.endDay(attacker === this.p1 ? 'victory' : 'defeat');
-          }
-        }, 1250);
+        const outcome = this.is2P
+          ? (attacker === this.p1 ? 'p1_win' : 'p2_win')
+          : (attacker === this.p1 ? 'victory' : 'defeat');
+        this.game.scheduleEndDay(outcome, 1.25);
       }
     }
 
@@ -4168,12 +4266,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.is2P) this.updateFighter(this.p2, this.p1, dt);
       else this.updateAiRival(this.p2, this.p1, dt);
 
-      // Check Split-Screen <-> Merged Street Fighter Arena transition!
+      // Check Split-Screen <-> Merged Street Fighter Arena transition (with hysteresis!)
       const sameFloor = this.p1.floor === this.p2.floor;
       const distX = Math.abs(this.p1.x - this.p2.x);
-      const mergeRange = Math.min(540, this.game.viewW * 0.62);
+      const enterRange = Math.min(540, this.game.viewW * 0.62);
+      const keepRange = Math.max(enterRange + 180, Math.min(760, this.game.viewW * 0.88));
+      const shouldMerge = sameFloor && (this.merged ? distX <= keepRange : distX <= enterRange);
 
-      if (sameFloor && distX <= mergeRange) {
+      if (shouldMerge) {
         if (!this.merged) {
           this.merged = true;
           this.mergeFlash = 0.55;
@@ -4315,14 +4415,15 @@ window.StreetGrudge = window.StreetGrudge || {};
           block = !!keys['KeyL'];
         }
 
-        f.crouching = crouch && f.y === 0 && f.attackTimer <= 0;
-        if (block && !f.wasBlocking && f.attackTimer <= 0) {
+        const freeToAct = f.hitstun <= 0 && f.knockdown <= 0;
+        f.crouching = crouch && freeToAct && f.y === 0 && f.attackTimer <= 0;
+        if (block && !f.wasBlocking && freeToAct && f.attackTimer <= 0 && f.dashTimer <= 0) {
           f.parryWindow = 0.22; // Fresh block tap triggers Perfect Parry window!
         }
         f.wasBlocking = block;
-        f.blocking = block && f.attackTimer <= 0 && f.dashTimer <= 0;
+        f.blocking = block && freeToAct && f.attackTimer <= 0 && f.dashTimer <= 0;
 
-        if (f.hitstun <= 0 && f.knockdown <= 0 && f.dashTimer <= 0) {
+        if (freeToAct && f.dashTimer <= 0) {
           const spd = (f.caffeineTimer > 0 ? f.speed * 1.25 : f.speed) * (f.blocking ? 0.3 : (f.crouching ? 0.2 : (f.attackTimer > 0 ? 0.25 : 1)));
           if (moveX !== 0) {
             f.x += moveX * spd * dt;
@@ -4340,23 +4441,35 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.applyPhysics(f, dt);
 
-      // Melee Attack Hitbox Check!
+      // Melee Attack Hitbox Check across active frames!
       if (f.attackTimer > 0) {
         f.attackTimer -= dt;
-        if (!f.attackHit && f.attackTimer <= f.attackDuration * 0.6) {
-          f.attackHit = true;
-          const reach = f.attackType === 'kick' || f.attackType === 'sweep' ? 88 : 74;
+        const activeStart = (f.attackType === 'uppercut' || f.attackType === 'cyclone') ? 0.88 : 0.65;
+        const activeEnd = 0.16;
+        const inActiveFrames = f.attackTimer <= f.attackDuration * activeStart && f.attackTimer >= f.attackDuration * activeEnd;
+
+        if (inActiveFrames && !f.attackHit && f.attackType !== 'fireball' && f.attackType !== 'super') {
+          const reach = f.attackType === 'shockwave' ? 145
+            : (f.attackType === 'cyclone' ? 96 : (f.attackType === 'kick' || f.attackType === 'sweep' ? 88 : (f.attackType === 'uppercut' ? 82 : 74)));
+          const maxDy = f.attackType === 'uppercut' ? 118 : (f.attackType === 'cyclone' ? 96 : 76);
+          const minDx = f.attackType === 'shockwave' ? -65 : -18;
           if (opponent && !opponent.ko && opponent.floor === f.floor) {
             const dx = (opponent.x - f.x) * f.facing;
             const dy = Math.abs(opponent.y - f.y);
-            if (dx > -16 && dx <= reach && dy < 72) {
+            if (dx >= minDx && dx <= reach && dy < maxDy) {
+              f.attackHit = true;
               this.applyHit(f, opponent, f.attackType);
             }
           }
+        }
+
+        if (inActiveFrames && !f.propHit) {
+          f.propHit = true;
+          const propRange = f.attackType === 'shockwave' ? 115 : 48;
           // Hit street props (hydrants & trash cans)
           for (const pr of this.props) {
             if (pr.broken || pr.floor !== f.floor) continue;
-            if ((pr.type === 'hydrant' || pr.type === 'trash') && Math.abs(pr.x - (f.x + f.facing * 45)) < 48) {
+            if ((pr.type === 'hydrant' || pr.type === 'trash') && Math.abs(pr.x - (f.x + f.facing * 45)) < propRange) {
               pr.broken = true;
               this.game.propsSmashed++;
               this.game.score += 150;
@@ -4389,7 +4502,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       // GRUDGE HITS 0% -> FIGHT CANCELED ("FORGOT WHY YOU WERE MAD!")
-      if (f.grudge <= 0 && !this.game.gameOver) {
+      if (f.grudge <= 0 && !this.game.gameOver && !this.game.pendingOutcome) {
         this.say(f, SG.currentLang === 'tr' ? 'Niye sinirlenmiştim ki? 🤷' : 'Wait... why was I mad? 🤷', 4.0);
         this.game.endDay('forgot');
       }
@@ -4397,7 +4510,11 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     updateAiRival(r, p1, dt) {
       this.updateFighter(r, p1, dt);
-      if (r.ko || r.hitstun > 0 || r.knockdown > 0) return;
+      if (r.ko || r.hitstun > 0 || r.knockdown > 0) {
+        r.blocking = false;
+        r.crouching = false;
+        return;
+      }
 
       r.aiDecisionTimer -= dt;
       const dx = p1.x - r.x;
@@ -4497,8 +4614,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.beginPath();
         ctx.rect(0, 0, halfW, vh);
         ctx.clip();
-        this.renderSideViewport(ctx, 0, 0, halfW, vh, this.cam1X, this.p1.floor);
-        this.drawScreenTag(ctx, 14, vh - 42, `SOL EKRAN: ${this.p1.short} →`, '#ffe135', '#dc2626');
+        this.renderSideViewport(ctx, 0, 0, halfW, vh, this.cam1X, this.p1.floor, '[W]');
+        this.drawScreenTag(ctx, 14, 118, `${SG.t('leftScreen')}: ${this.p1.short} →`, '#ffe135', '#dc2626');
         ctx.restore();
 
         // RIGHT SCREEN: Rival / P2 marching LEFT (←)
@@ -4506,8 +4623,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.beginPath();
         ctx.rect(halfW, 0, vw - halfW, vh);
         ctx.clip();
-        this.renderSideViewport(ctx, halfW, 0, vw - halfW, vh, this.cam2X, this.p2.floor);
-        this.drawScreenTag(ctx, vw - 224, vh - 42, `← SAĞ EKRAN: ${this.p2.short}`, '#38bdf8', '#1e3a8a');
+        this.renderSideViewport(ctx, halfW, 0, vw - halfW, vh, this.cam2X, this.p2.floor, this.is2P ? '[↑]' : '[W]');
+        this.drawScreenTag(ctx, Math.max(halfW + 8, vw - 224), 118, `← ${SG.t('rightScreen')}: ${this.p2.short}`, '#38bdf8', '#1e3a8a');
         ctx.restore();
 
         // Bold Jagged Comic Split Divider + Live Distance Radar!
@@ -4518,7 +4635,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const distM = Math.round(Math.abs(this.p2.x - this.p1.x) / 10);
         const sameFl = this.p1.floor === this.p2.floor;
-        const badgeW = 190, badgeH = 44;
+        const badgeW = 196, badgeH = 44;
+        const floorKeyHint = this.is2P ? '[W]/[↑]' : '[W]';
         ctx.fillStyle = sameFl ? '#16a34a' : '#dc2626';
         ctx.strokeStyle = '#111';
         ctx.lineWidth = 3;
@@ -4527,19 +4645,19 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.fillStyle = '#ffe135';
         ctx.font = '900 16px Impact, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`MESAFE: ${distM}m`, halfW, 138);
+        ctx.fillText(`${SG.t('distanceLbl')}: ${distM}m`, halfW, 138);
         ctx.fillStyle = '#fff';
         ctx.font = 'bold 10px "Courier New", monospace';
         ctx.fillText(
           sameFl
             ? (SG.currentLang === 'tr' ? 'AYNI KATTASINIZ! YAKLAŞIN!' : 'SAME FLOOR! CLOSE IN!')
-            : (SG.currentLang === 'tr' ? 'FARKLI KAT! [W] MERDİVEN/ASANSÖR' : 'DIFF FLOOR! [W] STAIRS/LIFT'),
+            : (SG.currentLang === 'tr' ? `FARKLI KAT! ${floorKeyHint} MERDİVEN` : `DIFF FLOOR! ${floorKeyHint} STAIRS`),
           halfW, 154
         );
         ctx.textAlign = 'left';
       } else {
         // MERGED CLASSIC SINGLE-SCREEN STREET FIGHTER ARENA!
-        this.renderSideViewport(ctx, 0, 0, vw, vh, this.camMergedX, this.p1.floor);
+        this.renderSideViewport(ctx, 0, 0, vw, vh, this.camMergedX, this.p1.floor, this.is2P ? '[W]/[↑]' : '[W]');
       }
 
       // Dynamic Time-of-Day atmosphere & Speedlines
@@ -4550,6 +4668,12 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       if (this.mergeFlash > 0) {
         ctx.fillStyle = `rgba(255, 225, 53, ${this.mergeFlash * 0.7})`;
+        ctx.fillRect(0, 0, vw, vh);
+      }
+
+      if (this.game.screenFlash > 0) {
+        const prefix = this.game.flashColor || 'rgba(255, 255, 255, ';
+        ctx.fillStyle = `${prefix}${Math.min(0.65, this.game.screenFlash * 1.4)})`;
         ctx.fillRect(0, 0, vw, vh);
       }
 
@@ -4568,7 +4692,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.fillText(text, x + 10, y + 19);
     }
 
-    renderSideViewport(ctx, vx, vy, vw, vh, camX, floor) {
+    renderSideViewport(ctx, vx, vy, vw, vh, camX, floor, keyHint = '[W]') {
       const sx = (Math.random() - 0.5) * this.shake;
       const sy = (Math.random() - 0.5) * this.shake;
       const groundScreenY = vy + Math.floor(vh * 0.77) + sy;
@@ -4784,10 +4908,12 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.fillStyle = '#ffe135';
         ctx.font = '900 12px "Courier New", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText(goUp ? '▲ [W] YUKARI' : '▼ [W] AŞAĞI', cx, groundScreenY - 116);
+        const upTxt = SG.currentLang === 'tr' ? `▲ ${keyHint} YUKARI` : `▲ ${keyHint} UP`;
+        const dnTxt = SG.currentLang === 'tr' ? `▼ ${keyHint} AŞAĞI` : `▼ ${keyHint} DOWN`;
+        ctx.fillText(goUp ? upTxt : dnTxt, cx, groundScreenY - 116);
         ctx.fillStyle = '#fff';
         ctx.font = 'bold 10px "Courier New", monospace';
-        ctx.fillText(c.kind === 'metro' ? 'METRO' : 'ASANSÖR', cx, groundScreenY - 52);
+        ctx.fillText(c.kind === 'metro' ? 'METRO' : (SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'), cx, groundScreenY - 52);
         ctx.textAlign = 'left';
       }
 
@@ -4936,12 +5062,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.fillRect(-14 - stride * 0.6, -34 + crouchOffset * 0.4, 14, 34 - crouchOffset * 0.4);
       ctx.strokeRect(-14 - stride * 0.6, -34 + crouchOffset * 0.4, 14, 34 - crouchOffset * 0.4);
 
-      // Front leg (extends during Kick / Sweep!)
-      if (f.attackTimer > 0 && (f.attackType === 'kick' || f.attackType === 'sweep')) {
-        const ky = f.attackType === 'sweep' ? -14 : -42;
-        ctx.fillStyle = hitWhite ? '#fff' : f.trimColor;
-        ctx.fillRect(6, ky, 52, 15);
-        ctx.strokeRect(6, ky, 52, 15);
+      // Front leg (extends during Kick / Sweep / Cyclone!)
+      if (f.attackTimer > 0 && (f.attackType === 'kick' || f.attackType === 'sweep' || f.attackType === 'cyclone')) {
+        const ky = f.attackType === 'sweep' ? -14 : -46;
+        ctx.fillStyle = hitWhite ? '#fff' : (f.attackType === 'cyclone' ? f.specialColor : f.trimColor);
+        ctx.fillRect(6, ky, f.attackType === 'cyclone' ? 60 : 52, 15);
+        ctx.strokeRect(6, ky, f.attackType === 'cyclone' ? 60 : 52, 15);
       } else {
         ctx.fillRect(2 + stride * 0.6, -34 + crouchOffset * 0.4, 14, 34 - crouchOffset * 0.4);
         ctx.strokeRect(2 + stride * 0.6, -34 + crouchOffset * 0.4, 14, 34 - crouchOffset * 0.4);
@@ -4988,7 +5114,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.beginPath(); ctx.moveTo(6, headY + 1); ctx.lineTo(14, headY + 1); ctx.stroke();
       }
 
-      // Punching / Uppercutting / Blocking Arms!
+      // Punching / Uppercutting / Shockwave / Blocking Arms!
       ctx.strokeStyle = '#111';
       ctx.lineWidth = 3;
       const gloveColor = hitWhite ? '#fff' : (f.playerNum === 1 ? '#ef4444' : (f.playerNum === 2 ? '#38bdf8' : '#f59e0b'));
@@ -5005,6 +5131,16 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.strokeRect(6, -118 + crouchOffset, 16, 54);
         ctx.fillStyle = '#ffe135';
         ctx.beginPath(); ctx.arc(14, -122 + crouchOffset, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (f.attackTimer > 0 && f.attackType === 'shockwave') {
+        // Ground Slam Shockwave Ring!
+        ctx.fillStyle = f.specialColor;
+        ctx.fillRect(10, -34, 24, 30);
+        ctx.strokeRect(10, -34, 24, 30);
+        ctx.strokeStyle = f.specialColor;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(26, -4, 72, 14, 0, 0, Math.PI * 2);
+        ctx.stroke();
       } else if (f.blocking) {
         ctx.fillStyle = gloveColor;
         ctx.beginPath(); ctx.arc(18, -62 + crouchOffset, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -5172,6 +5308,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.flashColor = null;
       this.subwayOverlayTimer = 0;
       this.speedlineTimer = 0;
+      this.pendingOutcome = null;
+      this.pendingOutcomeTimer = 0;
 
       this.applyTrustedPreferences();
       this.resize();
@@ -5285,26 +5423,29 @@ window.StreetGrudge = window.StreetGrudge || {};
       window.addEventListener('keydown', (e) => {
         this.sfx.unlock();
         const scrollKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code);
-        if (scrollKey || (this.running && !this.paused && e.code === 'Enter')) e.preventDefault();
+        if (this.running && !this.paused && !this.gameOver && (scrollKey || e.code === 'Enter')) {
+          e.preventDefault();
+        }
         if (e.code === 'Escape' && this.running && !this.gameOver) {
           e.preventDefault();
           this.togglePause();
           return;
         }
-        if (this.paused) return;
         // Held keys already updated the key map. Repeats must not re-fire punches or restart the day.
         if (e.repeat) {
-          this.keys[e.code] = true;
+          if (!this.paused) this.keys[e.code] = true;
           return;
         }
-        this.keys[e.code] = true;
-
         if (e.code === 'KeyR' && (this.running || this.gameOver)) {
+          e.preventDefault();
           this.startNewDay();
           return;
         }
         if (e.code === 'KeyM') { this.toggleMute(); return; }
         if (e.code === 'KeyN') { this.toggleMusic(); return; }
+        if (this.paused) return;
+
+        this.keys[e.code] = true;
         if (e.code === 'Tab') { e.preventDefault(); this.toggleAiDebug(); return; }
 
         this.dispatchGameAction(e.code);
@@ -5316,7 +5457,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.canvas.addEventListener('mousedown', (e) => {
         this.sfx.unlock();
-        if (!this.running || this.gameOver) return;
+        if (!this.running || this.gameOver || this.paused) return;
         if (this.mode === 'sf1p') {
           if (e.button === 0) this.sideEngine.handleKeyDown('KeyJ');
           if (e.button === 2) this.sideEngine.handleKeyDown('KeyK');
@@ -5347,9 +5488,15 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.running = false;
         this.gameOver = false;
         this.paused = false;
+        this.pendingOutcome = null;
+        this.pendingOutcomeTimer = 0;
+        clearTimeout(this._cueTimeout);
+        const cuePill = document.getElementById('soundCuePill');
+        if (cuePill) cuePill.classList.add('hidden');
         this.sideEngine.active = false;
         this.releaseHeldKeys();
         this.syncTouchControls();
+        document.getElementById('hiScoreStart').textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
         const pauseModal = document.getElementById('pauseModal');
         if (pauseModal) pauseModal.classList.add('hidden');
       });
@@ -5571,6 +5718,16 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnStartGame').textContent = t('startBtn');
       document.getElementById('btnPlayAgain').textContent = t('playAgainBtn');
       document.getElementById('grudgeLabel').textContent = t('grudge');
+      const mode1p = document.getElementById('btnModeSF1P');
+      const mode2p = document.getElementById('btnModeSF2P');
+      const modeTop = document.getElementById('btnModeTopDown');
+      if (mode1p) mode1p.textContent = t('modeSf1pBtn');
+      if (mode2p) mode2p.textContent = t('modeSf2pBtn');
+      if (modeTop) modeTop.textContent = t('modeTopBtn');
+      const restartHud = document.getElementById('btnRestartHud');
+      if (restartHud) restartHud.textContent = t('pauseRestart');
+      const backTitle = document.getElementById('btnBackTitle');
+      if (backTitle) backTitle.textContent = t('backTitleBtn');
       const pauseBtn = document.getElementById('btnPause');
       if (pauseBtn && !this.paused) pauseBtn.textContent = t('pauseBtn');
       const pauseRestart = document.getElementById('btnPauseRestart');
@@ -5612,6 +5769,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.subwayOverlayTimer = 0;
       this.speedlineTimer = 0;
       this.flashColor = null;
+      this.pendingOutcome = null;
+      this.pendingOutcomeTimer = 0;
+      clearTimeout(this._cueTimeout);
+      const cuePill = document.getElementById('soundCuePill');
+      if (cuePill) cuePill.classList.add('hidden');
       this.gameOver = false;
       this.paused = false;
       this.running = true;
@@ -5880,6 +6042,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.cam.shake = 18;
       this.showBanner(t('superBanner'), attacker.name, 1.5);
       this.soundRings.push({ x: attacker.x, y: attacker.y, r: 16, maxR: 240, color: '#ffe135', alpha: 1, lineWidth: 10 });
+      const ultraDmg = Math.round(28 * attacker.getDamageMultiplier());
       for (const spread of [-0.35, -0.17, 0, 0.17, 0.35]) {
         const a = attacker.angle + spread;
         this.projectiles.push({
@@ -5893,7 +6056,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
       for (const tgt of this.getOpponentsOf(attacker)) {
         if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 190) {
-          this.applyMeleeHit(attacker, tgt, 'kick');
+          this.applyMeleeHit(attacker, tgt, 'special', false, ultraDmg);
         }
       }
     }
@@ -5909,7 +6072,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.spawnParticles(attacker.x, attacker.y, attacker.specialColor, 22, 240, 6);
         this.cam.shake = Math.max(this.cam.shake, 14);
         for (const tgt of targets) {
-          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 155) this.applyMeleeHit(attacker, tgt, 'kick');
+          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 155) this.applyMeleeHit(attacker, tgt, 'special', false, dmg);
         }
         this.hitNearbyProps(attacker, 130);
         return;
@@ -5922,7 +6085,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.soundRings.push({ x: attacker.x, y: attacker.y, r: 16, maxR: 120, color: attacker.specialColor, alpha: 0.9, lineWidth: 6 });
         this.cam.shake = Math.max(this.cam.shake, 9);
         for (const tgt of targets) {
-          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 115) this.applyMeleeHit(attacker, tgt, 'kick');
+          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 115) this.applyMeleeHit(attacker, tgt, 'special', false, dmg);
         }
         this.hitNearbyProps(attacker, 95);
         return;
@@ -5981,11 +6144,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
-    applyMeleeHit(attacker, target, type, isWeapon = false) {
+    applyMeleeHit(attacker, target, type, isWeapon = false, customDmg = null, hitAngle = null) {
       if (target.ko || target.invulnTimer > 0) return;
 
+      const canGuard = target.blocking && !target.ko && target.hitstun <= 0;
+
       // PERFECT PARRY CHECK!
-      if (target.blocking && target.parryWindow > 0 && !target.ko) {
+      if (canGuard && target.parryWindow > 0) {
         this.sfx.parry();
         this.hitstop = 0.09;
         this.screenFlash = 0.25;
@@ -5999,10 +6164,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       let baseDmg = isWeapon ? 24 : (type === 'punch' ? (attacker.comboStep === 2 ? 15 : 10) : 18);
-      let kb = isWeapon ? 360 : (type === 'punch' ? (attacker.comboStep === 2 ? 260 : 140) : 340);
-      let dmg = Math.round(baseDmg * attacker.getDamageMultiplier());
+      let kb = isWeapon ? 360 : (type === 'punch' ? (attacker.comboStep === 2 ? 260 : 140) : (type === 'projectile' ? 240 : 340));
+      let dmg = customDmg !== null ? customDmg : Math.round(baseDmg * attacker.getDamageMultiplier());
 
-      const blocked = target.blocking && !target.ko && target.hitstun <= 0;
+      const blocked = canGuard;
       if (blocked && type !== 'kick' && !isWeapon) {
         dmg = Math.max(2, Math.round(dmg * 0.25));
         kb *= 0.4;
@@ -6019,7 +6184,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           this.cam.shake = Math.max(this.cam.shake, 11);
           this.hitstop = 0.055;
           this.spawnComicPopup(target.x, target.y - 30, 'BONK!!', '#ffe135', 1.3);
-        } else if (type === 'kick' || attacker.comboStep === 2) {
+        } else if (type === 'kick' || type === 'special' || attacker.comboStep === 2) {
           this.sfx.hitHeavy();
           this.cam.shake = Math.max(this.cam.shake, 10);
           this.hitstop = 0.055;
@@ -6033,19 +6198,19 @@ window.StreetGrudge = window.StreetGrudge || {};
           this.spawnComicPopup(target.x, target.y - 26, words[Math.floor(Math.random() * words.length)], '#fb923c', 1.0);
         }
         this.spawnParticles(target.x, target.y, '#fde047', 12, 210, 5);
-        target.hitstun = type === 'kick' || isWeapon ? 0.36 : 0.20;
+        target.hitstun = (type === 'kick' || type === 'special' || isWeapon) ? 0.36 : 0.20;
       }
 
       target.hp = Math.max(0, target.hp - dmg);
       target.flashTimer = 0.14;
-      const ang = Math.atan2(target.y - attacker.y, target.x - attacker.x);
+      const ang = hitAngle !== null ? hitAngle : Math.atan2(target.y - attacker.y, target.x - attacker.x);
       target.vx += Math.cos(ang) * kb;
       target.vy += Math.sin(ang) * kb;
 
       this.panicNearbyPedestrians(target.x, target.y, 260);
 
       if (attacker.isPlayer) {
-        attacker.grudge = Math.min(100, attacker.grudge + (type === 'kick' ? 3.5 : 2.0));
+        attacker.grudge = Math.min(100, attacker.grudge + (type === 'kick' || type === 'special' ? 3.5 : 2.0));
         attacker.superMeter = Math.min(100, attacker.superMeter + 12);
         this.comboCount++;
         this.comboTimer = 2.0;
@@ -6064,6 +6229,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       if (target.hp <= 0) this.handleKO(attacker, target);
+    }
+
+    scheduleEndDay(outcome, delay = 1.25) {
+      if (this.gameOver || this.pendingOutcome) return;
+      this.pendingOutcome = outcome;
+      this.pendingOutcomeTimer = delay;
     }
 
     handleKO(attacker, target) {
@@ -6095,7 +6266,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const remaining = this.rivals.filter((r) => !r.ko && r.aiState !== AI_STATES.CALMED);
         if (remaining.length === 0) {
-          setTimeout(() => { if (!this.gameOver) this.endDay('victory'); }, 1300);
+          this.scheduleEndDay('victory', 1.3);
         }
       }
     }
@@ -6166,13 +6337,24 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     endDay(outcome) {
+      this.pendingOutcome = null;
+      this.pendingOutcomeTimer = 0;
       this.gameOver = true;
       this.running = false;
+      this.paused = false;
+      this.releaseHeldKeys();
+      this.syncTouchControls();
+      const pauseModal = document.getElementById('pauseModal');
+      if (pauseModal) pauseModal.classList.add('hidden');
+      const pauseBtn = document.getElementById('btnPause');
+      if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
 
       if (this.score > this.highScore) {
         this.highScore = SEC.clampInt(this.score, this.highScore, 0, MAX_HIGH_SCORE);
         writeStoredHighScore(this.highScore);
       }
+      const hiStart = document.getElementById('hiScoreStart');
+      if (hiStart) hiStart.textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
 
       const modal = document.getElementById('endModal');
       const badge = document.getElementById('endBadge');
@@ -6233,6 +6415,16 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.cam.x = 1480 + Math.sin(performance.now() * 0.00025) * 320;
         this.cam.y = 1040 + Math.cos(performance.now() * 0.0002) * 220;
         return;
+      }
+
+      if (this.pendingOutcome) {
+        this.pendingOutcomeTimer -= dt;
+        if (this.pendingOutcomeTimer <= 0) {
+          const out = this.pendingOutcome;
+          this.pendingOutcome = null;
+          this.endDay(out);
+          return;
+        }
       }
 
       this.dayMinutes += dt * 1.8;
@@ -6303,9 +6495,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       const blockPressed = !!(this.keys['KeyL'] || this.keys['ShiftLeft'] || this.keys['ShiftRight']);
-      if (blockPressed && !p.wasBlocking && p.attackTimer <= 0) p.parryWindow = 0.22;
+      if (blockPressed && !p.wasBlocking && p.hitstun <= 0 && p.attackTimer <= 0 && p.dashTimer <= 0) p.parryWindow = 0.22;
       p.wasBlocking = blockPressed;
-      p.blocking = blockPressed && p.attackTimer <= 0 && p.dashTimer <= 0;
+      p.blocking = blockPressed && p.hitstun <= 0 && p.attackTimer <= 0 && p.dashTimer <= 0;
 
       const prevX = p.x, prevY = p.y;
       if (p.dashTimer > 0) {
@@ -6450,7 +6642,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     updateRivals(dt) {
       const p = this.player;
-      let closestEngaged = null, closestDist = Infinity;
+      let closestCombat = null, closestCombatDist = Infinity;
+      let closestNearby = null, closestNearbyDist = Infinity;
 
       for (const r of this.rivals) {
         r.speechTimer = Math.max(0, r.speechTimer - dt);
@@ -6462,6 +6655,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         r.dashCooldown = Math.max(0, r.dashCooldown - dt);
 
         if (r.ko) {
+          r._announcedCombat = false;
           r.koTimer += dt;
           r.x += r.vx * dt; r.y += r.vy * dt;
           r.vx *= Math.pow(0.002, dt); r.vy *= Math.pow(0.002, dt);
@@ -6474,12 +6668,10 @@ window.StreetGrudge = window.StreetGrudge || {};
           r.grudge = Math.max(0, r.grudge - r.aiCalmRate * dt);
           if (r.grudge <= 0) {
             r.aiState = AI_STATES.CALMED;
+            r.blocking = false;
             const lines = t('calmedRivalLines');
             r.say(lines[Math.floor(Math.random() * lines.length)], 2.8);
           }
-        }
-        if (distToPlayer < 420 && distToPlayer < closestDist) {
-          closestDist = distToPlayer; closestEngaged = r;
         }
         if (r.attackTimer > 0) {
           r.attackTimer -= dt;
@@ -6491,7 +6683,9 @@ window.StreetGrudge = window.StreetGrudge || {};
             }
           }
         }
-        if (r.hitstun <= 0) {
+        if (r.hitstun > 0) {
+          r.blocking = false;
+        } else {
           if (r.dashTimer > 0) {
             r.dashTimer -= dt;
             r.x += r.dashDirX * 520 * dt; r.y += r.dashDirY * 520 * dt;
@@ -6504,16 +6698,39 @@ window.StreetGrudge = window.StreetGrudge || {};
             }
           }
         }
+        if (r.aiState === AI_STATES.COMBAT) {
+          if (distToPlayer <= 540 && distToPlayer < closestCombatDist) {
+            closestCombatDist = distToPlayer;
+            closestCombat = r;
+          }
+        } else {
+          r._announcedCombat = false;
+          if (r.aiState !== AI_STATES.CALMED && distToPlayer < 420 && distToPlayer < closestNearbyDist) {
+            closestNearbyDist = distToPlayer;
+            closestNearby = r;
+          }
+        }
         r.x += r.vx * dt; r.y += r.vy * dt;
         r.vx *= Math.pow(0.001, dt); r.vy *= Math.pow(0.001, dt);
         this.world.resolveCircleCollisions(r);
       }
 
-      if (closestEngaged && closestEngaged !== this.activeRival && closestEngaged.aiState === AI_STATES.COMBAT) {
+      const closestEngaged = closestCombat || closestNearby;
+      if (closestEngaged && closestEngaged.aiState === AI_STATES.COMBAT && !closestEngaged._announcedCombat) {
+        closestEngaged._announcedCombat = true;
         this.showBanner(t('challengerBanner'), `${closestEngaged.name} — ${t('fightSub')}`, 1.7);
         this.sfx.challenger();
       }
       this.activeRival = closestEngaged;
+
+      // Prevent softlock when all remaining rivals have calmed down!
+      if (!this.gameOver && !this.pendingOutcome && this.rivals.length > 0) {
+        const remainingHostile = this.rivals.some((rv) => !rv.ko && rv.aiState !== AI_STATES.CALMED);
+        if (!remainingHostile) {
+          const anyKo = this.rivals.some((rv) => rv.ko);
+          this.scheduleEndDay(anyKo ? 'victory' : 'forgot', 1.1);
+        }
+      }
     }
 
     aiStepWander(r, distToPlayer, dt) {
@@ -6691,7 +6908,14 @@ window.StreetGrudge = window.StreetGrudge || {};
         let hit = !!this.world.isPointInBuilding(pr.x, pr.y, 6);
         for (const tgt of this.getOpponentsOf(pr.owner)) {
           if (Math.hypot(tgt.x - pr.x, tgt.y - pr.y) < pr.r + tgt.r) {
-            this.applyMeleeHit(pr.owner, tgt, 'kick', !!pr.weaponKind);
+            this.applyMeleeHit(
+              pr.owner,
+              tgt,
+              pr.weaponKind ? 'weapon' : 'projectile',
+              !!pr.weaponKind,
+              typeof pr.dmg === 'number' ? pr.dmg : null,
+              Math.atan2(pr.vy, pr.vx)
+            );
             hit = true; break;
           }
         }
@@ -6764,7 +6988,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.updateGrudgeBarDOM(p1.grudge, p1.superMeter);
 
       const zoneBadge = document.getElementById('zoneBadge');
-      zoneBadge.textContent = this.sideEngine.merged ? 'FIGHT!!' : '2 EKRAN';
+      zoneBadge.textContent = this.sideEngine.merged ? 'FIGHT!!' : (SG.currentLang === 'tr' ? '2 EKRAN' : 'SPLIT');
       zoneBadge.style.color = this.sideEngine.merged ? '#ef4444' : '#ffe135';
       zoneBadge.style.borderColor = this.sideEngine.merged ? '#ef4444' : '#ffe135';
 
@@ -6779,7 +7003,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('rivalHealthTrail').style.width = `${hp2}%`;
       document.getElementById('rivalHpText').textContent = `${Math.ceil(p2.hp)}/${p2.maxHp}`;
       document.getElementById('rivalStateTag').textContent = flNames[p2.floor];
-      document.getElementById('rivalZoneHint').textContent = `GRUDGE ${Math.ceil(p2.grudge)}%`;
+      if (this.mode === 'sf2p') {
+        const p2Sup = p2.superMeter >= 100 ? '⚡ULTRA [U]!' : `SUP ${Math.floor(p2.superMeter)}%`;
+        document.getElementById('rivalZoneHint').textContent = `${p2Sup} • ${t('grudge')} ${Math.ceil(p2.grudge)}%`;
+      } else {
+        document.getElementById('rivalZoneHint').textContent = `${t('grudge')} ${Math.ceil(p2.grudge)}%`;
+      }
       document.getElementById('rivalGrudgeFill').style.width = `${p2.grudge}%`;
       document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
 
@@ -6825,7 +7054,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         document.getElementById('rivalHealthTrail').style.width = `${rPct}%`;
         document.getElementById('rivalHpText').textContent = `${Math.ceil(r.hp)}/${r.maxHp}`;
         document.getElementById('rivalStateTag').textContent = r.aiState;
-        document.getElementById('rivalZoneHint').textContent = `${this.world.getZone(r.x)} • GRUDGE ${Math.ceil(r.grudge)}%`;
+        document.getElementById('rivalZoneHint').textContent = `${this.world.getZone(r.x)} • ${t('grudge')} ${Math.ceil(r.grudge)}%`;
         document.getElementById('rivalGrudgeFill').style.width = `${r.grudge}%`;
       } else {
         document.getElementById('rivalName').textContent = t('noRival');
@@ -6877,10 +7106,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       if (superVal >= 100) {
+        const ultraKey = this.mode === 'sf2p' ? 'T' : 'U';
         gFill.style.backgroundColor = '#ef4444';
         statusBadge.style.backgroundColor = '#f59e0b';
-        statusBadge.textContent = 'ULTRA READY [U]!';
-        gStateText.textContent = '⚡ SUPER 100% — PRESS [U]!!';
+        statusBadge.textContent = `ULTRA READY [${ultraKey}]!`;
+        gStateText.textContent = `⚡ SUPER 100% — PRESS [${ultraKey}]!!`;
       } else if (gPct >= 70) {
         gFill.style.backgroundColor = '#ef4444'; statusBadge.style.backgroundColor = '#ef4444';
         statusBadge.textContent = t('fuming'); gStateText.textContent = t('grudgeHigh');
@@ -6897,7 +7127,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     loop(ts) {
-      const dt = Math.min(0.05, (ts - this.lastTime) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (ts - this.lastTime) / 1000));
       this.lastTime = ts;
       this.update(dt);
       if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p')) {
@@ -6913,6 +7143,6 @@ window.StreetGrudge = window.StreetGrudge || {};
     window.streetGrudgeGame = new StreetGrudgeGame();
   });
 })(window.StreetGrudge);
-</script>
+  </script>
 </body>
 </html>

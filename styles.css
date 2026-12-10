@@ -676,6 +676,7 @@ button:focus-visible {
 .touch-spec { background: #ef4444; color: #fff; }
 .touch-dash { background: #38bdf8; color: #111; }
 .touch-parry { background: #a855f7; color: #fff; }
+.touch-throw { background: #fde047; color: #111; }
 .touch-yell { background: #4ade80; color: #111; }
 
 .hi-score-label { font-size: 11px; color: #b91c1c; }
@@ -756,6 +757,14 @@ button:focus-visible {
   }
 }
 
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  #hud.hud-touch { padding-bottom: 188px; }
+  #touchControls.active { display: flex; }
+  .touch-dpad { grid-template-columns: repeat(3, 52px); gap: 6px; }
+  .touch-actions { grid-template-columns: repeat(4, 62px); gap: 6px; }
+  .touch-btn { height: 50px; }
+}
+
 @media (max-width: 760px) {
   .cards-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -772,11 +781,7 @@ button:focus-visible {
   .score-text { font-size: 11px; }
   .event-banner { font-size: 26px; padding: 6px 12px; }
   .hud-top-row { gap: 4px; }
-  #hud.hud-touch { padding-bottom: 188px; }
-  #touchControls.active { display: flex; }
-  .touch-dpad { grid-template-columns: repeat(3, 54px); gap: 6px; }
-  .touch-actions { grid-template-columns: repeat(3, 70px); gap: 6px; }
-  .touch-btn { height: 52px; }
+  .touch-actions { grid-template-columns: repeat(4, 54px); gap: 5px; }
   .util-btn { min-height: 32px; }
 }
 
