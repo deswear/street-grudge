@@ -610,7 +610,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         const rival = new SG.Fighter({ ...tpl, isPlayer: false, x: sp.x, y: sp.y });
         rival.homeX = sp.x; rival.homeY = sp.y;
         rival.targetX = sp.x; rival.targetY = sp.y;
-        rival.spawnLabel = sp.label;
         this.rivals.push(rival);
       }
 
