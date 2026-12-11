@@ -18,7 +18,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     CALMED: 'CalmedDown'
   });
 
-  // 4 Playable Fighters with Distinct Stats & Special Moves
+  // Playable Fighters with Distinct Stats & Special Moves
   SG.PLAYABLE_ROSTER = [
     {
       id: 'kerem',

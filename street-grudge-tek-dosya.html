@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KWqgLbuI/0hqF4/K5K6SSACiQKQbmkf/bBx6A/6eVOo='; style-src 'self' 'sha256-46ByiGd/Con4XRps3r34RvHSSWIWJHF3OezMFq6JSmU='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wzRlymCVBsGHhn2scTlRVRsIuMNnLeXmVmWZtAy9JHE='; style-src 'self' 'sha256-46ByiGd/Con4XRps3r34RvHSSWIWJHF3OezMFq6JSmU='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -1422,7 +1422,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     CALMED: 'CalmedDown'
   });
 
-  // 4 Playable Fighters with Distinct Stats & Special Moves
+  // Playable Fighters with Distinct Stats & Special Moves
   SG.PLAYABLE_ROSTER = [
     {
       id: 'kerem',
@@ -1938,7 +1938,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.musicEnabled = true;
       this.musicStep = 0;
       this.musicAccum = 0;
-      this.musicMode = 'explore'; // 'explore' | 'combat' | 'chill'
     }
 
     unlock() {
@@ -1997,7 +1996,6 @@ window.StreetGrudge = window.StreetGrudge || {};
     /* Adaptive 16-step Chiptune Sequencer */
     updateMusic(dt, mode) {
       if (this.muted || !this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
-      this.musicMode = mode;
       const stepTime = mode === 'combat' ? 0.125 : (mode === 'chill' ? 0.25 : 0.165);
       this.musicAccum += dt;
       if (this.musicAccum < stepTime) return;
@@ -2552,7 +2550,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.aiAttackDelay = 0.5;
       this.aiStrafeDir = Math.random() < 0.5 ? 1 : -1;
       this.aiCalmRate = 0.48 + Math.random() * 0.25;
-      this.spawnLabel = '';
     }
 
     say(text, duration = 2.6) {
