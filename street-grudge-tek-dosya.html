@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l37PkP+Saz5SHcNH0XsYSMa8RoTvdRy6e3gbD71c0Jk='; style-src 'self' 'sha256-XLQuF1Pv1ry8KWN5hGwPQ0NAgcxv5oYh0ZLjDhRI+Pw='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KWqgLbuI/0hqF4/K5K6SSACiQKQbmkf/bBx6A/6eVOo='; style-src 'self' 'sha256-46ByiGd/Con4XRps3r34RvHSSWIWJHF3OezMFq6JSmU='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -838,7 +838,7 @@ button:focus-visible {
 
 .fighter-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
   margin-top: 6px;
 }
@@ -1343,9 +1343,9 @@ button:focus-visible {
     if (value.muted === true || value.muted === false) clean.muted = value.muted;
     if (value.music === true || value.music === false) clean.music = value.music;
     if (ALLOWED_MODES.has(value.mode)) clean.mode = value.mode;
-    if (value.fighter === 0 || value.fighter === 1 || value.fighter === 2 || value.fighter === 3) {
+    if (typeof value.fighter === 'number' && Number.isInteger(value.fighter) && value.fighter >= 0 && value.fighter <= 4) {
       clean.fighter = value.fighter;
-    } else if (typeof value.fighter === 'string' && /^[0-3]$/.test(value.fighter)) {
+    } else if (typeof value.fighter === 'string' && /^[0-4]$/.test(value.fighter)) {
       clean.fighter = Number(value.fighter);
     }
     return clean;
@@ -1372,9 +1372,11 @@ button:focus-visible {
   }
 
   const Security = Object.freeze({
+    DANGEROUS_KEYS,
     SETTINGS_KEY,
     escapeHtml,
     sanitizeHexColor,
+    stripDangerousKeys,
     safeJsonParse,
     clampInt,
     getSafeStorage,
@@ -1385,6 +1387,7 @@ button:focus-visible {
     writeBoundedInt,
     setSafeFormattedText,
     readLaunchQuery,
+    normalizeSettings,
     readSettings,
     writeSettings
   });
@@ -1500,8 +1503,49 @@ window.StreetGrudge = window.StreetGrudge || {};
       specialNameTr: 'ÜÇLÜ KİN ALEVİ!!',
       specialNameEn: 'TRIPLE PETTY FLAME!!',
       specialColor: '#fb923c'
+    },
+    {
+      id: 'selin',
+      name: 'SELİN "TESPİT ŞİMŞEĞİ"',
+      short: 'SELİN',
+      roleTr: 'Şimşek Atılım • Yıldırım Ok',
+      roleEn: 'Lightning Blitz • Spark Bolt',
+      giColor: '#7c3aed',
+      trimColor: '#38bdf8',
+      skinColor: '#fde2c4',
+      hairColor: '#0f172a',
+      bandanaColor: '#fde047',
+      r: 19,
+      maxHp: 118,
+      speed: 282,
+      powerMult: 1.05,
+      specialKind: 'lightning_blitz',
+      specialNameTr: 'TESPİT ŞİMŞEĞİ!!',
+      specialNameEn: 'AUDIT LIGHTNING!!',
+      specialColor: '#38bdf8'
     }
   ];
+
+  // Secret 1P Win-Streak Boss Challenger (Appears every 2nd consecutive win!)
+  SG.BOSS_RIVAL = {
+    id: 'boss_tarik',
+    name: 'AMİR TARIK "MÜHÜR"',
+    short: 'TARIK',
+    isBoss: true,
+    giColor: '#991b1b',
+    trimColor: '#fde047',
+    skinColor: '#eab308',
+    hairColor: '#1e293b',
+    bandanaColor: '#fde047',
+    r: 23,
+    maxHp: 175,
+    speed: 224,
+    powerMult: 1.15,
+    specialKind: 'triple_flame',
+    specialName: 'MÜHÜR DARBESİ!!',
+    specialColor: '#fde047',
+    taunts: ['TUTANAK HAZIR!!', 'KALDIRIM İŞGALİ YASAK!', 'MÜHRÜ VURDUM!!']
+  };
 
   // 6 Distinct AI Rival Fighters
   SG.RIVAL_ROSTER = [
@@ -1894,6 +1938,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.musicEnabled = true;
       this.musicStep = 0;
       this.musicAccum = 0;
+      this.musicMode = 'explore'; // 'explore' | 'combat' | 'chill'
     }
 
     unlock() {
@@ -1952,6 +1997,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     /* Adaptive 16-step Chiptune Sequencer */
     updateMusic(dt, mode) {
       if (this.muted || !this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
+      this.musicMode = mode;
       const stepTime = mode === 'combat' ? 0.125 : (mode === 'chill' ? 0.25 : 0.165);
       this.musicAccum += dt;
       if (this.musicAccum < stepTime) return;
@@ -2506,6 +2552,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.aiAttackDelay = 0.5;
       this.aiStrafeDir = Math.random() < 0.5 ? 1 : -1;
       this.aiCalmRate = 0.48 + Math.random() * 0.25;
+      this.spawnLabel = '';
     }
 
     say(text, duration = 2.6) {
@@ -3678,6 +3725,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   'use strict';
 
   const STAGE_W = 5000;
+  const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
 
   class SideFighterEngine {
@@ -3688,6 +3736,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
+      this.splitCrack = 0;
 
       this.p1 = null;
       this.p2 = null;
@@ -3765,6 +3814,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         short: tpl.short || tpl.name.slice(0, 4),
         playerNum, // 1 = P1, 2 = P2, 0 = AI
         isPlayer: playerNum > 0,
+        isBoss: !!tpl.isBoss,
         x,
         y: 0, // Height above ground (0 = on floor, negative = jumping in air!)
         vx: 0,
@@ -3790,13 +3840,14 @@ window.StreetGrudge = window.StreetGrudge || {};
         grudge: 100,
         superMeter: 0,
         caffeineTimer: 0,
+        geyserCd: 0,
         ko: false,
         crouching: false,
         blocking: false,
         wasBlocking: false,
         parryWindow: 0,
 
-        attackType: null, // 'punch' | 'kick' | 'sweep' | 'uppercut' | 'cyclone' | 'shockwave' | 'fireball' | 'super'
+        attackType: null, // 'punch' | 'kick' | 'sweep' | 'uppercut' | 'cyclone' | 'shockwave' | 'lightning_blitz' | 'fireball' | 'super'
         attackTimer: 0,
         attackDuration: 0,
         attackHit: false,
@@ -3822,7 +3873,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         // AI state
         aiState: SG.AI_STATES.WANDER,
-        aiDecisionTimer: 0.6
+        aiDecisionTimer: 0.6,
+        aiDistractTimer: 0
       };
     }
 
@@ -4084,6 +4136,32 @@ window.StreetGrudge = window.StreetGrudge || {};
             heavy: false
           });
         }
+      } else if (f.specialKind === 'lightning_blitz') {
+        f.attackType = 'lightning_blitz';
+        f.attackDuration = 0.36;
+        f.attackTimer = 0.36;
+        f.attackHit = false;
+        f.propHit = false;
+        f.vx = f.facing * 640;
+        f.vy = -85;
+        f.invulnTimer = 0.25;
+        f.grudge = Math.min(100, f.grudge + 8);
+        this.game.sfx.special();
+        this.say(f, f.specialName, 1.2);
+        this.shake = 11;
+        this.spawnParticles(f.x + f.facing * 32, -42, '#fde047', 16, f.floor);
+        this.projectiles.push({
+          owner: f,
+          x: f.x + f.facing * 44,
+          y: -46,
+          vx: f.facing * 750,
+          floor: f.floor,
+          r: 20,
+          color: '#38bdf8',
+          dmg: Math.round(16 * f.powerMult * rageMult),
+          life: 0.85,
+          heavy: false
+        });
       } else {
         // Classic Street Fighter HADOUKEN / PSYCHO Energy Wave!
         const speed = f.specialKind === 'psycho_beam' ? 680 : 590;
@@ -4305,6 +4383,18 @@ window.StreetGrudge = window.StreetGrudge || {};
               color: '#38bdf8', size: 5, floor: pr.floor, life: 0.45, maxLife: 0.45
             });
           }
+          // Active Hydrant Geyser launches nearby grounded fighters into an Air Juggle!
+          for (const f of [this.p1, this.p2]) {
+            if (!f.ko && f.floor === pr.floor && f.y > -24 && (f.geyserCd || 0) <= 0 && Math.abs(f.x - pr.x) < 34) {
+              f.geyserCd = 1.9;
+              f.vy = -650;
+              f.grudge = Math.min(100, f.grudge + 10);
+              this.game.sfx.hydrant();
+              this.spawnParticles(pr.x, -26, '#38bdf8', 12, pr.floor);
+              this.spawnPopup(f.x, -92, 'GEYSER LAUNCH! 💦', '#38bdf8', 1.1, f.floor);
+              this.say(f, SG.currentLang === 'tr' ? 'ÇORABIM ISLANDI!!' : 'MY SOCKS ARE SOAKED!!', 1.6);
+            }
+          }
         }
         if (pr.type === 'espresso' && pr.cd <= 0) {
           for (const f of [this.p1, this.p2]) {
@@ -4370,6 +4460,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       f.shoutCd = Math.max(0, f.shoutCd - dt);
       f.floorSwitchCd = Math.max(0, f.floorSwitchCd - dt);
       f.caffeineTimer = Math.max(0, f.caffeineTimer - dt);
+      f.geyserCd = Math.max(0, (f.geyserCd || 0) - dt);
       f.parryWindow = Math.max(0, f.parryWindow - dt);
 
       if (f.playerNum === 1 && this.game.comboTimer > 0) {
@@ -4435,14 +4526,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       // Melee Attack Hitbox Check across active frames!
       if (f.attackTimer > 0) {
         f.attackTimer -= dt;
-        const activeStart = (f.attackType === 'uppercut' || f.attackType === 'cyclone') ? 0.88 : 0.65;
+        const activeStart = (f.attackType === 'uppercut' || f.attackType === 'cyclone' || f.attackType === 'lightning_blitz') ? 0.88 : 0.65;
         const activeEnd = 0.16;
         const inActiveFrames = f.attackTimer <= f.attackDuration * activeStart && f.attackTimer >= f.attackDuration * activeEnd;
 
         if (inActiveFrames && !f.attackHit && f.attackType !== 'fireball' && f.attackType !== 'super') {
           const reach = f.attackType === 'shockwave' ? 145
-            : (f.attackType === 'cyclone' ? 96 : (f.attackType === 'kick' || f.attackType === 'sweep' ? 88 : (f.attackType === 'uppercut' ? 82 : 74)));
-          const maxDy = f.attackType === 'uppercut' ? 118 : (f.attackType === 'cyclone' ? 96 : 76);
+            : (f.attackType === 'lightning_blitz' ? 104 : (f.attackType === 'cyclone' ? 96 : (f.attackType === 'kick' || f.attackType === 'sweep' ? 88 : (f.attackType === 'uppercut' ? 82 : 74))));
+          const maxDy = f.attackType === 'uppercut' ? 118 : ((f.attackType === 'cyclone' || f.attackType === 'lightning_blitz') ? 96 : 76);
           const minDx = f.attackType === 'shockwave' ? -65 : -18;
           if (opponent && !opponent.ko && opponent.floor === f.floor) {
             const dx = (opponent.x - f.x) * f.facing;
@@ -4512,7 +4603,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const absDx = Math.abs(dx);
 
       if (!this.merged) {
-        // AI walks LEFT (or toward player's floor/position!)
+        // AI walks LEFT (or toward player's floor/position!) while occasionally getting distracted!
         r.blocking = false;
         r.crouching = false;
 
@@ -5286,6 +5377,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.hitstop = 0;
       this.score = 0;
       this.highScore = readStoredHighScore();
+      this.winStreak = 0;
       this.comboCount = 0;
       this.comboTimer = 0;
       this.walkedDist = 0;
@@ -5788,18 +5880,29 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       if (this.mode === 'sf1p' || this.mode === 'sf2p') {
         // Launch SIDE-VIEW SPLIT-SCREEN STREET FIGHTER SEARCH!
+        const isBossMatch = this.mode === 'sf1p' && this.winStreak > 0 && this.winStreak % 2 === 0 && SG.BOSS_RIVAL;
         const p2Tpl = this.mode === 'sf2p'
           ? SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length]
-          : SG.RIVAL_ROSTER[Math.floor(Math.random() * SG.RIVAL_ROSTER.length)];
+          : (isBossMatch ? SG.BOSS_RIVAL : SG.RIVAL_ROSTER[Math.floor(Math.random() * SG.RIVAL_ROSTER.length)]);
 
         this.sideEngine.start(this.mode === 'sf2p', p1Tpl, p2Tpl);
         this.syncTouchControls();
         document.getElementById('rivalChecklist').classList.add('hidden');
-        this.showBanner(
-          SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
-          `${SG.currentLang === 'tr' ? 'SEBEP' : 'GRUDGE'}: "${this.grudgeReason}"`,
-          2.6
-        );
+        if (isBossMatch) {
+          this.showBanner(
+            `🚨 BOSS: ${SG.BOSS_RIVAL.name}!!`,
+            SG.currentLang === 'tr'
+              ? `SERİ x${this.winStreak} MEYDAN OKUMASI!`
+              : `STREAK x${this.winStreak} BOSS INVASION!`,
+            3.0
+          );
+        } else {
+          this.showBanner(
+            SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
+            `${SG.currentLang === 'tr' ? 'SEBEP' : 'GRUDGE'}: "${this.grudgeReason}"`,
+            2.6
+          );
+        }
         this.sfx.challenger();
         return;
       }
@@ -5827,6 +5930,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         const rival = new SG.Fighter({ ...tpl, isPlayer: false, x: sp.x, y: sp.y });
         rival.homeX = sp.x; rival.homeY = sp.y;
         rival.targetX = sp.x; rival.targetY = sp.y;
+        rival.spawnLabel = sp.label;
         this.rivals.push(rival);
       }
 
@@ -6078,6 +6182,27 @@ window.StreetGrudge = window.StreetGrudge || {};
           if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 115) this.applyMeleeHit(attacker, tgt, 'special', false, dmg);
         }
         this.hitNearbyProps(attacker, 95);
+        return;
+      }
+      if (kind === 'lightning_blitz') {
+        this.sfx.special();
+        attacker.vx += Math.cos(attacker.angle) * 560;
+        attacker.vy += Math.sin(attacker.angle) * 560;
+        attacker.invulnTimer = 0.25;
+        attacker.grudge = Math.min(100, attacker.grudge + 8);
+        this.soundRings.push({ x: attacker.x, y: attacker.y, r: 16, maxR: 135, color: '#38bdf8', alpha: 0.92, lineWidth: 6 });
+        this.spawnParticles(attacker.x, attacker.y, '#fde047', 14, 240, 5);
+        this.cam.shake = Math.max(this.cam.shake, 10);
+        for (const tgt of targets) {
+          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 115) this.applyMeleeHit(attacker, tgt, 'special', false, Math.round(dmg * 0.75));
+        }
+        this.projectiles.push({
+          owner: attacker,
+          x: attacker.x + Math.cos(attacker.angle) * 30, y: attacker.y + Math.sin(attacker.angle) * 30,
+          vx: Math.cos(attacker.angle) * 720, vy: Math.sin(attacker.angle) * 720,
+          r: 20, color: '#38bdf8', life: 0.65, dmg: Math.round(dmg * 0.85)
+        });
+        this.hitNearbyProps(attacker, 105);
         return;
       }
       if (kind === 'triple_flame') {
@@ -6339,6 +6464,17 @@ window.StreetGrudge = window.StreetGrudge || {};
       const pauseBtn = document.getElementById('btnPause');
       if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
 
+      const isSide = this.mode === 'sf1p' || this.mode === 'sf2p';
+      if (outcome === 'victory') {
+        this.winStreak = (this.winStreak || 0) + 1;
+        this.score += 500 * this.winStreak;
+        if (isSide && this.sideEngine && this.sideEngine.p2 && this.sideEngine.p2.isBoss) {
+          this.score += 2000;
+        }
+      } else if (outcome === 'defeat' || outcome === 'forgot') {
+        this.winStreak = 0;
+      }
+
       if (this.score > this.highScore) {
         this.highScore = SEC.clampInt(this.score, this.highScore, 0, MAX_HIGH_SCORE);
         writeStoredHighScore(this.highScore);
@@ -6351,7 +6487,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       const title = document.getElementById('endTitle');
       const quote = document.getElementById('endQuote');
 
-      const isSide = this.mode === 'sf1p' || this.mode === 'sf2p';
       const kos = isSide ? (outcome === 'forgot' || outcome === 'defeat' ? 0 : 1) : this.rivals.filter((r) => r.ko).length;
       const total = isSide ? 1 : this.rivals.length;
       document.getElementById('statScore').textContent = this.score.toLocaleString();
@@ -6378,7 +6513,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         title.textContent = outcome === 'p1_win' ? t('p1WinTitle') : t('p2WinTitle');
         quote.textContent = t('vsWinQuote');
       } else {
-        badge.style.background = '#16a34a'; badge.textContent = t('victoryBadge');
+        badge.style.background = '#16a34a';
+        badge.textContent = this.winStreak > 1
+          ? `${t('victoryBadge')} • 🔥 STREAK x${this.winStreak}`
+          : t('victoryBadge');
         title.style.color = '#f59e0b'; title.textContent = t('victoryTitle');
         quote.textContent = t('victoryQuote');
       }
@@ -6884,6 +7022,19 @@ window.StreetGrudge = window.StreetGrudge || {};
               size: 4 + Math.random() * 3,
               color: Math.random() < 0.4 ? '#e0f2fe' : '#38bdf8', life: 0.45, maxLife: 0.45
             });
+          }
+          const nowSec = performance.now() / 1000;
+          const tdFighters = this.player ? [this.player, ...this.rivals] : this.rivals;
+          for (const f of tdFighters) {
+            if (!f.ko && (f.nextGeyserAt || 0) <= nowSec && Math.hypot(f.x - p.x, f.y - p.y) < 38) {
+              f.nextGeyserAt = nowSec + 1.9;
+              const ang = Math.atan2(f.y - p.y, f.x - p.x);
+              f.vx += Math.cos(ang) * 340;
+              f.vy += Math.sin(ang) * 340;
+              f.grudge = Math.min(100, f.grudge + 8);
+              this.sfx.hydrant();
+              this.spawnComicPopup(f.x, f.y - 34, 'SPLASH! +8% 💦', '#38bdf8', 1.05);
+            }
           }
         }
       }

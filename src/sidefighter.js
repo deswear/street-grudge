@@ -16,6 +16,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   'use strict';
 
   const STAGE_W = 5000;
+  const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
 
   class SideFighterEngine {
@@ -26,6 +27,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
+      this.splitCrack = 0;
 
       this.p1 = null;
       this.p2 = null;
@@ -103,6 +105,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         short: tpl.short || tpl.name.slice(0, 4),
         playerNum, // 1 = P1, 2 = P2, 0 = AI
         isPlayer: playerNum > 0,
+        isBoss: !!tpl.isBoss,
         x,
         y: 0, // Height above ground (0 = on floor, negative = jumping in air!)
         vx: 0,
@@ -128,13 +131,14 @@ window.StreetGrudge = window.StreetGrudge || {};
         grudge: 100,
         superMeter: 0,
         caffeineTimer: 0,
+        geyserCd: 0,
         ko: false,
         crouching: false,
         blocking: false,
         wasBlocking: false,
         parryWindow: 0,
 
-        attackType: null, // 'punch' | 'kick' | 'sweep' | 'uppercut' | 'cyclone' | 'shockwave' | 'fireball' | 'super'
+        attackType: null, // 'punch' | 'kick' | 'sweep' | 'uppercut' | 'cyclone' | 'shockwave' | 'lightning_blitz' | 'fireball' | 'super'
         attackTimer: 0,
         attackDuration: 0,
         attackHit: false,
@@ -160,7 +164,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         // AI state
         aiState: SG.AI_STATES.WANDER,
-        aiDecisionTimer: 0.6
+        aiDecisionTimer: 0.6,
+        aiDistractTimer: 0
       };
     }
 
@@ -422,6 +427,32 @@ window.StreetGrudge = window.StreetGrudge || {};
             heavy: false
           });
         }
+      } else if (f.specialKind === 'lightning_blitz') {
+        f.attackType = 'lightning_blitz';
+        f.attackDuration = 0.36;
+        f.attackTimer = 0.36;
+        f.attackHit = false;
+        f.propHit = false;
+        f.vx = f.facing * 640;
+        f.vy = -85;
+        f.invulnTimer = 0.25;
+        f.grudge = Math.min(100, f.grudge + 8);
+        this.game.sfx.special();
+        this.say(f, f.specialName, 1.2);
+        this.shake = 11;
+        this.spawnParticles(f.x + f.facing * 32, -42, '#fde047', 16, f.floor);
+        this.projectiles.push({
+          owner: f,
+          x: f.x + f.facing * 44,
+          y: -46,
+          vx: f.facing * 750,
+          floor: f.floor,
+          r: 20,
+          color: '#38bdf8',
+          dmg: Math.round(16 * f.powerMult * rageMult),
+          life: 0.85,
+          heavy: false
+        });
       } else {
         // Classic Street Fighter HADOUKEN / PSYCHO Energy Wave!
         const speed = f.specialKind === 'psycho_beam' ? 680 : 590;
@@ -643,6 +674,18 @@ window.StreetGrudge = window.StreetGrudge || {};
               color: '#38bdf8', size: 5, floor: pr.floor, life: 0.45, maxLife: 0.45
             });
           }
+          // Active Hydrant Geyser launches nearby grounded fighters into an Air Juggle!
+          for (const f of [this.p1, this.p2]) {
+            if (!f.ko && f.floor === pr.floor && f.y > -24 && (f.geyserCd || 0) <= 0 && Math.abs(f.x - pr.x) < 34) {
+              f.geyserCd = 1.9;
+              f.vy = -650;
+              f.grudge = Math.min(100, f.grudge + 10);
+              this.game.sfx.hydrant();
+              this.spawnParticles(pr.x, -26, '#38bdf8', 12, pr.floor);
+              this.spawnPopup(f.x, -92, 'GEYSER LAUNCH! 💦', '#38bdf8', 1.1, f.floor);
+              this.say(f, SG.currentLang === 'tr' ? 'ÇORABIM ISLANDI!!' : 'MY SOCKS ARE SOAKED!!', 1.6);
+            }
+          }
         }
         if (pr.type === 'espresso' && pr.cd <= 0) {
           for (const f of [this.p1, this.p2]) {
@@ -708,6 +751,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       f.shoutCd = Math.max(0, f.shoutCd - dt);
       f.floorSwitchCd = Math.max(0, f.floorSwitchCd - dt);
       f.caffeineTimer = Math.max(0, f.caffeineTimer - dt);
+      f.geyserCd = Math.max(0, (f.geyserCd || 0) - dt);
       f.parryWindow = Math.max(0, f.parryWindow - dt);
 
       if (f.playerNum === 1 && this.game.comboTimer > 0) {
@@ -773,14 +817,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       // Melee Attack Hitbox Check across active frames!
       if (f.attackTimer > 0) {
         f.attackTimer -= dt;
-        const activeStart = (f.attackType === 'uppercut' || f.attackType === 'cyclone') ? 0.88 : 0.65;
+        const activeStart = (f.attackType === 'uppercut' || f.attackType === 'cyclone' || f.attackType === 'lightning_blitz') ? 0.88 : 0.65;
         const activeEnd = 0.16;
         const inActiveFrames = f.attackTimer <= f.attackDuration * activeStart && f.attackTimer >= f.attackDuration * activeEnd;
 
         if (inActiveFrames && !f.attackHit && f.attackType !== 'fireball' && f.attackType !== 'super') {
           const reach = f.attackType === 'shockwave' ? 145
-            : (f.attackType === 'cyclone' ? 96 : (f.attackType === 'kick' || f.attackType === 'sweep' ? 88 : (f.attackType === 'uppercut' ? 82 : 74)));
-          const maxDy = f.attackType === 'uppercut' ? 118 : (f.attackType === 'cyclone' ? 96 : 76);
+            : (f.attackType === 'lightning_blitz' ? 104 : (f.attackType === 'cyclone' ? 96 : (f.attackType === 'kick' || f.attackType === 'sweep' ? 88 : (f.attackType === 'uppercut' ? 82 : 74))));
+          const maxDy = f.attackType === 'uppercut' ? 118 : ((f.attackType === 'cyclone' || f.attackType === 'lightning_blitz') ? 96 : 76);
           const minDx = f.attackType === 'shockwave' ? -65 : -18;
           if (opponent && !opponent.ko && opponent.floor === f.floor) {
             const dx = (opponent.x - f.x) * f.facing;
@@ -850,7 +894,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const absDx = Math.abs(dx);
 
       if (!this.merged) {
-        // AI walks LEFT (or toward player's floor/position!)
+        // AI walks LEFT (or toward player's floor/position!) while occasionally getting distracted!
         r.blocking = false;
         r.crouching = false;
 
