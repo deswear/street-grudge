@@ -155,3 +155,70 @@ test('CityWorld ejects entities cleanly from interior of parked_car AABB and Sou
   sfx.punchSwing();
   assert.equal(oscCount, 0, 'suspended AudioContext must not queue oscillators');
 });
+
+test('v3.2 SELİN lightning_blitz, Hydrant Air-Juggle Geyser, and BOSS_RIVAL AMİR TARIK work cleanly', () => {
+  const SG = loadEngineSandbox();
+  assert.equal(SG.PLAYABLE_ROSTER.length, 5, 'expected 5 playable fighters including SELİN');
+  const selin = SG.PLAYABLE_ROSTER[4];
+  assert.equal(selin.id, 'selin');
+  assert.equal(selin.specialKind, 'lightning_blitz');
+  assert.equal(SG.Security.normalizeSettings({ fighter: 4 }).fighter, 4, 'Security must persist fighter index 4 (SELİN)');
+  assert.ok(SG.BOSS_RIVAL && SG.BOSS_RIVAL.isBoss && SG.BOSS_RIVAL.maxHp >= 170, 'BOSS_RIVAL AMİR TARIK must be defined');
+
+  const sfxStub = new Proxy({}, { get: () => () => {} });
+  const gameStub = {
+    keys: Object.create(null),
+    viewW: 1280,
+    viewH: 720,
+    sfx: sfxStub,
+    gameOver: false,
+    pendingOutcome: null,
+    comboCount: 0,
+    comboTimer: 0,
+    score: 0,
+    walkedDist: 0,
+    propsSmashed: 0,
+    hitstop: 0,
+    screenFlash: 0,
+    flashColor: null,
+    speedlineTimer: 0,
+    showBanner() {},
+    showSoundCue() {},
+    endDay() {},
+    scheduleEndDay() {},
+  };
+
+  const side = new SG.SideFighterEngine(gameStub);
+  side.start(false, selin, SG.BOSS_RIVAL);
+  assert.equal(side.p2.isBoss, true, 'SideFighterEngine must preserve isBoss flag on AMİR TARIK');
+
+  // 1) SELİN lightning_blitz lunges forward, surges Grudge, spawns bolt, and connects melee hit
+  side.p1.floor = 1;
+  side.p2.floor = 1;
+  side.p1.x = 2000;
+  side.p2.x = 2085;
+  side.p1.facing = 1;
+  side.p1.grudge = 75;
+  const bossHpBefore = side.p2.hp;
+  side.startSpecial(side.p1);
+  assert.equal(side.p1.attackType, 'lightning_blitz');
+  assert.equal(side.p1.grudge, 83, 'lightning_blitz must surge Grudge by +8%');
+  assert.equal(side.projectiles.length, 1, 'lightning_blitz must spawn a fast lightning bolt');
+  for (let i = 0; i < 16; i++) side.updateFighter(side.p1, side.p2, 1 / 60);
+  assert.ok(side.p2.hp < bossHpBefore, 'SELİN lightning_blitz must damage Boss rival');
+
+  // 2) Broken Fire Hydrant active geyser launches grounded fighter sky-high (vy = -650)
+  const hydrant = side.props.find((p) => p.type === 'hydrant' && p.floor === 1);
+  assert.ok(hydrant, 'expected street hydrant on floor 1');
+  hydrant.broken = true;
+  hydrant.sprayTimer = 10;
+  side.p1.x = hydrant.x + 8;
+  side.p1.y = 0;
+  side.p1.vy = 0;
+  side.p1.geyserCd = 0;
+  side.p1.grudge = 60;
+  side.update(1 / 60);
+  assert.ok(side.p1.vy < -500, 'active hydrant geyser must launch grounded fighter upward for air-juggles');
+  assert.ok(side.p1.grudge >= 69, 'hydrant geyser soaked-socks fury must increase Grudge');
+});
+

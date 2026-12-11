@@ -99,8 +99,49 @@ window.StreetGrudge = window.StreetGrudge || {};
       specialNameTr: 'ÜÇLÜ KİN ALEVİ!!',
       specialNameEn: 'TRIPLE PETTY FLAME!!',
       specialColor: '#fb923c'
+    },
+    {
+      id: 'selin',
+      name: 'SELİN "TESPİT ŞİMŞEĞİ"',
+      short: 'SELİN',
+      roleTr: 'Şimşek Atılım • Yıldırım Ok',
+      roleEn: 'Lightning Blitz • Spark Bolt',
+      giColor: '#7c3aed',
+      trimColor: '#38bdf8',
+      skinColor: '#fde2c4',
+      hairColor: '#0f172a',
+      bandanaColor: '#fde047',
+      r: 19,
+      maxHp: 118,
+      speed: 282,
+      powerMult: 1.05,
+      specialKind: 'lightning_blitz',
+      specialNameTr: 'TESPİT ŞİMŞEĞİ!!',
+      specialNameEn: 'AUDIT LIGHTNING!!',
+      specialColor: '#38bdf8'
     }
   ];
+
+  // Secret 1P Win-Streak Boss Challenger (Appears every 2nd consecutive win!)
+  SG.BOSS_RIVAL = {
+    id: 'boss_tarik',
+    name: 'AMİR TARIK "MÜHÜR"',
+    short: 'TARIK',
+    isBoss: true,
+    giColor: '#991b1b',
+    trimColor: '#fde047',
+    skinColor: '#eab308',
+    hairColor: '#1e293b',
+    bandanaColor: '#fde047',
+    r: 23,
+    maxHp: 175,
+    speed: 224,
+    powerMult: 1.15,
+    specialKind: 'triple_flame',
+    specialName: 'MÜHÜR DARBESİ!!',
+    specialColor: '#fde047',
+    taunts: ['TUTANAK HAZIR!!', 'KALDIRIM İŞGALİ YASAK!', 'MÜHRÜ VURDUM!!']
+  };
 
   // 6 Distinct AI Rival Fighters
   SG.RIVAL_ROSTER = [

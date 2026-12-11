@@ -69,6 +69,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.hitstop = 0;
       this.score = 0;
       this.highScore = readStoredHighScore();
+      this.winStreak = 0;
       this.comboCount = 0;
       this.comboTimer = 0;
       this.walkedDist = 0;
@@ -571,18 +572,29 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       if (this.mode === 'sf1p' || this.mode === 'sf2p') {
         // Launch SIDE-VIEW SPLIT-SCREEN STREET FIGHTER SEARCH!
+        const isBossMatch = this.mode === 'sf1p' && this.winStreak > 0 && this.winStreak % 2 === 0 && SG.BOSS_RIVAL;
         const p2Tpl = this.mode === 'sf2p'
           ? SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length]
-          : SG.RIVAL_ROSTER[Math.floor(Math.random() * SG.RIVAL_ROSTER.length)];
+          : (isBossMatch ? SG.BOSS_RIVAL : SG.RIVAL_ROSTER[Math.floor(Math.random() * SG.RIVAL_ROSTER.length)]);
 
         this.sideEngine.start(this.mode === 'sf2p', p1Tpl, p2Tpl);
         this.syncTouchControls();
         document.getElementById('rivalChecklist').classList.add('hidden');
-        this.showBanner(
-          SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
-          `${SG.currentLang === 'tr' ? 'SEBEP' : 'GRUDGE'}: "${this.grudgeReason}"`,
-          2.6
-        );
+        if (isBossMatch) {
+          this.showBanner(
+            `🚨 BOSS: ${SG.BOSS_RIVAL.name}!!`,
+            SG.currentLang === 'tr'
+              ? `SERİ x${this.winStreak} MEYDAN OKUMASI!`
+              : `STREAK x${this.winStreak} BOSS INVASION!`,
+            3.0
+          );
+        } else {
+          this.showBanner(
+            SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
+            `${SG.currentLang === 'tr' ? 'SEBEP' : 'GRUDGE'}: "${this.grudgeReason}"`,
+            2.6
+          );
+        }
         this.sfx.challenger();
         return;
       }
@@ -610,6 +622,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         const rival = new SG.Fighter({ ...tpl, isPlayer: false, x: sp.x, y: sp.y });
         rival.homeX = sp.x; rival.homeY = sp.y;
         rival.targetX = sp.x; rival.targetY = sp.y;
+        rival.spawnLabel = sp.label;
         this.rivals.push(rival);
       }
 
@@ -861,6 +874,27 @@ window.StreetGrudge = window.StreetGrudge || {};
           if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 115) this.applyMeleeHit(attacker, tgt, 'special', false, dmg);
         }
         this.hitNearbyProps(attacker, 95);
+        return;
+      }
+      if (kind === 'lightning_blitz') {
+        this.sfx.special();
+        attacker.vx += Math.cos(attacker.angle) * 560;
+        attacker.vy += Math.sin(attacker.angle) * 560;
+        attacker.invulnTimer = 0.25;
+        attacker.grudge = Math.min(100, attacker.grudge + 8);
+        this.soundRings.push({ x: attacker.x, y: attacker.y, r: 16, maxR: 135, color: '#38bdf8', alpha: 0.92, lineWidth: 6 });
+        this.spawnParticles(attacker.x, attacker.y, '#fde047', 14, 240, 5);
+        this.cam.shake = Math.max(this.cam.shake, 10);
+        for (const tgt of targets) {
+          if (Math.hypot(tgt.x - attacker.x, tgt.y - attacker.y) < 115) this.applyMeleeHit(attacker, tgt, 'special', false, Math.round(dmg * 0.75));
+        }
+        this.projectiles.push({
+          owner: attacker,
+          x: attacker.x + Math.cos(attacker.angle) * 30, y: attacker.y + Math.sin(attacker.angle) * 30,
+          vx: Math.cos(attacker.angle) * 720, vy: Math.sin(attacker.angle) * 720,
+          r: 20, color: '#38bdf8', life: 0.65, dmg: Math.round(dmg * 0.85)
+        });
+        this.hitNearbyProps(attacker, 105);
         return;
       }
       if (kind === 'triple_flame') {
@@ -1122,6 +1156,17 @@ window.StreetGrudge = window.StreetGrudge || {};
       const pauseBtn = document.getElementById('btnPause');
       if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
 
+      const isSide = this.mode === 'sf1p' || this.mode === 'sf2p';
+      if (outcome === 'victory') {
+        this.winStreak = (this.winStreak || 0) + 1;
+        this.score += 500 * this.winStreak;
+        if (isSide && this.sideEngine && this.sideEngine.p2 && this.sideEngine.p2.isBoss) {
+          this.score += 2000;
+        }
+      } else if (outcome === 'defeat' || outcome === 'forgot') {
+        this.winStreak = 0;
+      }
+
       if (this.score > this.highScore) {
         this.highScore = SEC.clampInt(this.score, this.highScore, 0, MAX_HIGH_SCORE);
         writeStoredHighScore(this.highScore);
@@ -1134,7 +1179,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       const title = document.getElementById('endTitle');
       const quote = document.getElementById('endQuote');
 
-      const isSide = this.mode === 'sf1p' || this.mode === 'sf2p';
       const kos = isSide ? (outcome === 'forgot' || outcome === 'defeat' ? 0 : 1) : this.rivals.filter((r) => r.ko).length;
       const total = isSide ? 1 : this.rivals.length;
       document.getElementById('statScore').textContent = this.score.toLocaleString();
@@ -1161,7 +1205,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         title.textContent = outcome === 'p1_win' ? t('p1WinTitle') : t('p2WinTitle');
         quote.textContent = t('vsWinQuote');
       } else {
-        badge.style.background = '#16a34a'; badge.textContent = t('victoryBadge');
+        badge.style.background = '#16a34a';
+        badge.textContent = this.winStreak > 1
+          ? `${t('victoryBadge')} • 🔥 STREAK x${this.winStreak}`
+          : t('victoryBadge');
         title.style.color = '#f59e0b'; title.textContent = t('victoryTitle');
         quote.textContent = t('victoryQuote');
       }
@@ -1667,6 +1714,19 @@ window.StreetGrudge = window.StreetGrudge || {};
               size: 4 + Math.random() * 3,
               color: Math.random() < 0.4 ? '#e0f2fe' : '#38bdf8', life: 0.45, maxLife: 0.45
             });
+          }
+          const nowSec = performance.now() / 1000;
+          const tdFighters = this.player ? [this.player, ...this.rivals] : this.rivals;
+          for (const f of tdFighters) {
+            if (!f.ko && (f.nextGeyserAt || 0) <= nowSec && Math.hypot(f.x - p.x, f.y - p.y) < 38) {
+              f.nextGeyserAt = nowSec + 1.9;
+              const ang = Math.atan2(f.y - p.y, f.x - p.x);
+              f.vx += Math.cos(ang) * 340;
+              f.vy += Math.sin(ang) * 340;
+              f.grudge = Math.min(100, f.grudge + 8);
+              this.sfx.hydrant();
+              this.spawnComicPopup(f.x, f.y - 34, 'SPLASH! +8% 💦', '#38bdf8', 1.05);
+            }
           }
         }
       }

@@ -196,9 +196,9 @@
     if (value.muted === true || value.muted === false) clean.muted = value.muted;
     if (value.music === true || value.music === false) clean.music = value.music;
     if (ALLOWED_MODES.has(value.mode)) clean.mode = value.mode;
-    if (value.fighter === 0 || value.fighter === 1 || value.fighter === 2 || value.fighter === 3) {
+    if (typeof value.fighter === 'number' && Number.isInteger(value.fighter) && value.fighter >= 0 && value.fighter <= 4) {
       clean.fighter = value.fighter;
-    } else if (typeof value.fighter === 'string' && /^[0-3]$/.test(value.fighter)) {
+    } else if (typeof value.fighter === 'string' && /^[0-4]$/.test(value.fighter)) {
       clean.fighter = Number(value.fighter);
     }
     return clean;
@@ -225,9 +225,11 @@
   }
 
   const Security = Object.freeze({
+    DANGEROUS_KEYS,
     SETTINGS_KEY,
     escapeHtml,
     sanitizeHexColor,
+    stripDangerousKeys,
     safeJsonParse,
     clampInt,
     getSafeStorage,
@@ -238,6 +240,7 @@
     writeBoundedInt,
     setSafeFormattedText,
     readLaunchQuery,
+    normalizeSettings,
     readSettings,
     writeSettings
   });

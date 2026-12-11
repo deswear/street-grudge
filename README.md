@@ -32,11 +32,15 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
   - **Kat 1:** Ana Cadde (`Main Street`)
   - **Kat 2:** Ofis & Üst Geçit (`Office Skybridge`)
   - Parlayan merdiven ve asansörlerde `[W]` / `[↑]` ile kat değiştirip rakibin önünü kesin.
-- **4 Oynanabilir Dövüşçü (4 Playable Fighters):**
+- **5 Oynanabilir Dövüşçü (5 Playable Fighters):**
   - **KEREM "HADOU-KAHVE"** — Dengeli Karateci • Ateş Topu (`Kin Hadou-Dalgası` / `Petty Hadou-Blast`)
   - **DEMİR "BÜRO TANKI"** — Ağır Dövüşçü (+HP) • Şok Dalgası (`Asfalt Depremi` / `Asphalt Slam`)
   - **ZEYNEP "METRO RÜZGARI"** — Ultra Hızlı • Kasırga Tekmesi (`Metro Kasırgası` / `Subway Cyclone`)
   - **KADİR "KALDIRIM KRALI"** — Agresif • 3'lü Alev Yayılımı (`Üçlü Kin Alevi` / `Triple Petty Flame`)
+  - **SELİN "TESPİT ŞİMŞEĞİ"** — Şimşek Atılım • Yıldırım Ok + +%8 Öfke (`Tespit Şimşeği` / `Audit Lightning`)
+- **Aktif Yangın Musluğu Gayzeri (Hydrant Air-Juggle Geyser) & Seri Boss Baskını (`AMİR TARIK`):**
+  - Kırılan yangın muslukları `12 sn` boyunca yüksek basınçlı su gayzeri fışkırtır; yanından geçen dövüşçüyü havaya fırlatarak (`Air Juggle`) havada kombo fırsatı yaratır ve ıslanan çorap öfkesiyle `+%10` Grudge verir!
+  - 1P modunda üst üste her **2 galibiyet serisinde (`Win Streak`)** gizli bölüm sonu rakibi **AMİR TARIK "MÜHÜR"** (`175 HP`, 3'lü mühür dalgası, `+2.000` Boss nakavt ödülü) sahneye iner.
 - **Kusursuz Parry (`[L]`) & Ultra Süper (`[U]`):**
   - Tam darbe anında blok (`[L]`) zamanlayarak **Perfect Parry** yapın ve karşı saldırı penceresi açın.
   - **SUPER %100** dolduğunda `[U]` ile sinematik **Ultra Super** bitirici hareketini patlatın.
