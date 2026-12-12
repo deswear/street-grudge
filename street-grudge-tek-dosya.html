@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wzRlymCVBsGHhn2scTlRVRsIuMNnLeXmVmWZtAy9JHE='; style-src 'self' 'sha256-46ByiGd/Con4XRps3r34RvHSSWIWJHF3OezMFq6JSmU='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iMXgZ5EES4zwdS0yLM5MXqd8LT91gAwAwOvlbKsRc/0='; style-src 'self' 'sha256-My8nKmwhLYgj9BuN7Lz1VHBf+ZhEKCB4pHCiVvBGXzI='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -830,10 +830,15 @@ button:focus-visible {
 .mode-row.mode-3 {
   grid-template-columns: repeat(3, 1fr);
 }
-.mode-row.mode-3 .mode-btn {
-  font-size: 12px;
-  padding: 8px 6px;
-  line-height: 1.2;
+.mode-row.mode-4 {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.mode-row.mode-3 .mode-btn,
+.mode-row.mode-4 .mode-btn {
+  font-size: 12.5px;
+  padding: 9px 8px;
+  line-height: 1.22;
 }
 
 .fighter-grid {
@@ -870,7 +875,7 @@ button:focus-visible {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 3px;
-  max-width: 210px;
+  max-width: 240px;
 }
 .rival-chip {
   padding: 1px 5px;
@@ -879,9 +884,34 @@ button:focus-visible {
   font-size: 9px;
   color: #fff;
 }
+.rival-chip.arcade-done {
+  background: #15803d;
+  color: #dcfce7;
+}
+.rival-chip.arcade-active {
+  background: #ffe135;
+  color: #b91c1c;
+  border-color: #111;
+}
+.rival-chip.arcade-upcoming {
+  background: #334155;
+  color: #cbd5e1;
+}
+.rival-chip.arcade-boss {
+  background: #991b1b;
+  color: #fde047;
+  border-color: #fde047;
+}
+
+.modal-card.arcade-champ-card {
+  background: linear-gradient(180deg, #fef08a 0%, #fde68a 52%, #fef3c7 100%);
+  border-color: #111111;
+  box-shadow: 0 0 0 3px #f59e0b, 6px 6px 0px #111111;
+}
 
 @media (max-width: 760px) {
-  .mode-row.mode-3 { grid-template-columns: 1fr; }
+  .mode-row.mode-3,
+  .mode-row.mode-4 { grid-template-columns: 1fr; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
 }
   </style>
@@ -1083,9 +1113,10 @@ button:focus-visible {
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
 
-      <!-- 3 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER (DEFAULT!) + 2P + TOP-DOWN -->
-      <div class="mode-row mode-3">
+      <!-- 4 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER (DEFAULT!) + ARCADE LADDER + 2P + TOP-DOWN -->
+      <div class="mode-row mode-4">
         <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)</button>
+        <button id="btnModeArcade" class="mode-btn comic-border-sm font-arcade">🏆 ARCADE TURNUVA (5 RAKİP + BOSS)</button>
         <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)</button>
         <button id="btnModeTopDown" class="mode-btn comic-border-sm font-arcade">🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)</button>
       </div>
@@ -1313,7 +1344,7 @@ button:focus-visible {
 
   const SETTINGS_KEY = 'street_grudge_settings';
   const ALLOWED_LANGS = new Set(['tr', 'en']);
-  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown']);
+  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown', 'arcade']);
   const MAX_QUERY_LENGTH = 512;
   const MAX_SETTINGS_BYTES = 2048;
 
@@ -1653,6 +1684,37 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
   ];
 
+  // v3.3 Arcade Tournament Ladder (5 Escalating Street Rivals + Stage 6 Final Boss AMİR TARIK)
+  SG.ARCADE_TOTAL_STAGES = 6;
+  SG.ARCADE_STAGE_SCALES = Object.freeze([0.95, 0.99, 1.03, 1.08, 1.12]);
+
+  SG.buildArcadeLadder = function buildArcadeLadder(rng = Math.random) {
+    const pool = [...SG.RIVAL_ROSTER];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+    const ladder = pool.slice(0, 5).map((tpl, idx) => {
+      const scale = SG.ARCADE_STAGE_SCALES[idx];
+      return {
+        ...tpl,
+        arcadeStage: idx + 1,
+        arcadeScale: scale,
+        maxHp: Math.round((tpl.maxHp || 120) * scale),
+        speed: Math.round((tpl.speed || 200) * scale),
+        powerMult: Number(((tpl.powerMult || 1.0) * scale).toFixed(2))
+      };
+    });
+    ladder.push({
+      ...SG.BOSS_RIVAL,
+      arcadeStage: 6,
+      arcadeScale: SG.BOSS_RIVAL.powerMult || 1.15
+    });
+    return ladder;
+  };
+
   SG.I18N = {
     en: {
       subtitle: 'v3 DIRECTOR\'S CUT — ULTRA-REALISTIC OPEN-WORLD FIGHTER',
@@ -1674,8 +1736,23 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseMenu: 'MAIN MENU',
       backTitleBtn: 'MAIN MENU / MODE & FIGHTER SELECT',
       modeSf1pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (1P → vs AI ←)',
+      modeArcade: '🏆 ARCADE LADDER (5 RIVALS + BOSS)',
       modeSf2pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (2P LOCAL)',
       modeTopBtn: '🗺️ OPEN-WORLD TOP-DOWN (6 AI)',
+      arcadeStageLbl: 'STAGE',
+      arcadeFinalLbl: 'FINAL',
+      arcadeStageBanner: 'ARCADE LADDER',
+      arcadeBossBanner: 'FINAL BOSS: AMİR TARIK "MÜHÜR"!!',
+      arcadeBossSub: 'FINAL 6/6 — CHAMPIONSHIP BOUT!',
+      nextStageBtn: 'NEXT STAGE',
+      arcadeRetryBtn: 'RETRY ARCADE LADDER [R]',
+      arcadeNewRunBtn: 'NEW ARCADE TOURNAMENT [R]',
+      arcadeStageClearBadge: 'ARCADE STAGE CLEARED!',
+      arcadeStageClearTitle: 'RIVAL KNOCKED OUT!',
+      arcadeStageClearQuote: '"One petty beef settled — grab an espresso, your next tournament challenger is already marching across town!"',
+      arcadeChampBadge: '🏆 UNDISPUTED ARCADE TOURNAMENT CHAMPION',
+      arcadeChampTitle: '🏆 ARCADE LADDER CHAMPION!',
+      arcadeChampQuote: '"5 street rivals folded and Chief Inspector AMİR TARIK\'s official stamp shattered! You rule all three floors of the city!"',
       leftScreen: 'LEFT SCREEN',
       rightScreen: 'RIGHT SCREEN',
       distanceLbl: 'DIST',
@@ -1803,8 +1880,23 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseMenu: 'ANA MENÜ',
       backTitleBtn: 'ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ',
       modeSf1pBtn: '🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)',
+      modeArcade: '🏆 ARCADE TURNUVA (5 RAKİP + BOSS)',
       modeSf2pBtn: '🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)',
       modeTopBtn: '🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)',
+      arcadeStageLbl: 'TUR',
+      arcadeFinalLbl: 'FİNAL',
+      arcadeStageBanner: 'ARCADE TURNUVA',
+      arcadeBossBanner: 'FİNAL BOSS: AMİR TARIK "MÜHÜR"!!',
+      arcadeBossSub: 'FİNAL 6/6 — ŞAMPİYONLUK MAÇI!',
+      nextStageBtn: 'SONRAKİ TUR',
+      arcadeRetryBtn: 'TURNUVAYA YENİDEN BAŞLA [R]',
+      arcadeNewRunBtn: 'YENİ TURNUVA BAŞLAT [R]',
+      arcadeStageClearBadge: 'TURNUVA TURU GEÇİLDİ!',
+      arcadeStageClearTitle: 'RAKİP NAKAVT — TUR TAMAM!',
+      arcadeStageClearQuote: '"Bir kin hesabı daha kapandı! Sıradaki turnuva rakibin şehrin öbür ucundan yola çıktı bile!"',
+      arcadeChampBadge: '🏆 YENİLMEZ ARCADE TURNUVA ŞAMPİYONU',
+      arcadeChampTitle: '🏆 ARCADE TURNUVA ŞAMPİYONU!',
+      arcadeChampQuote: '"5 sokak rakibi ve Başmüfettiş AMİR TARIK nakavt oldu! Üç katlı şehrin tartışmasız kin şampiyonusun!"',
       leftScreen: 'SOL EKRAN',
       rightScreen: 'SAĞ EKRAN',
       distanceLbl: 'MESAFE',
@@ -3812,6 +3904,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         playerNum, // 1 = P1, 2 = P2, 0 = AI
         isPlayer: playerNum > 0,
         isBoss: !!tpl.isBoss,
+        arcadeStage: tpl.arcadeStage || 0,
+        arcadeScale: tpl.arcadeScale || 1,
         x,
         y: 0, // Height above ground (0 = on floor, negative = jumping in air!)
         vx: 0,
@@ -4640,8 +4734,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         r.facing = dx >= 0 ? 1 : -1;
 
         if (r.aiDecisionTimer <= 0) {
-          r.aiDecisionTimer = 0.35 + Math.random() * 0.45;
-          r.blocking = p1.attackTimer > 0 && absDx < 120 && Math.random() < 0.45;
+          const pace = r.arcadeScale || 1;
+          r.aiDecisionTimer = (0.35 + Math.random() * 0.45) / pace;
+          r.blocking = p1.attackTimer > 0 && absDx < 120 && Math.random() < Math.min(0.62, 0.45 * pace);
           if (!r.blocking) {
             if (absDx < 85) {
               const roll = Math.random();
@@ -5307,6 +5402,7 @@ window.StreetGrudge = window.StreetGrudge || {};
  * Street Grudge v3 — Unified Game Engine
  * Modes:
  *  - 'sf1p':    Side-View Split-Screen Street Fighter Search (1P → Right vs AI ← Left)
+ *  - 'arcade':  6-Stage Side-View Arcade Tournament Ladder (5 Escalating Rivals + Final Boss AMİR TARIK)
  *  - 'sf2p':    Side-View Split-Screen Street Fighter Search (P1 → Right vs P2 ← Left)
  *  - 'topdown': Top-Down Open-World Downtown & Uptown City (vs 6 AI FSM Rivals + Segway Mall Cop)
  */
@@ -5375,6 +5471,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.score = 0;
       this.highScore = readStoredHighScore();
       this.winStreak = 0;
+      this.arcadeStage = 1;
+      this.arcadeLadder = [];
+      this.arcadeClearedStages = 0;
+      this.arcadeCanAdvance = false;
+      this.lastOutcome = null;
       this.comboCount = 0;
       this.comboTimer = 0;
       this.walkedDist = 0;
@@ -5424,10 +5525,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       try {
         const settings = SEC.readSettings(SEC.getSafeStorage());
         if (settings.lang === 'tr' || settings.lang === 'en') SG.currentLang = settings.lang;
-        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown') {
+        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown' || settings.mode === 'arcade') {
           this.mode = settings.mode;
         }
-        if (settings.fighter >= 0 && settings.fighter <= 3) this.selectedFighterIdx = settings.fighter;
+        if (settings.fighter >= 0 && settings.fighter < SG.PLAYABLE_ROSTER.length) this.selectedFighterIdx = settings.fighter;
         this.sfx.muted = settings.muted === true;
         this.sfx.musicEnabled = settings.music !== false;
         const search = (typeof location !== 'undefined' && location && typeof location.search === 'string')
@@ -5538,7 +5639,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.canvas.addEventListener('mousedown', (e) => {
         this.sfx.unlock();
         if (!this.running || this.gameOver || this.paused) return;
-        if (this.mode === 'sf1p') {
+        if (this.mode === 'sf1p' || this.mode === 'arcade') {
           if (e.button === 0) this.sideEngine.handleKeyDown('KeyJ');
           if (e.button === 2) this.sideEngine.handleKeyDown('KeyK');
         } else if (this.mode === 'topdown' && this.player) {
@@ -5550,6 +5651,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // Mode selectors
       document.getElementById('btnModeSF1P').addEventListener('click', () => this.selectMode('sf1p', true));
+      const btnModeArcade = document.getElementById('btnModeArcade');
+      if (btnModeArcade) btnModeArcade.addEventListener('click', () => this.selectMode('arcade', true));
       document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p', true));
       document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown', true));
 
@@ -5559,7 +5662,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       });
       document.getElementById('btnPlayAgain').addEventListener('click', () => {
         this.sfx.unlock();
-        this.startNewDay();
+        if (this.mode === 'arcade' && this.arcadeCanAdvance) {
+          this.advanceArcadeStage();
+        } else {
+          this.startNewDay();
+        }
       });
       document.getElementById('btnBackTitle').addEventListener('click', () => {
         document.getElementById('endModal').classList.add('hidden');
@@ -5568,6 +5675,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.running = false;
         this.gameOver = false;
         this.paused = false;
+        this.arcadeCanAdvance = false;
+        this.lastOutcome = null;
         this.pendingOutcome = null;
         this.pendingOutcomeTimer = 0;
         clearTimeout(this._cueTimeout);
@@ -5611,7 +5720,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     dispatchGameAction(code) {
       if (!this.running || this.gameOver || this.paused) return;
-      if (this.mode === 'sf1p' || this.mode === 'sf2p') {
+      if (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade') {
         this.sideEngine.handleKeyDown(code);
         return;
       }
@@ -5697,6 +5806,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     selectMode(m, persist) {
       this.mode = m;
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
+      const btnArcade = document.getElementById('btnModeArcade');
+      if (btnArcade) btnArcade.classList.toggle('mode-active', m === 'arcade');
       document.getElementById('btnModeSF2P').classList.toggle('mode-active', m === 'sf2p');
       document.getElementById('btnModeTopDown').classList.toggle('mode-active', m === 'topdown');
       this.updateControlsLegend();
@@ -5731,7 +5842,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         frag.appendChild(row);
       };
 
-      if (this.mode === 'sf1p') {
+      if (this.mode === 'sf1p' || this.mode === 'arcade') {
         t('controlsSf1p').forEach(([k, d]) => addItem(k, d));
       } else if (this.mode === 'sf2p') {
         addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
@@ -5796,12 +5907,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       SEC.setSafeFormattedText(document.getElementById('card3Body'), t('card3Body'));
       document.getElementById('pickFighterLabel').textContent = t('pickFighter');
       document.getElementById('btnStartGame').textContent = t('startBtn');
-      document.getElementById('btnPlayAgain').textContent = t('playAgainBtn');
       document.getElementById('grudgeLabel').textContent = t('grudge');
       const mode1p = document.getElementById('btnModeSF1P');
+      const modeArcade = document.getElementById('btnModeArcade');
       const mode2p = document.getElementById('btnModeSF2P');
       const modeTop = document.getElementById('btnModeTopDown');
       if (mode1p) mode1p.textContent = t('modeSf1pBtn');
+      if (modeArcade) modeArcade.textContent = t('modeArcade');
       if (mode2p) mode2p.textContent = t('modeSf2pBtn');
       if (modeTop) modeTop.textContent = t('modeTopBtn');
       const restartHud = document.getElementById('btnRestartHud');
@@ -5819,6 +5931,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       const reasons = t('reasons');
       this.grudgeReason = reasons[this.grudgeReasonIdx % reasons.length];
       document.getElementById('hiScoreStart').textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
+      if (this.gameOver && this.lastOutcome) {
+        this.syncEndModalTexts(this.lastOutcome);
+      } else {
+        document.getElementById('btnPlayAgain').textContent = t('playAgainBtn');
+      }
+      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade')) {
+        this.updateSideHUD();
+      }
       this.updateControlsLegend();
     }
 
@@ -5826,6 +5946,118 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.spawnTrafficAndPedestrians();
       this.cam.x = 1350;
       this.cam.y = 1020;
+    }
+
+    getArcadeZoneLabel() {
+      const total = SG.ARCADE_TOTAL_STAGES || 6;
+      return this.arcadeStage >= total
+        ? `${t('arcadeFinalLbl')} ${total}/${total}`
+        : `${t('arcadeStageLbl')} ${this.arcadeStage}/${total}`;
+    }
+
+    renderArcadeChecklist() {
+      const listEl = document.getElementById('rivalChecklist');
+      if (!listEl || !Array.isArray(this.arcadeLadder) || this.arcadeLadder.length === 0) return;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < this.arcadeLadder.length; i++) {
+        const stageNum = i + 1;
+        const rv = this.arcadeLadder[i];
+        const currentKo = stageNum === this.arcadeStage && this.sideEngine && this.sideEngine.p2 && this.sideEngine.p2.ko;
+        const cleared = stageNum <= this.arcadeClearedStages || currentKo;
+        const isCurrent = !cleared && stageNum === this.arcadeStage;
+        const chip = document.createElement('span');
+        if (rv.isBoss) {
+          if (cleared) {
+            chip.className = 'rival-chip arcade-done';
+            chip.textContent = `✓👑${rv.short}`;
+          } else if (isCurrent) {
+            chip.className = 'rival-chip arcade-active';
+            chip.textContent = `▶👑${rv.short}`;
+          } else {
+            chip.className = 'rival-chip arcade-boss';
+            chip.textContent = `👑${rv.short}`;
+          }
+        } else if (cleared) {
+          chip.className = 'rival-chip arcade-done';
+          chip.textContent = `✓${rv.short}`;
+        } else if (isCurrent) {
+          chip.className = 'rival-chip arcade-active';
+          chip.textContent = `▶${rv.short}`;
+        } else {
+          chip.className = 'rival-chip arcade-upcoming';
+          chip.textContent = `${stageNum}·${rv.short}`;
+        }
+        frag.appendChild(chip);
+      }
+      listEl.replaceChildren(frag);
+    }
+
+    prepareRoundOverlay() {
+      this.comboCount = 0;
+      this.comboTimer = 0;
+      this.activeRival = null;
+      this.subwayOverlayTimer = 0;
+      this.speedlineTimer = 0;
+      this.flashColor = null;
+      this.pendingOutcome = null;
+      this.pendingOutcomeTimer = 0;
+      this.lastOutcome = null;
+      clearTimeout(this._cueTimeout);
+      const cuePill = document.getElementById('soundCuePill');
+      if (cuePill) cuePill.classList.add('hidden');
+      this.gameOver = false;
+      this.paused = false;
+      this.running = true;
+      const pauseModal = document.getElementById('pauseModal');
+      if (pauseModal) pauseModal.classList.add('hidden');
+      const pauseBtn = document.getElementById('btnPause');
+      if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      const reasons = t('reasons');
+      this.grudgeReasonIdx = Math.floor(Math.random() * reasons.length);
+      this.grudgeReason = reasons[this.grudgeReasonIdx];
+      document.getElementById('startModal').classList.add('hidden');
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+    }
+
+    launchArcadeStage() {
+      const total = SG.ARCADE_TOTAL_STAGES || 6;
+      if (!Array.isArray(this.arcadeLadder) || this.arcadeLadder.length !== total) {
+        this.arcadeLadder = SG.buildArcadeLadder();
+      }
+      const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+      const p2Tpl = this.arcadeLadder[this.arcadeStage - 1];
+      this.sideEngine.start(false, p1Tpl, p2Tpl);
+      this.syncTouchControls();
+      const listEl = document.getElementById('rivalChecklist');
+      if (listEl) listEl.classList.remove('hidden');
+      this.renderArcadeChecklist();
+      this.updateSideHUD();
+      if (this.arcadeStage >= total || p2Tpl.isBoss) {
+        this.screenFlash = 0.35;
+        this.flashColor = 'rgba(255, 225, 53, ';
+        this.showBanner(`🚨 ${t('arcadeBossBanner')}`, t('arcadeBossSub'), 3.2);
+      } else {
+        const scalePct = Math.round((p2Tpl.arcadeScale || 1) * 100);
+        this.showBanner(
+          `🏆 ${t('arcadeStageBanner')} — ${this.getArcadeZoneLabel()}`,
+          `VS ${p2Tpl.name} (${scalePct}%)`,
+          2.6
+        );
+      }
+      this.sfx.challenger();
+    }
+
+    advanceArcadeStage() {
+      const total = SG.ARCADE_TOTAL_STAGES || 6;
+      this.arcadeStage = Math.min(total, this.arcadeStage + 1);
+      this.arcadeCanAdvance = false;
+      this.dayMinutes = (9 + (this.arcadeStage - 1) * 1.5) * 60;
+      this.prepareRoundOverlay();
+      this.launchArcadeStage();
     }
 
     startNewDay() {
@@ -5840,40 +6072,21 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.mallCop = null;
 
       this.score = 0;
-      this.comboCount = 0;
-      this.comboTimer = 0;
       this.walkedDist = 0;
       this.propsSmashed = 0;
       this.dayMinutes = 9 * 60;
-      this.activeRival = null;
-      this.subwayOverlayTimer = 0;
-      this.speedlineTimer = 0;
-      this.flashColor = null;
-      this.pendingOutcome = null;
-      this.pendingOutcomeTimer = 0;
-      clearTimeout(this._cueTimeout);
-      const cuePill = document.getElementById('soundCuePill');
-      if (cuePill) cuePill.classList.add('hidden');
-      this.gameOver = false;
-      this.paused = false;
-      this.running = true;
-      const pauseModal = document.getElementById('pauseModal');
-      if (pauseModal) pauseModal.classList.add('hidden');
-      const pauseBtn = document.getElementById('btnPause');
-      if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-
-      const reasons = t('reasons');
-      this.grudgeReasonIdx = Math.floor(Math.random() * reasons.length);
-      this.grudgeReason = reasons[this.grudgeReasonIdx];
+      this.arcadeStage = 1;
+      this.arcadeClearedStages = 0;
+      this.arcadeCanAdvance = false;
+      this.prepareRoundOverlay();
 
       const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
 
-      document.getElementById('startModal').classList.add('hidden');
-      document.getElementById('endModal').classList.add('hidden');
-      document.getElementById('hud').classList.remove('hidden');
+      if (this.mode === 'arcade') {
+        this.arcadeLadder = SG.buildArcadeLadder();
+        this.launchArcadeStage();
+        return;
+      }
 
       if (this.mode === 'sf1p' || this.mode === 'sf2p') {
         // Launch SIDE-VIEW SPLIT-SCREEN STREET FIGHTER SEARCH!
@@ -6451,6 +6664,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     endDay(outcome) {
       this.pendingOutcome = null;
       this.pendingOutcomeTimer = 0;
+      this.lastOutcome = outcome;
       this.gameOver = true;
       this.running = false;
       this.paused = false;
@@ -6461,15 +6675,37 @@ window.StreetGrudge = window.StreetGrudge || {};
       const pauseBtn = document.getElementById('btnPause');
       if (pauseBtn) pauseBtn.textContent = t('pauseBtn');
 
+      const totalArcade = SG.ARCADE_TOTAL_STAGES || 6;
+      const isArcade = this.mode === 'arcade';
       const isSide = this.mode === 'sf1p' || this.mode === 'sf2p';
-      if (outcome === 'victory') {
-        this.winStreak = (this.winStreak || 0) + 1;
-        this.score += 500 * this.winStreak;
-        if (isSide && this.sideEngine && this.sideEngine.p2 && this.sideEngine.p2.isBoss) {
-          this.score += 2000;
+
+      if (isArcade) {
+        if (outcome === 'victory') {
+          this.winStreak = (this.winStreak || 0) + 1;
+          this.arcadeClearedStages = this.arcadeStage;
+          if (this.arcadeStage < totalArcade) {
+            this.score += 750 * this.arcadeStage;
+            this.arcadeCanAdvance = true;
+          } else {
+            this.score += 5000;
+            this.arcadeCanAdvance = false;
+          }
+        } else {
+          this.winStreak = 0;
+          this.arcadeCanAdvance = false;
         }
-      } else if (outcome === 'defeat' || outcome === 'forgot') {
-        this.winStreak = 0;
+        this.renderArcadeChecklist();
+      } else {
+        this.arcadeCanAdvance = false;
+        if (outcome === 'victory') {
+          this.winStreak = (this.winStreak || 0) + 1;
+          this.score += 500 * this.winStreak;
+          if (isSide && this.sideEngine && this.sideEngine.p2 && this.sideEngine.p2.isBoss) {
+            this.score += 2000;
+          }
+        } else if (outcome === 'defeat' || outcome === 'forgot') {
+          this.winStreak = 0;
+        }
       }
 
       if (this.score > this.highScore) {
@@ -6480,12 +6716,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (hiStart) hiStart.textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
 
       const modal = document.getElementById('endModal');
-      const badge = document.getElementById('endBadge');
-      const title = document.getElementById('endTitle');
-      const quote = document.getElementById('endQuote');
-
-      const kos = isSide ? (outcome === 'forgot' || outcome === 'defeat' ? 0 : 1) : this.rivals.filter((r) => r.ko).length;
-      const total = isSide ? 1 : this.rivals.length;
+      const kos = isArcade
+        ? this.arcadeClearedStages
+        : (isSide ? (outcome === 'forgot' || outcome === 'defeat' ? 0 : 1) : this.rivals.filter((r) => r.ko).length);
+      const total = isArcade ? totalArcade : (isSide ? 1 : this.rivals.length);
       document.getElementById('statScore').textContent = this.score.toLocaleString();
       document.getElementById('statKos').textContent = `${kos} / ${total}`;
       document.getElementById('statDist').textContent = `${Math.round(this.walkedDist / 10)}m`;
@@ -6495,20 +6729,58 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       if (outcome === 'forgot') {
         this.sfx.forgotTrombone();
+      }
+
+      this.syncEndModalTexts(outcome);
+      modal.classList.remove('hidden');
+    }
+
+    syncEndModalTexts(outcome) {
+      const totalArcade = SG.ARCADE_TOTAL_STAGES || 6;
+      const isArcade = this.mode === 'arcade';
+      const isArcadeChamp = isArcade && outcome === 'victory' && this.arcadeStage >= totalArcade;
+      const modal = document.getElementById('endModal');
+      const card = modal && typeof modal.querySelector === 'function' ? modal.querySelector('.modal-card') : null;
+      if (card) card.classList.toggle('arcade-champ-card', isArcadeChamp);
+
+      const badge = document.getElementById('endBadge');
+      const title = document.getElementById('endTitle');
+      const quote = document.getElementById('endQuote');
+      const playAgainBtn = document.getElementById('btnPlayAgain');
+
+      if (outcome === 'forgot') {
         badge.style.background = '#64748b'; badge.textContent = t('forgotBadge');
         title.style.color = '#475569'; title.textContent = t('forgotTitle');
         const qs = t('forgotQuotes');
         quote.textContent = qs[Math.floor(Math.random() * qs.length)];
+        playAgainBtn.textContent = isArcade ? t('arcadeRetryBtn') : t('playAgainBtn');
       } else if (outcome === 'defeat') {
         badge.style.background = '#dc2626'; badge.textContent = t('defeatBadge');
         title.style.color = '#ef4444'; title.textContent = t('defeatTitle');
         quote.textContent = t('defeatQuote');
+        playAgainBtn.textContent = isArcade ? t('arcadeRetryBtn') : t('playAgainBtn');
       } else if (outcome === 'p1_win' || outcome === 'p2_win') {
         badge.style.background = outcome === 'p1_win' ? '#f59e0b' : '#0284c7';
         badge.textContent = 'STREET FIGHTER K.O.!';
         title.style.color = outcome === 'p1_win' ? '#f97316' : '#38bdf8';
         title.textContent = outcome === 'p1_win' ? t('p1WinTitle') : t('p2WinTitle');
         quote.textContent = t('vsWinQuote');
+        playAgainBtn.textContent = t('playAgainBtn');
+      } else if (isArcade && this.arcadeStage < totalArcade) {
+        const nextStage = this.arcadeStage + 1;
+        badge.style.background = '#16a34a';
+        badge.textContent = `${t('arcadeStageClearBadge')} (${t('arcadeStageLbl')} ${this.arcadeStage}/${totalArcade})`;
+        title.style.color = '#f59e0b';
+        title.textContent = t('arcadeStageClearTitle');
+        quote.textContent = t('arcadeStageClearQuote');
+        playAgainBtn.textContent = `${t('nextStageBtn')} (${t('arcadeStageLbl')} ${nextStage}/${totalArcade}) →`;
+      } else if (isArcadeChamp) {
+        badge.style.background = '#d97706';
+        badge.textContent = t('arcadeChampBadge');
+        title.style.color = '#f59e0b';
+        title.textContent = t('arcadeChampTitle');
+        quote.textContent = t('arcadeChampQuote');
+        playAgainBtn.textContent = t('arcadeNewRunBtn');
       } else {
         badge.style.background = '#16a34a';
         badge.textContent = this.winStreak > 1
@@ -6516,9 +6788,8 @@ window.StreetGrudge = window.StreetGrudge || {};
           : t('victoryBadge');
         title.style.color = '#f59e0b'; title.textContent = t('victoryTitle');
         quote.textContent = t('victoryQuote');
+        playAgainBtn.textContent = t('playAgainBtn');
       }
-
-      modal.classList.remove('hidden');
     }
 
     update(dt) {
@@ -6554,7 +6825,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.dayMinutes += dt * 1.8;
 
-      if (this.mode === 'sf1p' || this.mode === 'sf2p') {
+      if (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade') {
         this.sideEngine.update(dt);
         this.updateSideHUD();
         return;
@@ -7126,9 +7397,18 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.updateGrudgeBarDOM(p1.grudge, p1.superMeter);
 
       const zoneBadge = document.getElementById('zoneBadge');
-      zoneBadge.textContent = this.sideEngine.merged ? 'FIGHT!!' : (SG.currentLang === 'tr' ? '2 EKRAN' : 'SPLIT');
-      zoneBadge.style.color = this.sideEngine.merged ? '#ef4444' : '#ffe135';
-      zoneBadge.style.borderColor = this.sideEngine.merged ? '#ef4444' : '#ffe135';
+      if (this.mode === 'arcade') {
+        zoneBadge.textContent = this.getArcadeZoneLabel();
+        const isFinal = this.arcadeStage >= (SG.ARCADE_TOTAL_STAGES || 6);
+        const zCol = (isFinal || this.sideEngine.merged) ? '#ef4444' : '#ffe135';
+        zoneBadge.style.color = zCol;
+        zoneBadge.style.borderColor = zCol;
+        this.renderArcadeChecklist();
+      } else {
+        zoneBadge.textContent = this.sideEngine.merged ? 'FIGHT!!' : (SG.currentLang === 'tr' ? '2 EKRAN' : 'SPLIT');
+        zoneBadge.style.color = this.sideEngine.merged ? '#ef4444' : '#ffe135';
+        zoneBadge.style.borderColor = this.sideEngine.merged ? '#ef4444' : '#ffe135';
+      }
 
       const hrs = Math.floor(this.dayMinutes / 60) % 24;
       const mins = Math.floor(this.dayMinutes % 60);
@@ -7268,7 +7548,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const dt = Math.max(0, Math.min(0.05, (ts - this.lastTime) / 1000));
       this.lastTime = ts;
       this.update(dt);
-      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p')) {
+      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade')) {
         this.sideEngine.render(this.renderer.ctx, this.viewW, this.viewH);
       } else {
         this.renderer.render(this);
@@ -7276,6 +7556,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       requestAnimationFrame((nextTs) => this.loop(nextTs));
     }
   }
+
+  SG.StreetGrudgeGame = StreetGrudgeGame;
 
   window.addEventListener('DOMContentLoaded', () => {
     window.streetGrudgeGame = new StreetGrudgeGame();

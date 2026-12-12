@@ -22,8 +22,9 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 ## Oyun Modları / Game Modes (v3 Director's Cut)
 
 1. **Street Fighter: 2 Ekran Yan Görünüm (1P → vs AI ←)** *(Varsayılan)* — Sol ekranda 1. Oyuncu batıdan sağa (`→`), sağ ekranda AI rakip doğudan sola (`←`) ilerler. İki dövüşçü aynı katta karşılaştığı an bölünmüş ekran parçalanır ve klasik tek ekran 2D Street Fighter arenasına birleşir!
-2. **Street Fighter: 2 Ekran Yan Görünüm (2P Yerel)** — Aynı klavyede 2 oyunculu yerel yan görünüm kovalamaca ve birleşen arcade kapışması.
-3. **Açık Dünya Top-Down (1P vs 6 AI FSM Rakip)** — Downtown & Uptown açık şehir haritasında 6 benzersiz yapay zeka rakibi, Metro Ekspres hattı ve Segway'li Güvenlik Şefi (Mall Cop).
+2. **🏆 Arcade Turnuva / Arcade Ladder (5 Rakip + Boss `AMİR TARIK`, `mode: 'arcade'`)** — Yan görünüm (`SideFighterEngine`) üzerinde **6 aşamalı turnuva merdiveni**: Tur `1/6`..`5/6` boyunca artan hız ve güç çarpanıyla (`0.95x` → `1.12x`) 5 farklı sokak rakibiyle karşılaşın (`+750 × Tur` geçme bonusu), skoru koruyarak ilerleyin ve **Final `6/6`** aşamasında Büyük Boss **AMİR TARIK "MÜHÜR"**'ü nakavt ederek `+5.000` Şampiyonluk Bonusu ile **🏆 Arcade Turnuva Şampiyonu** unvanını kazanın!
+3. **Street Fighter: 2 Ekran Yan Görünüm (2P Yerel)** — Aynı klavyede 2 oyunculu yerel yan görünüm kovalamaca ve birleşen arcade kapışması.
+4. **Açık Dünya Top-Down (1P vs 6 AI FSM Rakip)** — Downtown & Uptown açık şehir haritasında 6 benzersiz yapay zeka rakibi, Metro Ekspres hattı ve Segway'li Güvenlik Şefi (Mall Cop).
 
 ## v3 Director's Cut Özellikleri / Features
 
@@ -60,7 +61,7 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 - `src/fighters.js` — Dövüşçü sınıfı, öfke çarpanı, parry/süper ve saldırı mekanikleri
 - `src/renderer.js` — Cel-shaded çizgi roman 2D renderer, 3D paralaks çatılar, split-screen ve minimap
 - `src/sidefighter.js` — v3 Yan görünüm 2 ekran Street Fighter arama motoru, 3 katlı sahne, merdiven/asansör ve arena birleşimi
-- `src/game.js` — Birleşik oyun döngüsü (`sf1p`, `sf2p`, `topdown`), girdi yönetimi, AI FSM, korumalı skor kaydı ve HUD senkronizasyonu
+- `src/game.js` — Birleşik oyun döngüsü (`sf1p`, `arcade`, `sf2p`, `topdown`), girdi yönetimi, AI FSM, korumalı skor kaydı ve HUD senkronizasyonu
 - `OYUNU_BASLAT.bat` / `OYUNU_BASLAT.command` / `Street_Grudge_Oyna.url` — Masaüstü ve web başlatıcılar
 
 ## Doğrulama & Testler / Verification & Tests

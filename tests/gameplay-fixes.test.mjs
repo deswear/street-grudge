@@ -222,3 +222,283 @@ test('v3.2 SELİN lightning_blitz, Hydrant Air-Juggle Geyser, and BOSS_RIVAL AM�
   assert.ok(side.p1.grudge >= 69, 'hydrant geyser soaked-socks fury must increase Grudge');
 });
 
+function createMockDomSandbox() {
+  const elements = new Map();
+  const makeClassList = () => {
+    const set = new Set();
+    return {
+      add(...cls) { cls.forEach((c) => set.add(c)); },
+      remove(...cls) { cls.forEach((c) => set.delete(c)); },
+      toggle(c, force) {
+        const on = force === undefined ? !set.has(c) : !!force;
+        if (on) set.add(c); else set.delete(c);
+        return on;
+      },
+      contains(c) { return set.has(c); }
+    };
+  };
+  const ctxStub = new Proxy({}, {
+    get(_target, prop) {
+      if (prop === 'measureText') return (txt) => ({ width: String(txt).length * 8 });
+      if (prop === 'createLinearGradient' || prop === 'createRadialGradient') {
+        return () => ({ addColorStop() {} });
+      }
+      return () => {};
+    }
+  });
+
+  const makeEl = (tag, id = '') => {
+    const listeners = new Map();
+    const el = {
+      tag,
+      id,
+      className: '',
+      textContent: '',
+      style: {},
+      dataset: {},
+      width: 196,
+      height: 144,
+      offsetWidth: 100,
+      isConnected: true,
+      children: [],
+      classList: makeClassList(),
+      get firstChild() { return this.children[0] || null; },
+      appendChild(ch) {
+        if (ch && ch.isFragment) {
+          this.children.push(...ch.children);
+          ch.children = [];
+        } else {
+          this.children.push(ch);
+        }
+        return ch;
+      },
+      append(...nodes) { nodes.forEach((n) => this.appendChild(n)); },
+      removeChild(ch) {
+        const idx = this.children.indexOf(ch);
+        if (idx >= 0) this.children.splice(idx, 1);
+      },
+      replaceChildren(...nodes) {
+        this.children = [];
+        nodes.forEach((n) => this.appendChild(n));
+      },
+      addEventListener(evt, fn) {
+        if (!listeners.has(evt)) listeners.set(evt, []);
+        listeners.get(evt).push(fn);
+      },
+      click() {
+        const fns = listeners.get('click') || [];
+        fns.forEach((fn) => fn({ preventDefault() {} }));
+      },
+      remove() { this.isConnected = false; },
+      contains() { return false; },
+      getContext() { return ctxStub; },
+      querySelector(sel) {
+        if (sel === '.modal-card') {
+          if (!this._modalCard) this._modalCard = makeEl('div');
+          return this._modalCard;
+        }
+        return null;
+      }
+    };
+    el.ownerDocument = null;
+    return el;
+  };
+
+  const doc = {
+    hidden: false,
+    activeElement: null,
+    getElementById(id) {
+      if (!elements.has(id)) {
+        const el = makeEl('div', id);
+        el.ownerDocument = doc;
+        elements.set(id, el);
+      }
+      return elements.get(id);
+    },
+    createElement(tag) {
+      const el = makeEl(tag);
+      el.ownerDocument = doc;
+      return el;
+    },
+    createDocumentFragment() {
+      return {
+        isFragment: true,
+        children: [],
+        appendChild(ch) { this.children.push(ch); return ch; }
+      };
+    },
+    createTextNode(txt) { return { type: 'text', textContent: String(txt) }; },
+    elementFromPoint() { return null; },
+    addEventListener() {}
+  };
+
+  const sandbox = {
+    window: null,
+    document: doc,
+    location: { search: '' },
+    performance: { now: () => 1000 },
+    innerWidth: 1280,
+    innerHeight: 720,
+    devicePixelRatio: 1,
+    requestAnimationFrame() { return 1; },
+    setTimeout() { return 1; },
+    clearTimeout() {},
+    addEventListener() {},
+    URLSearchParams,
+    Math,
+    Object,
+    Array,
+    Number,
+    String,
+    Boolean,
+    Set,
+    Map,
+    JSON
+  };
+  sandbox.window = sandbox;
+
+  for (const rel of [
+    'security.js',
+    'config.js',
+    'audio.js',
+    'world.js',
+    'fighters.js',
+    'renderer.js',
+    'sidefighter.js',
+    'game.js'
+  ]) {
+    vm.runInNewContext(read('src', rel), sandbox, { filename: rel });
+  }
+  return { SG: sandbox.StreetGrudge, doc };
+}
+
+test('v3.3 Security.normalizeSettings allows mode: arcade and rejects invalid modes', () => {
+  const SG = loadEngineSandbox();
+  const normArcade = SG.Security.normalizeSettings({ lang: 'en', mode: 'arcade', fighter: 4, muted: true, music: false });
+  assert.equal(normArcade.mode, 'arcade');
+  assert.equal(normArcade.lang, 'en');
+  assert.equal(normArcade.fighter, 4);
+
+  const normInvalid = SG.Security.normalizeSettings({ mode: 'arcade_exploit' });
+  assert.equal(normInvalid.mode, 'sf1p');
+});
+
+test('v3.3 Arcade Ladder 6-stage progression, escalating rivals, Boss AMİR TARIK championship (+5000), and defeat/forgot resets', () => {
+  const { SG, doc } = createMockDomSandbox();
+
+  // 1) Verify SG.buildArcadeLadder structure: 5 distinct rivals escalating 0.95x -> 1.12x + Stage 6 Boss AMİR TARIK
+  const ladder = SG.buildArcadeLadder();
+  assert.equal(ladder.length, 6, 'Arcade Ladder must contain 6 stages');
+  const firstFiveIds = ladder.slice(0, 5).map((r) => r.id);
+  assert.equal(new Set(firstFiveIds).size, 5, 'Stages 1..5 must pick 5 distinct rivals from RIVAL_ROSTER');
+  for (let i = 0; i < 5; i++) {
+    assert.equal(ladder[i].arcadeStage, i + 1);
+    assert.ok(!ladder[i].isBoss, `Stage ${i + 1} must be a regular street rival`);
+    if (i > 0) {
+      assert.ok(ladder[i].arcadeScale > ladder[i - 1].arcadeScale, 'rival scale must escalate across stages 1..5');
+    }
+  }
+  assert.equal(ladder[0].arcadeScale, 0.95);
+  assert.equal(ladder[4].arcadeScale, 1.12);
+  assert.equal(ladder[5].id, 'boss_tarik');
+  assert.equal(ladder[5].isBoss, true);
+  assert.equal(ladder[5].arcadeStage, 6);
+
+  // 2) Full 6-stage StreetGrudgeGame progression in mode: 'arcade'
+  const game = new SG.StreetGrudgeGame();
+  doc.getElementById('btnModeArcade').click();
+  assert.equal(game.mode, 'arcade');
+
+  game.startNewDay();
+  assert.equal(game.arcadeStage, 1);
+  assert.equal(doc.getElementById('zoneBadge').textContent, 'TUR 1/6');
+
+  // Verify 6 safe DOM progress badges in #rivalChecklist (`▶` on active stage, `👑` on final boss)
+  const checklist = doc.getElementById('rivalChecklist');
+  assert.equal(checklist.classList.contains('hidden'), false);
+  assert.equal(checklist.children.length, 6);
+  assert.ok(checklist.children[0].textContent.startsWith('▶'), 'Stage 1 badge must show active ▶ marker');
+  assert.ok(checklist.children[5].textContent.includes('👑'), 'Stage 6 badge must show Boss 👑 crown');
+
+  // Progress through Stages 1..5, preserving cumulative score + adding +750 * stage bonus
+  let expectedScore = 0;
+  for (let stage = 1; stage <= 5; stage++) {
+    assert.equal(game.arcadeStage, stage);
+    assert.equal(doc.getElementById('zoneBadge').textContent, `TUR ${stage}/6`);
+    assert.equal(game.sideEngine.p2.isBoss, false);
+    assert.equal(game.sideEngine.p2.arcadeStage, stage);
+
+    // Simulate combat points + KO victory
+    game.score += 200;
+    expectedScore += 200 + 750 * stage;
+    game.sideEngine.p2.ko = true;
+    game.endDay('victory');
+
+    assert.equal(game.score, expectedScore, `Stage ${stage} clear must award +${750 * stage} stage bonus`);
+    assert.equal(game.arcadeCanAdvance, true);
+    assert.equal(doc.getElementById('statKos').textContent, `${stage} / 6`);
+    assert.equal(
+      doc.getElementById('btnPlayAgain').textContent,
+      `SONRAKİ TUR (TUR ${stage + 1}/6) →`
+    );
+    assert.ok(checklist.children[stage - 1].textContent.startsWith('✓'), `Cleared stage ${stage} must display ✓`);
+
+    // Click #btnPlayAgain to advance to next stage while keeping cumulative score!
+    doc.getElementById('btnPlayAgain').click();
+    assert.equal(game.score, expectedScore, 'Advancing to next Arcade stage must preserve tournament score');
+    assert.equal(game.running, true);
+    assert.equal(game.gameOver, false);
+  }
+
+  // 3) Stage 6 Final Boss: AMİR TARIK "MÜHÜR" + +5000 Championship Bonus!
+  assert.equal(game.arcadeStage, 6);
+  assert.equal(doc.getElementById('zoneBadge').textContent, 'FİNAL 6/6');
+  assert.equal(game.sideEngine.p2.isBoss, true);
+  assert.equal(game.sideEngine.p2.id, 'boss_tarik');
+  assert.ok(checklist.children[5].textContent.includes('▶👑'), 'Active Final Boss badge must display ▶👑');
+
+  // Switch to English mid-final and check EN localization
+  game.toggleLang();
+  assert.equal(doc.getElementById('zoneBadge').textContent, 'FINAL 6/6');
+  game.toggleLang(); // back to TR
+  assert.equal(doc.getElementById('zoneBadge').textContent, 'FİNAL 6/6');
+
+  game.score += 400;
+  expectedScore += 400 + 5000;
+  game.sideEngine.p2.ko = true;
+  game.endDay('victory');
+
+  assert.equal(game.score, expectedScore, 'Defeating Final Boss AMİR TARIK must award +5000 Championship Bonus');
+  assert.equal(game.arcadeCanAdvance, false);
+  assert.equal(doc.getElementById('statKos').textContent, '6 / 6');
+  assert.equal(doc.getElementById('endTitle').textContent, '🏆 ARCADE TURNUVA ŞAMPİYONU!');
+  assert.ok(
+    doc.getElementById('endModal').querySelector('.modal-card').classList.contains('arcade-champ-card'),
+    'Champion endModal card must carry golden arcade-champ-card class'
+  );
+  assert.ok(checklist.children[5].textContent.startsWith('✓👑'), 'Defeated Final Boss badge must display ✓👑');
+
+  // Clicking #btnPlayAgain after winning Championship starts a fresh tournament at Stage 1
+  doc.getElementById('btnPlayAgain').click();
+  assert.equal(game.arcadeStage, 1);
+  assert.equal(game.score, 0);
+
+  // 4) Defeat or Forgot mid-tournament resets streak and restarts from Stage 1
+  game.score = 1200;
+  game.endDay('victory'); // Clear Stage 1
+  doc.getElementById('btnPlayAgain').click(); // Enter Stage 2
+  assert.equal(game.arcadeStage, 2);
+  game.endDay('defeat');
+  assert.equal(game.arcadeCanAdvance, false);
+  assert.equal(game.winStreak, 0);
+  doc.getElementById('btnPlayAgain').click();
+  assert.equal(game.arcadeStage, 1);
+  assert.equal(game.score, 0);
+
+  game.score = 900;
+  game.endDay('forgot');
+  assert.equal(game.arcadeCanAdvance, false);
+  assert.equal(game.winStreak, 0);
+});
+
+

@@ -166,7 +166,7 @@
 
   const SETTINGS_KEY = 'street_grudge_settings';
   const ALLOWED_LANGS = new Set(['tr', 'en']);
-  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown']);
+  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown', 'arcade']);
   const MAX_QUERY_LENGTH = 512;
   const MAX_SETTINGS_BYTES = 2048;
 
