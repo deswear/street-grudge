@@ -106,6 +106,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         playerNum, // 1 = P1, 2 = P2, 0 = AI
         isPlayer: playerNum > 0,
         isBoss: !!tpl.isBoss,
+        arcadeStage: tpl.arcadeStage || 0,
+        arcadeScale: tpl.arcadeScale || 1,
         x,
         y: 0, // Height above ground (0 = on floor, negative = jumping in air!)
         vx: 0,
@@ -934,8 +936,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         r.facing = dx >= 0 ? 1 : -1;
 
         if (r.aiDecisionTimer <= 0) {
-          r.aiDecisionTimer = 0.35 + Math.random() * 0.45;
-          r.blocking = p1.attackTimer > 0 && absDx < 120 && Math.random() < 0.45;
+          const pace = r.arcadeScale || 1;
+          r.aiDecisionTimer = (0.35 + Math.random() * 0.45) / pace;
+          r.blocking = p1.attackTimer > 0 && absDx < 120 && Math.random() < Math.min(0.62, 0.45 * pace);
           if (!r.blocking) {
             if (absDx < 85) {
               const roll = Math.random();

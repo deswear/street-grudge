@@ -249,6 +249,37 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
   ];
 
+  // v3.3 Arcade Tournament Ladder (5 Escalating Street Rivals + Stage 6 Final Boss AMİR TARIK)
+  SG.ARCADE_TOTAL_STAGES = 6;
+  SG.ARCADE_STAGE_SCALES = Object.freeze([0.95, 0.99, 1.03, 1.08, 1.12]);
+
+  SG.buildArcadeLadder = function buildArcadeLadder(rng = Math.random) {
+    const pool = [...SG.RIVAL_ROSTER];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+    const ladder = pool.slice(0, 5).map((tpl, idx) => {
+      const scale = SG.ARCADE_STAGE_SCALES[idx];
+      return {
+        ...tpl,
+        arcadeStage: idx + 1,
+        arcadeScale: scale,
+        maxHp: Math.round((tpl.maxHp || 120) * scale),
+        speed: Math.round((tpl.speed || 200) * scale),
+        powerMult: Number(((tpl.powerMult || 1.0) * scale).toFixed(2))
+      };
+    });
+    ladder.push({
+      ...SG.BOSS_RIVAL,
+      arcadeStage: 6,
+      arcadeScale: SG.BOSS_RIVAL.powerMult || 1.15
+    });
+    return ladder;
+  };
+
   SG.I18N = {
     en: {
       subtitle: 'v3 DIRECTOR\'S CUT — ULTRA-REALISTIC OPEN-WORLD FIGHTER',
@@ -270,8 +301,23 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseMenu: 'MAIN MENU',
       backTitleBtn: 'MAIN MENU / MODE & FIGHTER SELECT',
       modeSf1pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (1P → vs AI ←)',
+      modeArcade: '🏆 ARCADE LADDER (5 RIVALS + BOSS)',
       modeSf2pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (2P LOCAL)',
       modeTopBtn: '🗺️ OPEN-WORLD TOP-DOWN (6 AI)',
+      arcadeStageLbl: 'STAGE',
+      arcadeFinalLbl: 'FINAL',
+      arcadeStageBanner: 'ARCADE LADDER',
+      arcadeBossBanner: 'FINAL BOSS: AMİR TARIK "MÜHÜR"!!',
+      arcadeBossSub: 'FINAL 6/6 — CHAMPIONSHIP BOUT!',
+      nextStageBtn: 'NEXT STAGE',
+      arcadeRetryBtn: 'RETRY ARCADE LADDER [R]',
+      arcadeNewRunBtn: 'NEW ARCADE TOURNAMENT [R]',
+      arcadeStageClearBadge: 'ARCADE STAGE CLEARED!',
+      arcadeStageClearTitle: 'RIVAL KNOCKED OUT!',
+      arcadeStageClearQuote: '"One petty beef settled — grab an espresso, your next tournament challenger is already marching across town!"',
+      arcadeChampBadge: '🏆 UNDISPUTED ARCADE TOURNAMENT CHAMPION',
+      arcadeChampTitle: '🏆 ARCADE LADDER CHAMPION!',
+      arcadeChampQuote: '"5 street rivals folded and Chief Inspector AMİR TARIK\'s official stamp shattered! You rule all three floors of the city!"',
       leftScreen: 'LEFT SCREEN',
       rightScreen: 'RIGHT SCREEN',
       distanceLbl: 'DIST',
@@ -399,8 +445,23 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseMenu: 'ANA MENÜ',
       backTitleBtn: 'ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ',
       modeSf1pBtn: '🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)',
+      modeArcade: '🏆 ARCADE TURNUVA (5 RAKİP + BOSS)',
       modeSf2pBtn: '🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)',
       modeTopBtn: '🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)',
+      arcadeStageLbl: 'TUR',
+      arcadeFinalLbl: 'FİNAL',
+      arcadeStageBanner: 'ARCADE TURNUVA',
+      arcadeBossBanner: 'FİNAL BOSS: AMİR TARIK "MÜHÜR"!!',
+      arcadeBossSub: 'FİNAL 6/6 — ŞAMPİYONLUK MAÇI!',
+      nextStageBtn: 'SONRAKİ TUR',
+      arcadeRetryBtn: 'TURNUVAYA YENİDEN BAŞLA [R]',
+      arcadeNewRunBtn: 'YENİ TURNUVA BAŞLAT [R]',
+      arcadeStageClearBadge: 'TURNUVA TURU GEÇİLDİ!',
+      arcadeStageClearTitle: 'RAKİP NAKAVT — TUR TAMAM!',
+      arcadeStageClearQuote: '"Bir kin hesabı daha kapandı! Sıradaki turnuva rakibin şehrin öbür ucundan yola çıktı bile!"',
+      arcadeChampBadge: '🏆 YENİLMEZ ARCADE TURNUVA ŞAMPİYONU',
+      arcadeChampTitle: '🏆 ARCADE TURNUVA ŞAMPİYONU!',
+      arcadeChampQuote: '"5 sokak rakibi ve Başmüfettiş AMİR TARIK nakavt oldu! Üç katlı şehrin tartışmasız kin şampiyonusun!"',
       leftScreen: 'SOL EKRAN',
       rightScreen: 'SAĞ EKRAN',
       distanceLbl: 'MESAFE',
