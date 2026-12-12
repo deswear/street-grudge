@@ -54,7 +54,7 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 - `styles.css` — %100 çevrimdışı çizgi-roman / retro arcade stilleri
 - `street-grudge-tek-dosya.html` — `styles.css` ve tüm `src/*.js` modülleriyle birebir senkronize tek dosya çevrimdışı paket
 - `src/security.js` — Güvenli `localStorage` yardımcıları (`getSafeStorage`, `safeGetItem`/`safeSetItem`/`safeRemoveItem`, `readBoundedInt`/`writeBoundedInt`), XSS/CSP metin ve renk doğrulama
-- `src/config.js` — Sabitler, TR/EN dil paketi, 4 oynanabilir dövüşçü ve 6 rakip profili
+- `src/config.js` — Sabitler, TR/EN dil paketi, oynanabilir dövüşçüler ve 6 rakip profili
 - `src/audio.js` — Prosedürel Web Audio API ses efektleri ve uyarlanabilir chiptune BGM
 - `src/world.js` — Downtown/Uptown harita düzeni, binalar, metro, asansör, çarpışma fiziği
 - `src/fighters.js` — Dövüşçü sınıfı, öfke çarpanı, parry/süper ve saldırı mekanikleri
@@ -67,5 +67,5 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 
 ```bash
 for f in src/*.js; do node --check "$f"; done
-node --test tests/security.test.js tests/smoke.test.mjs
+node --test tests/security.test.js tests/gameplay-fixes.test.mjs tests/smoke.test.mjs
 ```
