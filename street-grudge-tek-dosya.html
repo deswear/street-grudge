@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iMXgZ5EES4zwdS0yLM5MXqd8LT91gAwAwOvlbKsRc/0='; style-src 'self' 'sha256-My8nKmwhLYgj9BuN7Lz1VHBf+ZhEKCB4pHCiVvBGXzI='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z7w+GbJ+kAeyo4460F8bLPaw5HRVhQIsuvGOcV7EWtA='; style-src 'self' 'sha256-My8nKmwhLYgj9BuN7Lz1VHBf+ZhEKCB4pHCiVvBGXzI='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -1444,6 +1444,12 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.WORLD_W = 3000;
   SG.WORLD_H = 2200;
   SG.DOWNTOWN_SPLIT_X = 1520;
+
+  SG.clampArenaCoords = function clampArenaCoords(x, y) {
+    const safeX = Number.isFinite(x) ? Math.max(0, Math.min(SG.WORLD_W, x)) : 0;
+    const safeY = Number.isFinite(y) ? Math.max(0, Math.min(SG.WORLD_H, y)) : 0;
+    return { x: safeX, y: safeY, clamped: safeX !== x || safeY !== y };
+  };
 
   // Explicit Enemy AI Finite State Machine states
   SG.AI_STATES = Object.freeze({

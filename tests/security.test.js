@@ -181,7 +181,11 @@ test('launcher scripts use safe quoting and HTTPS shortcut', () => {
   assert.match(cmdScript, /set -euo pipefail/);
   assert.match(cmdScript, /cd -- "\$\(dirname -- "\$0"\)"/);
   assert.match(cmdScript, /open -- "\$\{TARGET_FILE\}"/);
-  execFileSync('bash', ['-n', path.join(ROOT, 'OYUNU_BASLAT.command')], { stdio: 'pipe' });
+  const bashExe = process.platform === 'win32' && fs.existsSync('C:\\Program Files\\Git\\bin\\bash.exe')
+    ? 'C:\\Program Files\\Git\\bin\\bash.exe'
+    : 'bash';
+  const normalizedScript = cmdScript.replace(/\r\n/g, '\n');
+  execFileSync(bashExe, ['-n'], { input: normalizedScript, stdio: 'pipe' });
 
   const batScript = read('OYUNU_BASLAT.bat');
   assert.match(batScript, /DisableDelayedExpansion/);

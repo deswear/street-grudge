@@ -10,6 +10,12 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.WORLD_H = 2200;
   SG.DOWNTOWN_SPLIT_X = 1520;
 
+  SG.clampArenaCoords = function clampArenaCoords(x, y) {
+    const safeX = Number.isFinite(x) ? Math.max(0, Math.min(SG.WORLD_W, x)) : 0;
+    const safeY = Number.isFinite(y) ? Math.max(0, Math.min(SG.WORLD_H, y)) : 0;
+    return { x: safeX, y: safeY, clamped: safeX !== x || safeY !== y };
+  };
+
   // Explicit Enemy AI Finite State Machine states
   SG.AI_STATES = Object.freeze({
     WANDER: 'DailyRoutine_Wander',
