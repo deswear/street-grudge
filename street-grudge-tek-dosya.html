@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yhjyeLxllMg02E3k00G0tkCZDxCoouI6X3IIWO0RhCc='; style-src 'self' 'sha256-J4Z5nmUKMgcP5fhtsdnZY6aA8lmDR4/Ms1yK34SFuWY='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
-  <title>STREET GRUDGE v3 â€” Split-Screen Street Fighter & Open-World</title>
+  <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>/* =========================================================================
    STREET GRUDGE — 100% Offline Cel-Shaded Comic-Book & Retro Arcade Styles
    Palette stays on system fonts (Impact + Courier) so the game needs no
@@ -927,7 +927,7 @@ button:focus-visible {
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
-      <div id="bootLabel" class="font-pixel">YÃœKLENİYOR</div>
+      <div id="bootLabel" class="font-pixel">YÜKLENİYOR</div>
     </div>
   </div>
 
@@ -1029,10 +1029,10 @@ button:focus-visible {
         <div class="util-btn-row">
           <button id="btnMute" class="util-btn amber comic-border-sm font-pixel">SFX: ON</button>
           <button id="btnMusic" class="util-btn emerald comic-border-sm font-pixel">BGM: ON</button>
-          <button id="btnLang" class="util-btn sky comic-border-sm font-pixel">TR / EN</button>
+          <button id="btnLang" class="util-btn sky comic-border-sm font-pixel" aria-label="Language: English or Turkish">EN | TR</button>
           <button id="btnDebugAi" class="util-btn lilac comic-border-sm font-pixel">AI FSM: OFF</button>
           <button id="btnPause" class="util-btn sky comic-border-sm font-pixel">DURAKLAT</button>
-          <button id="btnRestartHud" class="util-btn rose comic-border-sm font-pixel">YENİ GÃœN [R]</button>
+          <button id="btnRestartHud" class="util-btn rose comic-border-sm font-pixel">YENİ GÜN [R]</button>
         </div>
 
         <div id="controlsStrip" class="controls-strip font-pixel"></div>
@@ -1043,8 +1043,8 @@ button:focus-visible {
         <div id="rivalChecklist" class="hidden rival-checklist font-pixel"></div>
         <div class="minimap-frame comic-border">
           <canvas id="minimapCanvas" width="196" height="144"></canvas>
-          <div class="minimap-title font-pixel text-outline-sm">RADAR</div>
-          <div class="minimap-zones font-pixel">MAP</div>
+          <div id="radarLabel" class="minimap-title font-pixel text-outline-sm">RADAR</div>
+          <div id="mapLabel" class="minimap-zones font-pixel">MAP</div>
         </div>
       </div>
     </div>
@@ -1054,11 +1054,11 @@ button:focus-visible {
   <div id="touchControls">
     <div class="touch-dpad">
       <div></div>
-      <button data-key="KeyW" class="touch-btn comic-border-sm font-arcade">â–²</button>
+      <button data-key="KeyW" class="touch-btn comic-border-sm font-arcade">▲</button>
       <div></div>
-      <button data-key="KeyA" class="touch-btn comic-border-sm font-arcade">â—€</button>
-      <button data-key="KeyS" class="touch-btn comic-border-sm font-arcade">â–¼</button>
-      <button data-key="KeyD" class="touch-btn comic-border-sm font-arcade">â–¶</button>
+      <button data-key="KeyA" class="touch-btn comic-border-sm font-arcade">◀</button>
+      <button data-key="KeyS" class="touch-btn comic-border-sm font-arcade">▼</button>
+      <button data-key="KeyD" class="touch-btn comic-border-sm font-arcade">▶</button>
     </div>
     <div class="touch-actions">
       <button data-key="KeyJ" class="touch-btn touch-punch comic-border-sm font-arcade">PUNCH</button>
@@ -1077,9 +1077,9 @@ button:focus-visible {
   <div id="startModal" class="modal-backdrop">
     <div class="modal-card comic-border halftone-bg">
       <div class="modal-top-bar">
-        <span class="ribbon-tag comic-border-sm font-pixel">STREET GRUDGE v3 â€” DIRECTOR'S CUT</span>
+        <span class="ribbon-tag comic-border-sm font-pixel">STREET GRUDGE v3 — DIRECTOR'S CUT</span>
         <span id="hiScoreStart" class="font-pixel hi-score-label">HIGH SCORE: 0</span>
-        <button id="startLangBtn" class="lang-toggle-btn comic-border-sm font-pixel">TR / EN</button>
+        <button id="startLangBtn" class="lang-toggle-btn comic-border-sm font-pixel" aria-label="Language: English or Turkish">EN | TR</button>
       </div>
 
       <h1 class="title-logo font-arcade text-outline">STREET GRUDGE</h1>
@@ -1119,14 +1119,14 @@ button:focus-visible {
 
       <!-- 4 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER (DEFAULT!) + ARCADE LADDER + 2P + TOP-DOWN -->
       <div class="mode-row mode-4">
-        <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">ğŸ¥Š STREET FIGHTER: 2 EKRAN (1P â†’ vs AI â†)</button>
-        <button id="btnModeArcade" class="mode-btn comic-border-sm font-arcade">ğŸ† ARCADE TURNUVA (5 RAKİP + BOSS)</button>
-        <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">ğŸ¥Š STREET FIGHTER: 2 EKRAN (2P YEREL)</button>
-        <button id="btnModeTopDown" class="mode-btn comic-border-sm font-arcade">ğŸ—ºï¸ AÇIK DÃœNYA TOP-DOWN (6 AI)</button>
+        <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)</button>
+        <button id="btnModeArcade" class="mode-btn comic-border-sm font-arcade">🏆 ARCADE TURNUVA (5 RAKİP + BOSS)</button>
+        <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)</button>
+        <button id="btnModeTopDown" class="mode-btn comic-border-sm font-arcade">🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)</button>
       </div>
 
       <!-- PLAYABLE FIGHTER ROSTER PICKER -->
-      <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÃœŞÇÃœNÃœ SEÇ:</div>
+      <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÜŞÇÜNÜ SEÇ:</div>
       <div id="fighterPicker" class="fighter-grid"></div>
 
       <div class="cards-grid">
@@ -1138,8 +1138,8 @@ button:focus-visible {
       <div id="startControlsBox" class="start-controls-box comic-border-sm font-pixel"></div>
 
       <div class="cta-row">
-        <span class="font-pixel meta-note">Chiptune BGM â€¢ Parry â€¢ Ultra Super â€¢ 3 Katlı Şehir</span>
-        <button id="btnStartGame" class="primary-cta comic-border font-arcade text-outline-sm">GÃœNE BAŞLA!</button>
+        <span class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
+        <button id="btnStartGame" class="primary-cta comic-border font-arcade text-outline-sm">GÜNE BAŞLA!</button>
       </div>
     </div>
   </div>
@@ -1147,10 +1147,10 @@ button:focus-visible {
   <div id="pauseModal" class="hidden modal-backdrop">
     <div class="modal-card compact comic-border halftone-bg">
       <h2 id="pauseTitle" class="font-arcade text-outline end-title">DURAKLATILDI</h2>
-      <p id="pauseHint" class="pitch-box comic-border-sm">Öfke barı bekliyor. Esc ile kine geri dÃ¶n.</p>
+      <p id="pauseHint" class="pitch-box comic-border-sm">Öfke barı bekliyor. Esc ile kine geri dön.</p>
       <button id="btnResume" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">DEVAM</button>
-      <button id="btnPauseRestart" class="secondary-cta comic-border-sm font-pixel">YENİ GÃœN [R]</button>
-      <button id="btnPauseTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÃœ</button>
+      <button id="btnPauseRestart" class="secondary-cta comic-border-sm font-pixel">YENİ GÜN [R]</button>
+      <button id="btnPauseTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ</button>
     </div>
   </div>
 
@@ -1173,7 +1173,7 @@ button:focus-visible {
       <div id="endForgottenReason" class="font-pixel end-reason"></div>
 
       <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">YENİ KİN BAŞLAT [R]</button>
-      <button id="btnBackTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÃœ / MOD & DÖVÃœŞÇÃœ SEÇ</button>
+      <button id="btnBackTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ</button>
     </div>
   </div>
 
