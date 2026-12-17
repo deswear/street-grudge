@@ -497,6 +497,21 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     syncLanguageUI() {
+      if (typeof document.documentElement !== 'undefined') document.documentElement.lang = SG.currentLang;
+      const languageLabel = t('languageToggle');
+      ['btnLang', 'startLangBtn'].forEach((id) => {
+        const button = document.getElementById(id);
+        if (button) {
+          button.textContent = languageLabel;
+          if (typeof button.setAttribute === 'function') {
+            button.setAttribute('aria-label', SG.currentLang === 'en' ? 'Language: English or Turkish' : 'Dil: İngilizce veya Türkçe');
+          }
+        }
+      });
+      const radar = document.getElementById('radarLabel');
+      const map = document.getElementById('mapLabel');
+      if (radar) radar.textContent = t('radarLabel');
+      if (map) map.textContent = t('mapLabel');
       document.getElementById('startSubtitle').textContent = t('subtitle');
       SEC.setSafeFormattedText(document.getElementById('startPitch'), t('pitch'));
       document.getElementById('card1Title').textContent = t('card1Title');

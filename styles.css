@@ -12,6 +12,9 @@
   --sky: #38bdf8;
   --night: #141418;
   --slate: #475569;
+  --surface: #1f2937;
+  --surface-raised: #273449;
+  --focus: #a7f3d0;
 }
 
 * {
@@ -32,6 +35,9 @@ html, body {
 }
 
 .hidden { display: none !important; }
+
+button { font: inherit; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .font-arcade {
   font-family: 'Impact', 'Arial Black', 'Haettenschweiler', sans-serif;

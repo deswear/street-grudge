@@ -18,10 +18,9 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z7w+GbJ+kAeyo4460F8bLPaw5HRVhQIsuvGOcV7EWtA='; style-src 'self' 'sha256-My8nKmwhLYgj9BuN7Lz1VHBf+ZhEKCB4pHCiVvBGXzI='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yhjyeLxllMg02E3k00G0tkCZDxCoouI6X3IIWO0RhCc='; style-src 'self' 'sha256-J4Z5nmUKMgcP5fhtsdnZY6aA8lmDR4/Ms1yK34SFuWY='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
-  <style>
-/* =========================================================================
+  <style>/* =========================================================================
    STREET GRUDGE — 100% Offline Cel-Shaded Comic-Book & Retro Arcade Styles
    Palette stays on system fonts (Impact + Courier) so the game needs no
    font downloads and keeps working under the strict style policy.
@@ -35,6 +34,9 @@
   --sky: #38bdf8;
   --night: #141418;
   --slate: #475569;
+  --surface: #1f2937;
+  --surface-raised: #273449;
+  --focus: #a7f3d0;
 }
 
 * {
@@ -55,6 +57,9 @@ html, body {
 }
 
 .hidden { display: none !important; }
+
+button { font: inherit; }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .font-arcade {
   font-family: 'Impact', 'Arial Black', 'Haettenschweiler', sans-serif;
@@ -913,8 +918,7 @@ button:focus-visible {
   .mode-row.mode-3,
   .mode-row.mode-4 { grid-template-columns: 1fr; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
-}
-  </style>
+}</style>
 </head>
 <body>
 
@@ -1025,7 +1029,7 @@ button:focus-visible {
         <div class="util-btn-row">
           <button id="btnMute" class="util-btn amber comic-border-sm font-pixel">SFX: ON</button>
           <button id="btnMusic" class="util-btn emerald comic-border-sm font-pixel">BGM: ON</button>
-          <button id="btnLang" class="util-btn sky comic-border-sm font-pixel">TR / EN</button>
+          <button id="btnLang" class="util-btn sky comic-border-sm font-pixel" aria-label="Language: English or Turkish">EN | TR</button>
           <button id="btnDebugAi" class="util-btn lilac comic-border-sm font-pixel">AI FSM: OFF</button>
           <button id="btnPause" class="util-btn sky comic-border-sm font-pixel">DURAKLAT</button>
           <button id="btnRestartHud" class="util-btn rose comic-border-sm font-pixel">YENİ GÜN [R]</button>
@@ -1039,8 +1043,8 @@ button:focus-visible {
         <div id="rivalChecklist" class="hidden rival-checklist font-pixel"></div>
         <div class="minimap-frame comic-border">
           <canvas id="minimapCanvas" width="196" height="144"></canvas>
-          <div class="minimap-title font-pixel text-outline-sm">RADAR</div>
-          <div class="minimap-zones font-pixel">MAP</div>
+          <div id="radarLabel" class="minimap-title font-pixel text-outline-sm">RADAR</div>
+          <div id="mapLabel" class="minimap-zones font-pixel">MAP</div>
         </div>
       </div>
     </div>
@@ -1075,7 +1079,7 @@ button:focus-visible {
       <div class="modal-top-bar">
         <span class="ribbon-tag comic-border-sm font-pixel">STREET GRUDGE v3 — DIRECTOR'S CUT</span>
         <span id="hiScoreStart" class="font-pixel hi-score-label">HIGH SCORE: 0</span>
-        <button id="startLangBtn" class="lang-toggle-btn comic-border-sm font-pixel">TR / EN</button>
+        <button id="startLangBtn" class="lang-toggle-btn comic-border-sm font-pixel" aria-label="Language: English or Turkish">EN | TR</button>
       </div>
 
       <h1 class="title-logo font-arcade text-outline">STREET GRUDGE</h1>
@@ -1431,7 +1435,6 @@ button:focus-visible {
     module.exports = Security;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === src/config.js === */
 /**
  * Street Grudge v3 — Configuration, Playable Roster, Rival Roster & Localization (TR/EN)
@@ -1860,6 +1863,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         'That was 10 minutes ago, let it go.',
         'Wanna grab ramen instead?'
       ],
+      languageToggle: 'EN | TR',
+      radarLabel: 'RADAR',
+      mapLabel: 'MAP',
       distractionLines: [
         'Ooh, 40% off sneakers...',
         'Wait, that latte smells good...',
@@ -2004,6 +2010,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         '10 dakika oldu, boş ver gitsin.',
         'Gel şurada ramen yiyelim?'
       ],
+      languageToggle: 'EN | TR',
+      radarLabel: 'RADAR',
+      mapLabel: 'HARİTA',
       distractionLines: [
         'Ooo ayakkabıda %40 indirim...',
         'Şu latte çok güzel koktu ya...',
@@ -2015,7 +2024,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.currentLang = 'tr';
   SG.t = (key) => SG.I18N[SG.currentLang][key];
 })(window.StreetGrudge);
-
 /* === src/audio.js === */
 /**
  * Street Grudge v3 — Procedural Web Audio Engine + Adaptive Chiptune Arcade Music!
@@ -2190,7 +2198,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.SoundEngine = SoundEngine;
 })(window.StreetGrudge);
-
 /* === src/world.js === */
 /**
  * Street Grudge v3 — Open-World City Generator, Interactive Kiosks, Pigeons & Props
@@ -2562,7 +2569,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.CityWorld = CityWorld;
 })(window.StreetGrudge);
-
 /* === src/fighters.js === */
 /**
  * Street Grudge v3 — Fighter Entity with Perfect Parry, Super Meter, Street Weapons & Caffeine Rush
@@ -2749,7 +2755,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.Fighter = Fighter;
 })(window.StreetGrudge);
-
 /* === src/renderer.js === */
 /**
  * Street Grudge v3 — Cel-Shaded Comic-Book 2D Top-Down Renderer
@@ -3800,7 +3805,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.ComicRenderer = ComicRenderer;
 })(window.StreetGrudge);
-
 /* === src/sidefighter.js === */
 /**
  * Street Grudge v3 — SIDE-VIEW SPLIT-SCREEN "STREET FIGHTER SEARCH" ENGINE
@@ -5402,7 +5406,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.SideFighterEngine = SideFighterEngine;
 })(window.StreetGrudge);
-
 /* === src/game.js === */
 /**
  * Street Grudge v3 — Unified Game Engine
@@ -5903,6 +5906,21 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     syncLanguageUI() {
+      if (typeof document.documentElement !== 'undefined') document.documentElement.lang = SG.currentLang;
+      const languageLabel = t('languageToggle');
+      ['btnLang', 'startLangBtn'].forEach((id) => {
+        const button = document.getElementById(id);
+        if (button) {
+          button.textContent = languageLabel;
+          if (typeof button.setAttribute === 'function') {
+            button.setAttribute('aria-label', SG.currentLang === 'en' ? 'Language: English or Turkish' : 'Dil: İngilizce veya Türkçe');
+          }
+        }
+      });
+      const radar = document.getElementById('radarLabel');
+      const map = document.getElementById('mapLabel');
+      if (radar) radar.textContent = t('radarLabel');
+      if (map) map.textContent = t('mapLabel');
       document.getElementById('startSubtitle').textContent = t('subtitle');
       SEC.setSafeFormattedText(document.getElementById('startPitch'), t('pitch'));
       document.getElementById('card1Title').textContent = t('card1Title');
@@ -7569,6 +7587,6 @@ window.StreetGrudge = window.StreetGrudge || {};
     window.streetGrudgeGame = new StreetGrudgeGame();
   });
 })(window.StreetGrudge);
-  </script>
+</script>
 </body>
 </html>

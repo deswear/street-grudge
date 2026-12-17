@@ -425,6 +425,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         'That was 10 minutes ago, let it go.',
         'Wanna grab ramen instead?'
       ],
+      languageToggle: 'EN | TR',
+      radarLabel: 'RADAR',
+      mapLabel: 'MAP',
       distractionLines: [
         'Ooh, 40% off sneakers...',
         'Wait, that latte smells good...',
@@ -569,6 +572,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         '10 dakika oldu, boş ver gitsin.',
         'Gel şurada ramen yiyelim?'
       ],
+      languageToggle: 'EN | TR',
+      radarLabel: 'RADAR',
+      mapLabel: 'HARİTA',
       distractionLines: [
         'Ooo ayakkabıda %40 indirim...',
         'Şu latte çok güzel koktu ya...',
