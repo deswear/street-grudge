@@ -47,6 +47,49 @@ window.StreetGrudge = window.StreetGrudge || {};
     return found && found._ready ? found : null;
   };
 
+  // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
+  SG.STAGE_BG_MAP = Object.freeze({
+    0: 'assets/stage_subway.jpg',
+    1: 'assets/stage_street.jpg',
+    2: 'assets/stage_skybridge.jpg'
+  });
+  SG.STAGE_BGS = {};
+  SG.getStageBg = function getStageBg(floor) {
+    const src = SG.STAGE_BG_MAP[floor];
+    if (!src) return null;
+    if (!SG.STAGE_BGS[src] && typeof Image === 'function') {
+      const img = new Image();
+      img._ready = false;
+      img.onload = () => { img._ready = img.naturalWidth > 0; };
+      img.onerror = () => { img._ready = false; };
+      img.src = src;
+      SG.STAGE_BGS[src] = img;
+    }
+    const found = SG.STAGE_BGS[src];
+    return found && found._ready ? found : null;
+  };
+
+  SG.PROP_SPRITE_MAP = Object.freeze({
+    hydrant: 'assets/prop_hydrant.png',
+    trash: 'assets/prop_trash.png',
+    espresso: 'assets/prop_espresso.png'
+  });
+  SG.PROP_SPRITES = {};
+  SG.getPropSprite = function getPropSprite(kind) {
+    const src = SG.PROP_SPRITE_MAP[String(kind || '').toLowerCase()];
+    if (!src) return null;
+    if (!SG.PROP_SPRITES[src] && typeof Image === 'function') {
+      const img = new Image();
+      img._ready = false;
+      img.onload = () => { img._ready = img.naturalWidth > 0; };
+      img.onerror = () => { img._ready = false; };
+      img.src = src;
+      SG.PROP_SPRITES[src] = img;
+    }
+    const found = SG.PROP_SPRITES[src];
+    return found && found._ready ? found : null;
+  };
+
   // Explicit Enemy AI Finite State Machine states
   SG.AI_STATES = Object.freeze({
     WANDER: 'DailyRoutine_Wander',
