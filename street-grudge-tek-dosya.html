@@ -18,9 +18,10 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WX+AlVdWoQgZtsy+rBP3k76EDyhXl78iKv67yA51Fc8='; style-src 'self' 'sha256-J4Z5nmUKMgcP5fhtsdnZY6aA8lmDR4/Ms1yK34SFuWY='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WX+AlVdWoQgZtsy+rBP3k76EDyhXl78iKv67yA51Fc8='; style-src 'self' 'sha256-TJ2xx5F3InLjuo8XPJ9HuqscCqzsySLd6zlIJn2l0xo='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
-  <style>/* =========================================================================
+  <style>
+/* =========================================================================
    STREET GRUDGE — 100% Offline Cel-Shaded Comic-Book & Retro Arcade Styles
    Palette stays on system fonts (Impact + Courier) so the game needs no
    font downloads and keeps working under the strict style policy.
@@ -467,7 +468,19 @@ canvas#gameCanvas {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(15, 23, 42, 0.84);
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#startModal {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.44) 0%, rgba(10, 12, 24, 0.80) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#pauseModal {
+  background: rgba(10, 14, 26, 0.50);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
 }
 .modal-card {
   width: 100%;
@@ -478,6 +491,7 @@ canvas#gameCanvas {
   padding: 22px 26px;
   max-height: 94vh;
   overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), 5px 5px 0 #111111;
   animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes modalPop {
@@ -723,7 +737,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--night);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.52) 0%, rgba(10, 12, 24, 0.84) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
   transition: opacity 0.28s ease;
 }
 .boot-splash.boot-hide { opacity: 0; pointer-events: none; }
@@ -918,7 +932,8 @@ button:focus-visible {
   .mode-row.mode-3,
   .mode-row.mode-4 { grid-template-columns: 1fr; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
-}</style>
+}
+</style>
 </head>
 <body>
 
