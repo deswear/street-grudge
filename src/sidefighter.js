@@ -16,7 +16,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   'use strict';
 
   const STAGE_W = 5000;
-  const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
 
   class SideFighterEngine {
@@ -27,7 +26,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
-      this.splitCrack = 0;
 
       this.p1 = null;
       this.p2 = null;
@@ -44,7 +42,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.bgCars = [];
       this.peds = [];
       this.subwayTrainX = -600;
-      this.roundTime = 0;
     }
 
     start(is2P, p1Template, p2Template) {
@@ -54,7 +51,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.mergedEver = false;
       this.mergeFlash = 0;
       this.shake = 0;
-      this.roundTime = 0;
       this.projectiles = [];
       this.particles = [];
       this.popups = [];
@@ -166,24 +162,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         // AI state
         aiState: SG.AI_STATES.WANDER,
-        aiDecisionTimer: 0.6,
-        aiDistractTimer: 0
+        aiDecisionTimer: 0.6
       };
     }
 
     buildStage() {
       // Stairs (Floor 0 <-> 1) and Elevators (Floor 1 <-> 2) spread across the 5000px city!
       this.connectors = [
-        { x: 680,  from: 0, to: 1, kind: 'metro',    label: 'METRO MERDİVENİ' },
-        { x: 1580, from: 0, to: 1, kind: 'metro',    label: 'METRO MERDİVENİ' },
-        { x: 2500, from: 0, to: 1, kind: 'metro',    label: 'MERKEZ METRO' },
-        { x: 3420, from: 0, to: 1, kind: 'metro',    label: 'UPTOWN METRO' },
-        { x: 4320, from: 0, to: 1, kind: 'metro',    label: 'DOĞU METRO' },
+        { x: 680,  from: 0, to: 1, kind: 'metro' },
+        { x: 1580, from: 0, to: 1, kind: 'metro' },
+        { x: 2500, from: 0, to: 1, kind: 'metro' },
+        { x: 3420, from: 0, to: 1, kind: 'metro' },
+        { x: 4320, from: 0, to: 1, kind: 'metro' },
 
-        { x: 1120, from: 1, to: 2, kind: 'elevator', label: 'ASANSÖR (KAT 2)' },
-        { x: 2060, from: 1, to: 2, kind: 'elevator', label: 'KÜTÜPHANE ASANSÖRÜ' },
-        { x: 2960, from: 1, to: 2, kind: 'elevator', label: 'APEX ASANSÖR' },
-        { x: 3920, from: 1, to: 2, kind: 'elevator', label: 'PLAZA ASANSÖRÜ' }
+        { x: 1120, from: 1, to: 2, kind: 'elevator' },
+        { x: 2060, from: 1, to: 2, kind: 'elevator' },
+        { x: 2960, from: 1, to: 2, kind: 'elevator' },
+        { x: 3920, from: 1, to: 2, kind: 'elevator' }
       ];
 
       // Street props across floors (hydrants, trash cans, espresso stands)
@@ -206,8 +201,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           x: Math.random() * STAGE_W,
           dir: i % 2 === 0 ? 1 : -1,
           speed: 170 + Math.random() * 110,
-          color: carCols[i % carCols.length],
-          isTaxi: i % 3 === 0
+          color: carCols[i % carCols.length]
         });
       }
 
@@ -606,7 +600,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     update(dt) {
       if (!this.active) return;
-      this.roundTime += dt;
       this.shake = Math.max(0, this.shake - dt * 36);
       this.mergeFlash = Math.max(0, this.mergeFlash - dt);
 

@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jC1KW25LN5aPdUgU5IApzUCIMkDhJHANILDDfVIq+Fs='; style-src 'self' 'sha256-iXNLzUxZ0qNVqxIFvU3ycAfhFAvSabWNAvpzo8uJLg8='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NIYowCJH7V7CWM7GRsmOFuhjX/mdbw3PgFk220rip0Q='; style-src 'self' 'sha256-pir8XlKyBqMZ/8yLY9hjzCEEmI+mtDlA+PXgPHIpeD4='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -34,9 +34,6 @@
   --rage: #ef4444;
   --sky: #38bdf8;
   --night: #141418;
-  --slate: #475569;
-  --surface: #1f2937;
-  --surface-raised: #273449;
   --focus: #a7f3d0;
 }
 
@@ -60,7 +57,6 @@ html, body {
 .hidden { display: none !important; }
 
 button { font: inherit; }
-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .font-arcade {
   font-family: 'Impact', 'Arial Black', 'Haettenschweiler', sans-serif;
@@ -623,12 +619,6 @@ canvas#gameCanvas {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-2px); }
 }
-.title-skyline {
-  display: block;
-  width: min(100%, 420px);
-  height: 40px;
-  margin: 6px auto 0;
-}
 .title-sub {
   margin: 4px 0 0;
   font-size: 18px;
@@ -903,8 +893,7 @@ button:focus-visible {
   .title-sub { font-size: 14px; }
   .modal-card { padding: 14px; }
   #startControlsBox { display: none; }
-  .cta-row { margin: 10px -14px 0; padding: 8px 14px 2px; }
-  .cta-row { flex-direction: column; }
+  .cta-row { margin: 10px -14px 0; padding: 8px 14px 2px; flex-direction: column; }
   .primary-cta { width: 100%; }
   .fighter-name { font-size: 13px; }
   .score-text { font-size: 11px; }
@@ -915,7 +904,7 @@ button:focus-visible {
 }
 
 /* =========================================================================
-   v3 ADDITIONS: SUPER GAUGE, 3-MODE SELECTOR, FIGHTER ROSTER & RIVAL TRACKER
+   v3 ADDITIONS: SUPER GAUGE, MODE SELECTOR, FIGHTER ROSTER & RIVAL TRACKER
    ========================================================================= */
 .super-track {
   margin-top: 3px;
@@ -933,14 +922,10 @@ button:focus-visible {
 
 .util-btn.emerald { background: #d1fae5; }
 
-.mode-row.mode-3 {
-  grid-template-columns: repeat(3, 1fr);
-}
 .mode-row.mode-4 {
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
-.mode-row.mode-3 .mode-btn,
 .mode-row.mode-4 .mode-btn {
   font-size: 12.5px;
   padding: 9px 8px;
@@ -967,13 +952,6 @@ button:focus-visible {
 .fighter-card.fighter-active {
   background: #fef08a;
   transform: translateY(-2px);
-}
-.fighter-swatch {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 4px solid #ef4444;
-  box-shadow: 0 0 0 2px #111;
 }
 
 .rival-checklist {
@@ -1016,7 +994,6 @@ button:focus-visible {
 }
 
 @media (max-width: 760px) {
-  .mode-row.mode-3,
   .mode-row.mode-4 { grid-template-columns: 1fr; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -1544,19 +1521,23 @@ window.StreetGrudge = window.StreetGrudge || {};
     boss_tarik: 'assets/fighter_tarik.png'
   });
   SG.FIGHTER_SPRITES = {};
-  SG.getFighterSprite = function getFighterSprite(id) {
-    const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png';
-    if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
+  function loadReadyImage(cache, src) {
+    if (!src) return null;
+    if (!cache[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
       img.onload = () => { img._ready = img.naturalWidth > 0; };
       img.onerror = () => { img._ready = false; };
       img.src = src;
-      SG.FIGHTER_SPRITES[src] = img;
+      cache[src] = img;
     }
-    const found = SG.FIGHTER_SPRITES[src];
+    const found = cache[src];
     return found && found._ready ? found : null;
+  }
+  SG.getFighterSprite = function getFighterSprite(id) {
+    const key = String(id || '').toLowerCase();
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png';
+    return loadReadyImage(SG.FIGHTER_SPRITES, src);
   };
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
@@ -1567,18 +1548,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
-    const src = SG.STAGE_BG_MAP[floor];
-    if (!src) return null;
-    if (!SG.STAGE_BGS[src] && typeof Image === 'function') {
-      const img = new Image();
-      img._ready = false;
-      img.onload = () => { img._ready = img.naturalWidth > 0; };
-      img.onerror = () => { img._ready = false; };
-      img.src = src;
-      SG.STAGE_BGS[src] = img;
-    }
-    const found = SG.STAGE_BGS[src];
-    return found && found._ready ? found : null;
+    return loadReadyImage(SG.STAGE_BGS, SG.STAGE_BG_MAP[floor]);
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
@@ -1588,18 +1558,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
-    const src = SG.PROP_SPRITE_MAP[String(kind || '').toLowerCase()];
-    if (!src) return null;
-    if (!SG.PROP_SPRITES[src] && typeof Image === 'function') {
-      const img = new Image();
-      img._ready = false;
-      img.onload = () => { img._ready = img.naturalWidth > 0; };
-      img.onerror = () => { img._ready = false; };
-      img.src = src;
-      SG.PROP_SPRITES[src] = img;
-    }
-    const found = SG.PROP_SPRITES[src];
-    return found && found._ready ? found : null;
+    return loadReadyImage(SG.PROP_SPRITES, SG.PROP_SPRITE_MAP[String(kind || '').toLowerCase()]);
   };
 
   // Explicit Enemy AI Finite State Machine states
@@ -2872,38 +2831,38 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
       }
 
-      const addBldg = (x, y, w, h, color, roofColor, label, zone, heightPx = 26) => {
-        this.buildings.push({ x, y, w, h, color, roofColor, label, zone, heightPx });
+      const addBldg = (x, y, w, h, color, roofColor, label) => {
+        this.buildings.push({ x, y, w, h, color, roofColor, label });
       };
 
       // --- DOWNTOWN (West) ---
-      addBldg(360, 340, 410, 230, '#b45309', '#d97706', 'CENTRAL LIBRARY', 'DOWNTOWN', 30);
-      addBldg(360, 680, 185, 250, '#7c2d12', '#9a3412', 'PAWN & BOOKS', 'DOWNTOWN', 24);
-      addBldg(585, 680, 185, 250, '#475569', '#64748b', 'ARCADE 1991', 'DOWNTOWN', 28);
+      addBldg(360, 340, 410, 230, '#b45309', '#d97706', 'CENTRAL LIBRARY');
+      addBldg(360, 680, 185, 250, '#7c2d12', '#9a3412', 'PAWN & BOOKS');
+      addBldg(585, 680, 185, 250, '#475569', '#64748b', 'ARCADE 1991');
 
-      addBldg(1030, 340, 355, 220, '#be123c', '#e11d48', 'DRAGON RAMEN', 'DOWNTOWN', 25);
-      addBldg(1030, 610, 175, 320, '#334155', '#475569', 'GYM & DOJO', 'DOWNTOWN', 34);
+      addBldg(1030, 340, 355, 220, '#be123c', '#e11d48', 'DRAGON RAMEN');
+      addBldg(1030, 610, 175, 320, '#334155', '#475569', 'GYM & DOJO');
 
-      addBldg(360, 1230, 200, 560, '#57534e', '#78716c', 'OLD WAREHOUSE', 'DOWNTOWN', 32);
-      addBldg(605, 1230, 165, 250, '#991b1b', '#dc2626', 'PIZZA KING', 'DOWNTOWN', 22);
-      addBldg(605, 1540, 165, 250, '#1e3a8a', '#2563eb', 'BAIL BONDS', 'DOWNTOWN', 24);
+      addBldg(360, 1230, 200, 560, '#57534e', '#78716c', 'OLD WAREHOUSE');
+      addBldg(605, 1230, 165, 250, '#991b1b', '#dc2626', 'PIZZA KING');
+      addBldg(605, 1540, 165, 250, '#1e3a8a', '#2563eb', 'BAIL BONDS');
 
-      addBldg(1030, 1230, 355, 210, '#0f766e', '#14b8a6', '24H BODEGA', 'DOWNTOWN', 22);
-      addBldg(1030, 1570, 355, 220, '#6b21a8', '#9333ea', 'COMIC VAULT', 'DOWNTOWN', 26);
+      addBldg(1030, 1230, 355, 210, '#0f766e', '#14b8a6', '24H BODEGA');
+      addBldg(1030, 1570, 355, 220, '#6b21a8', '#9333ea', 'COMIC VAULT');
 
       // --- UPTOWN (East) ---
-      addBldg(1670, 340, 415, 250, '#0284c7', '#38bdf8', 'APEX TOWER', 'UPTOWN', 44);
-      addBldg(1670, 725, 190, 205, '#0369a1', '#0ea5e9', 'LATTE LAB', 'UPTOWN', 24);
-      addBldg(1895, 725, 190, 205, '#0f766e', '#2dd4bf', 'ZEN SPA', 'UPTOWN', 26);
+      addBldg(1670, 340, 415, 250, '#0284c7', '#38bdf8', 'APEX TOWER');
+      addBldg(1670, 725, 190, 205, '#0369a1', '#0ea5e9', 'LATTE LAB');
+      addBldg(1895, 725, 190, 205, '#0f766e', '#2dd4bf', 'ZEN SPA');
 
-      addBldg(2355, 340, 290, 280, '#4f46e5', '#818cf8', 'METRO GALLERY', 'UPTOWN', 36);
+      addBldg(2355, 340, 290, 280, '#4f46e5', '#818cf8', 'METRO GALLERY');
 
-      addBldg(1670, 1230, 170, 190, '#0891b2', '#22d3ee', 'TECH LOFT', 'UPTOWN', 32);
-      addBldg(1915, 1230, 170, 190, '#059669', '#34d399', 'SALAD BAR', 'UPTOWN', 22);
-      addBldg(1670, 1600, 415, 190, '#1d4ed8', '#60a5fa', 'GRAND HOTEL', 'UPTOWN', 42);
+      addBldg(1670, 1230, 170, 190, '#0891b2', '#22d3ee', 'TECH LOFT');
+      addBldg(1915, 1230, 170, 190, '#059669', '#34d399', 'SALAD BAR');
+      addBldg(1670, 1600, 415, 190, '#1d4ed8', '#60a5fa', 'GRAND HOTEL');
 
-      addBldg(2355, 1230, 290, 230, '#db2777', '#f472b6', 'SNEAKER BOUTIQUE', 'UPTOWN', 28);
-      addBldg(2355, 1560, 290, 230, '#ca8a04', '#facc15', 'GOLD BANK', 'UPTOWN', 36);
+      addBldg(2355, 1230, 290, 230, '#db2777', '#f472b6', 'SNEAKER BOUTIQUE');
+      addBldg(2355, 1560, 290, 230, '#ca8a04', '#facc15', 'GOLD BANK');
 
       this.subways = [
         {
@@ -2936,28 +2895,28 @@ window.StreetGrudge = window.StreetGrudge || {};
       ];
 
       this.landmarks = [
-        { x: 565, y: 625, name: 'LIBRARY ALLEY', zone: 'DOWNTOWN', color: '#f59e0b' },
-        { x: 1310, y: 745, name: 'DT SUBWAY', zone: 'DOWNTOWN', color: '#38bdf8' },
-        { x: 1878, y: 645, name: 'ELEVATOR LOBBY', zone: 'UPTOWN', color: '#a855f7' },
-        { x: 2500, y: 740, name: 'UT SUBWAY', zone: 'UPTOWN', color: '#38bdf8' },
-        { x: 1875, y: 1500, name: 'UPTOWN PLAZA', zone: 'UPTOWN', color: '#22c55e' },
-        { x: 1205, y: 1505, name: 'PARKING LOT', zone: 'DOWNTOWN', color: '#94a3b8' },
-        { x: 1530, y: 1075, name: 'MAIN & DIVIDE', zone: 'DOWNTOWN', color: '#f43f5e' }
+        { x: 565, y: 625, name: 'LIBRARY ALLEY' },
+        { x: 1310, y: 745, name: 'DT SUBWAY' },
+        { x: 1878, y: 645, name: 'ELEVATOR LOBBY' },
+        { x: 2500, y: 740, name: 'UT SUBWAY' },
+        { x: 1875, y: 1500, name: 'UPTOWN PLAZA' },
+        { x: 1205, y: 1505, name: 'PARKING LOT' },
+        { x: 1530, y: 1075, name: 'MAIN & DIVIDE' }
       ];
 
       this.spawnPoints = [
-        { x: 540,  y: 625,  label: 'Alley Behind Central Library', zone: 'DOWNTOWN' },
-        { x: 1315, y: 840,  label: 'Downtown Subway Platform',     zone: 'DOWNTOWN' },
-        { x: 1875, y: 655,  label: 'Apex Office Elevator Lobby',   zone: 'UPTOWN' },
-        { x: 2500, y: 835,  label: 'Uptown Subway Concourse',      zone: 'UPTOWN' },
-        { x: 1790, y: 1505, label: 'Uptown Marble Plaza',          zone: 'UPTOWN' },
-        { x: 900,  y: 1075, label: 'Busy Downtown Intersection',   zone: 'DOWNTOWN' },
-        { x: 1210, y: 1500, label: 'Downtown Bodega Parking Lot',  zone: 'DOWNTOWN' },
-        { x: 2220, y: 1480, label: 'Uptown Boutique Corner',       zone: 'UPTOWN' },
-        { x: 690,  y: 1510, label: 'Pizza King Side Alley',        zone: 'DOWNTOWN' },
-        { x: 2220, y: 520,  label: 'Metro Gallery Sidewalk',       zone: 'UPTOWN' },
-        { x: 245,  y: 1075, label: 'West 1st Crosswalk',           zone: 'DOWNTOWN' },
-        { x: 2500, y: 1510, label: 'Gold Bank Alleyway',           zone: 'UPTOWN' }
+        { x: 540,  y: 625,  label: 'Alley Behind Central Library' },
+        { x: 1315, y: 840,  label: 'Downtown Subway Platform' },
+        { x: 1875, y: 655,  label: 'Apex Office Elevator Lobby' },
+        { x: 2500, y: 835,  label: 'Uptown Subway Concourse' },
+        { x: 1790, y: 1505, label: 'Uptown Marble Plaza' },
+        { x: 900,  y: 1075, label: 'Busy Downtown Intersection' },
+        { x: 1210, y: 1500, label: 'Downtown Bodega Parking Lot' },
+        { x: 2220, y: 1480, label: 'Uptown Boutique Corner' },
+        { x: 690,  y: 1510, label: 'Pizza King Side Alley' },
+        { x: 2220, y: 520,  label: 'Metro Gallery Sidewalk' },
+        { x: 245,  y: 1075, label: 'West 1st Crosswalk' },
+        { x: 2500, y: 1510, label: 'Gold Bank Alleyway' }
       ];
 
       this.fountain = { x: 1875, y: 1505, r: 44 };
@@ -4496,7 +4455,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   'use strict';
 
   const STAGE_W = 5000;
-  const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
 
   class SideFighterEngine {
@@ -4507,7 +4465,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
-      this.splitCrack = 0;
 
       this.p1 = null;
       this.p2 = null;
@@ -4524,7 +4481,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.bgCars = [];
       this.peds = [];
       this.subwayTrainX = -600;
-      this.roundTime = 0;
     }
 
     start(is2P, p1Template, p2Template) {
@@ -4534,7 +4490,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.mergedEver = false;
       this.mergeFlash = 0;
       this.shake = 0;
-      this.roundTime = 0;
       this.projectiles = [];
       this.particles = [];
       this.popups = [];
@@ -4646,24 +4601,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         // AI state
         aiState: SG.AI_STATES.WANDER,
-        aiDecisionTimer: 0.6,
-        aiDistractTimer: 0
+        aiDecisionTimer: 0.6
       };
     }
 
     buildStage() {
       // Stairs (Floor 0 <-> 1) and Elevators (Floor 1 <-> 2) spread across the 5000px city!
       this.connectors = [
-        { x: 680,  from: 0, to: 1, kind: 'metro',    label: 'METRO MERDİVENİ' },
-        { x: 1580, from: 0, to: 1, kind: 'metro',    label: 'METRO MERDİVENİ' },
-        { x: 2500, from: 0, to: 1, kind: 'metro',    label: 'MERKEZ METRO' },
-        { x: 3420, from: 0, to: 1, kind: 'metro',    label: 'UPTOWN METRO' },
-        { x: 4320, from: 0, to: 1, kind: 'metro',    label: 'DOĞU METRO' },
+        { x: 680,  from: 0, to: 1, kind: 'metro' },
+        { x: 1580, from: 0, to: 1, kind: 'metro' },
+        { x: 2500, from: 0, to: 1, kind: 'metro' },
+        { x: 3420, from: 0, to: 1, kind: 'metro' },
+        { x: 4320, from: 0, to: 1, kind: 'metro' },
 
-        { x: 1120, from: 1, to: 2, kind: 'elevator', label: 'ASANSÖR (KAT 2)' },
-        { x: 2060, from: 1, to: 2, kind: 'elevator', label: 'KÜTÜPHANE ASANSÖRÜ' },
-        { x: 2960, from: 1, to: 2, kind: 'elevator', label: 'APEX ASANSÖR' },
-        { x: 3920, from: 1, to: 2, kind: 'elevator', label: 'PLAZA ASANSÖRÜ' }
+        { x: 1120, from: 1, to: 2, kind: 'elevator' },
+        { x: 2060, from: 1, to: 2, kind: 'elevator' },
+        { x: 2960, from: 1, to: 2, kind: 'elevator' },
+        { x: 3920, from: 1, to: 2, kind: 'elevator' }
       ];
 
       // Street props across floors (hydrants, trash cans, espresso stands)
@@ -4686,8 +4640,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           x: Math.random() * STAGE_W,
           dir: i % 2 === 0 ? 1 : -1,
           speed: 170 + Math.random() * 110,
-          color: carCols[i % carCols.length],
-          isTaxi: i % 3 === 0
+          color: carCols[i % carCols.length]
         });
       }
 
@@ -5086,7 +5039,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     update(dt) {
       if (!this.active) return;
-      this.roundTime += dt;
       this.shake = Math.max(0, this.shake - dt * 36);
       this.mergeFlash = Math.max(0, this.mergeFlash - dt);
 
@@ -7085,7 +7037,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         const rival = new SG.Fighter({ ...tpl, isPlayer: false, x: sp.x, y: sp.y });
         rival.homeX = sp.x; rival.homeY = sp.y;
         rival.targetX = sp.x; rival.targetY = sp.y;
-        rival.spawnLabel = sp.label;
         this.rivals.push(rival);
       }
 
