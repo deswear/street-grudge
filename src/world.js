@@ -50,38 +50,38 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
       }
 
-      const addBldg = (x, y, w, h, color, roofColor, label, zone, heightPx = 26) => {
-        this.buildings.push({ x, y, w, h, color, roofColor, label, zone, heightPx });
+      const addBldg = (x, y, w, h, color, roofColor, label) => {
+        this.buildings.push({ x, y, w, h, color, roofColor, label });
       };
 
       // --- DOWNTOWN (West) ---
-      addBldg(360, 340, 410, 230, '#b45309', '#d97706', 'CENTRAL LIBRARY', 'DOWNTOWN', 30);
-      addBldg(360, 680, 185, 250, '#7c2d12', '#9a3412', 'PAWN & BOOKS', 'DOWNTOWN', 24);
-      addBldg(585, 680, 185, 250, '#475569', '#64748b', 'ARCADE 1991', 'DOWNTOWN', 28);
+      addBldg(360, 340, 410, 230, '#b45309', '#d97706', 'CENTRAL LIBRARY');
+      addBldg(360, 680, 185, 250, '#7c2d12', '#9a3412', 'PAWN & BOOKS');
+      addBldg(585, 680, 185, 250, '#475569', '#64748b', 'ARCADE 1991');
 
-      addBldg(1030, 340, 355, 220, '#be123c', '#e11d48', 'DRAGON RAMEN', 'DOWNTOWN', 25);
-      addBldg(1030, 610, 175, 320, '#334155', '#475569', 'GYM & DOJO', 'DOWNTOWN', 34);
+      addBldg(1030, 340, 355, 220, '#be123c', '#e11d48', 'DRAGON RAMEN');
+      addBldg(1030, 610, 175, 320, '#334155', '#475569', 'GYM & DOJO');
 
-      addBldg(360, 1230, 200, 560, '#57534e', '#78716c', 'OLD WAREHOUSE', 'DOWNTOWN', 32);
-      addBldg(605, 1230, 165, 250, '#991b1b', '#dc2626', 'PIZZA KING', 'DOWNTOWN', 22);
-      addBldg(605, 1540, 165, 250, '#1e3a8a', '#2563eb', 'BAIL BONDS', 'DOWNTOWN', 24);
+      addBldg(360, 1230, 200, 560, '#57534e', '#78716c', 'OLD WAREHOUSE');
+      addBldg(605, 1230, 165, 250, '#991b1b', '#dc2626', 'PIZZA KING');
+      addBldg(605, 1540, 165, 250, '#1e3a8a', '#2563eb', 'BAIL BONDS');
 
-      addBldg(1030, 1230, 355, 210, '#0f766e', '#14b8a6', '24H BODEGA', 'DOWNTOWN', 22);
-      addBldg(1030, 1570, 355, 220, '#6b21a8', '#9333ea', 'COMIC VAULT', 'DOWNTOWN', 26);
+      addBldg(1030, 1230, 355, 210, '#0f766e', '#14b8a6', '24H BODEGA');
+      addBldg(1030, 1570, 355, 220, '#6b21a8', '#9333ea', 'COMIC VAULT');
 
       // --- UPTOWN (East) ---
-      addBldg(1670, 340, 415, 250, '#0284c7', '#38bdf8', 'APEX TOWER', 'UPTOWN', 44);
-      addBldg(1670, 725, 190, 205, '#0369a1', '#0ea5e9', 'LATTE LAB', 'UPTOWN', 24);
-      addBldg(1895, 725, 190, 205, '#0f766e', '#2dd4bf', 'ZEN SPA', 'UPTOWN', 26);
+      addBldg(1670, 340, 415, 250, '#0284c7', '#38bdf8', 'APEX TOWER');
+      addBldg(1670, 725, 190, 205, '#0369a1', '#0ea5e9', 'LATTE LAB');
+      addBldg(1895, 725, 190, 205, '#0f766e', '#2dd4bf', 'ZEN SPA');
 
-      addBldg(2355, 340, 290, 280, '#4f46e5', '#818cf8', 'METRO GALLERY', 'UPTOWN', 36);
+      addBldg(2355, 340, 290, 280, '#4f46e5', '#818cf8', 'METRO GALLERY');
 
-      addBldg(1670, 1230, 170, 190, '#0891b2', '#22d3ee', 'TECH LOFT', 'UPTOWN', 32);
-      addBldg(1915, 1230, 170, 190, '#059669', '#34d399', 'SALAD BAR', 'UPTOWN', 22);
-      addBldg(1670, 1600, 415, 190, '#1d4ed8', '#60a5fa', 'GRAND HOTEL', 'UPTOWN', 42);
+      addBldg(1670, 1230, 170, 190, '#0891b2', '#22d3ee', 'TECH LOFT');
+      addBldg(1915, 1230, 170, 190, '#059669', '#34d399', 'SALAD BAR');
+      addBldg(1670, 1600, 415, 190, '#1d4ed8', '#60a5fa', 'GRAND HOTEL');
 
-      addBldg(2355, 1230, 290, 230, '#db2777', '#f472b6', 'SNEAKER BOUTIQUE', 'UPTOWN', 28);
-      addBldg(2355, 1560, 290, 230, '#ca8a04', '#facc15', 'GOLD BANK', 'UPTOWN', 36);
+      addBldg(2355, 1230, 290, 230, '#db2777', '#f472b6', 'SNEAKER BOUTIQUE');
+      addBldg(2355, 1560, 290, 230, '#ca8a04', '#facc15', 'GOLD BANK');
 
       this.subways = [
         {
@@ -114,28 +114,28 @@ window.StreetGrudge = window.StreetGrudge || {};
       ];
 
       this.landmarks = [
-        { x: 565, y: 625, name: 'LIBRARY ALLEY', zone: 'DOWNTOWN', color: '#f59e0b' },
-        { x: 1310, y: 745, name: 'DT SUBWAY', zone: 'DOWNTOWN', color: '#38bdf8' },
-        { x: 1878, y: 645, name: 'ELEVATOR LOBBY', zone: 'UPTOWN', color: '#a855f7' },
-        { x: 2500, y: 740, name: 'UT SUBWAY', zone: 'UPTOWN', color: '#38bdf8' },
-        { x: 1875, y: 1500, name: 'UPTOWN PLAZA', zone: 'UPTOWN', color: '#22c55e' },
-        { x: 1205, y: 1505, name: 'PARKING LOT', zone: 'DOWNTOWN', color: '#94a3b8' },
-        { x: 1530, y: 1075, name: 'MAIN & DIVIDE', zone: 'DOWNTOWN', color: '#f43f5e' }
+        { x: 565, y: 625, name: 'LIBRARY ALLEY' },
+        { x: 1310, y: 745, name: 'DT SUBWAY' },
+        { x: 1878, y: 645, name: 'ELEVATOR LOBBY' },
+        { x: 2500, y: 740, name: 'UT SUBWAY' },
+        { x: 1875, y: 1500, name: 'UPTOWN PLAZA' },
+        { x: 1205, y: 1505, name: 'PARKING LOT' },
+        { x: 1530, y: 1075, name: 'MAIN & DIVIDE' }
       ];
 
       this.spawnPoints = [
-        { x: 540,  y: 625,  label: 'Alley Behind Central Library', zone: 'DOWNTOWN' },
-        { x: 1315, y: 840,  label: 'Downtown Subway Platform',     zone: 'DOWNTOWN' },
-        { x: 1875, y: 655,  label: 'Apex Office Elevator Lobby',   zone: 'UPTOWN' },
-        { x: 2500, y: 835,  label: 'Uptown Subway Concourse',      zone: 'UPTOWN' },
-        { x: 1790, y: 1505, label: 'Uptown Marble Plaza',          zone: 'UPTOWN' },
-        { x: 900,  y: 1075, label: 'Busy Downtown Intersection',   zone: 'DOWNTOWN' },
-        { x: 1210, y: 1500, label: 'Downtown Bodega Parking Lot',  zone: 'DOWNTOWN' },
-        { x: 2220, y: 1480, label: 'Uptown Boutique Corner',       zone: 'UPTOWN' },
-        { x: 690,  y: 1510, label: 'Pizza King Side Alley',        zone: 'DOWNTOWN' },
-        { x: 2220, y: 520,  label: 'Metro Gallery Sidewalk',       zone: 'UPTOWN' },
-        { x: 245,  y: 1075, label: 'West 1st Crosswalk',           zone: 'DOWNTOWN' },
-        { x: 2500, y: 1510, label: 'Gold Bank Alleyway',           zone: 'UPTOWN' }
+        { x: 540,  y: 625,  label: 'Alley Behind Central Library' },
+        { x: 1315, y: 840,  label: 'Downtown Subway Platform' },
+        { x: 1875, y: 655,  label: 'Apex Office Elevator Lobby' },
+        { x: 2500, y: 835,  label: 'Uptown Subway Concourse' },
+        { x: 1790, y: 1505, label: 'Uptown Marble Plaza' },
+        { x: 900,  y: 1075, label: 'Busy Downtown Intersection' },
+        { x: 1210, y: 1500, label: 'Downtown Bodega Parking Lot' },
+        { x: 2220, y: 1480, label: 'Uptown Boutique Corner' },
+        { x: 690,  y: 1510, label: 'Pizza King Side Alley' },
+        { x: 2220, y: 520,  label: 'Metro Gallery Sidewalk' },
+        { x: 245,  y: 1075, label: 'West 1st Crosswalk' },
+        { x: 2500, y: 1510, label: 'Gold Bank Alleyway' }
       ];
 
       this.fountain = { x: 1875, y: 1505, r: 44 };

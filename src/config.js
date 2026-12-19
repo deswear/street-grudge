@@ -32,19 +32,23 @@ window.StreetGrudge = window.StreetGrudge || {};
     boss_tarik: 'assets/fighter_tarik.png'
   });
   SG.FIGHTER_SPRITES = {};
-  SG.getFighterSprite = function getFighterSprite(id) {
-    const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png';
-    if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
+  function loadReadyImage(cache, src) {
+    if (!src) return null;
+    if (!cache[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
       img.onload = () => { img._ready = img.naturalWidth > 0; };
       img.onerror = () => { img._ready = false; };
       img.src = src;
-      SG.FIGHTER_SPRITES[src] = img;
+      cache[src] = img;
     }
-    const found = SG.FIGHTER_SPRITES[src];
+    const found = cache[src];
     return found && found._ready ? found : null;
+  }
+  SG.getFighterSprite = function getFighterSprite(id) {
+    const key = String(id || '').toLowerCase();
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png';
+    return loadReadyImage(SG.FIGHTER_SPRITES, src);
   };
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
@@ -55,18 +59,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
-    const src = SG.STAGE_BG_MAP[floor];
-    if (!src) return null;
-    if (!SG.STAGE_BGS[src] && typeof Image === 'function') {
-      const img = new Image();
-      img._ready = false;
-      img.onload = () => { img._ready = img.naturalWidth > 0; };
-      img.onerror = () => { img._ready = false; };
-      img.src = src;
-      SG.STAGE_BGS[src] = img;
-    }
-    const found = SG.STAGE_BGS[src];
-    return found && found._ready ? found : null;
+    return loadReadyImage(SG.STAGE_BGS, SG.STAGE_BG_MAP[floor]);
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
@@ -76,18 +69,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
-    const src = SG.PROP_SPRITE_MAP[String(kind || '').toLowerCase()];
-    if (!src) return null;
-    if (!SG.PROP_SPRITES[src] && typeof Image === 'function') {
-      const img = new Image();
-      img._ready = false;
-      img.onload = () => { img._ready = img.naturalWidth > 0; };
-      img.onerror = () => { img._ready = false; };
-      img.src = src;
-      SG.PROP_SPRITES[src] = img;
-    }
-    const found = SG.PROP_SPRITES[src];
-    return found && found._ready ? found : null;
+    return loadReadyImage(SG.PROP_SPRITES, SG.PROP_SPRITE_MAP[String(kind || '').toLowerCase()]);
   };
 
   // Explicit Enemy AI Finite State Machine states
