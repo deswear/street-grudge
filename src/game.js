@@ -165,24 +165,20 @@ window.StreetGrudge = window.StreetGrudge || {};
         const btn = document.createElement('button');
         btn.className = `fighter-card comic-border-sm ${idx === this.selectedFighterIdx ? 'fighter-active' : ''}`;
 
-        const swatch = document.createElement('div');
-        swatch.className = 'fighter-swatch';
-        swatch.style.background = SEC.sanitizeHexColor(f.giColor, '#f8fafc');
-        swatch.style.borderColor = SEC.sanitizeHexColor(f.bandanaColor, '#111111');
+        const portrait = document.createElement('img');
+        portrait.className = 'fighter-portrait';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png';
+        portrait.alt = f.short;
 
         const nameEl = document.createElement('div');
-        nameEl.className = 'font-arcade';
-        nameEl.style.fontSize = '13px';
-        nameEl.style.color = '#111';
+        nameEl.className = 'font-arcade fighter-name-lbl';
         nameEl.textContent = f.short;
 
         const roleEl = document.createElement('div');
-        roleEl.className = 'font-pixel';
-        roleEl.style.fontSize = '9px';
-        roleEl.style.color = '#475569';
+        roleEl.className = 'font-pixel fighter-role-lbl';
         roleEl.textContent = SG.currentLang === 'tr' ? f.roleTr : f.roleEn;
 
-        btn.append(swatch, nameEl, roleEl);
+        btn.append(portrait, nameEl, roleEl);
         btn.addEventListener('click', () => {
           this.selectedFighterIdx = idx;
           this.renderFighterPicker();

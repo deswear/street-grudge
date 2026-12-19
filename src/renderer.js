@@ -604,6 +604,54 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.stroke();
       }
 
+      // Painted upright fighter sprite in top-down arena (Mall Cop keeps Segway visual)
+      const tdSprite = (!f.isCop && typeof SG.getFighterSprite === 'function') ? SG.getFighterSprite(f.id) : null;
+      if (tdSprite) {
+        const facingX = Math.cos(f.angle) < 0 ? -1 : 1;
+        const bob = Math.abs(Math.sin(f.walkCycle || 0)) * (f.ko ? 0 : 4);
+        const hitWhite = f.flashTimer > 0;
+        const sz = f.isBoss ? 68 : 60;
+        ctx.save();
+        if (f.ko) {
+          ctx.rotate(Math.PI * 0.45);
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(tdSprite, -sz / 2, -sz * 0.72, sz, sz);
+        } else {
+          ctx.scale(facingX, 1);
+          if (hitWhite) ctx.globalAlpha = 0.72;
+          ctx.drawImage(tdSprite, -sz / 2, -sz * 0.74 - bob, sz, sz);
+          if (hitWhite) {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = 0.42;
+            ctx.drawImage(tdSprite, -sz / 2, -sz * 0.74 - bob, sz, sz);
+          }
+        }
+        ctx.restore();
+
+        if (!f.ko && f.attackTimer > 0) {
+          ctx.save();
+          ctx.rotate(f.angle);
+          ctx.strokeStyle = f.attackType === 'special' ? (f.specialColor || '#fde047') : '#ffe135';
+          ctx.lineWidth = f.attackType === 'kick' ? 6 : 4;
+          ctx.beginPath();
+          ctx.arc(10, 0, f.r + (f.attackType === 'kick' ? 22 : 15), -0.9, 0.9);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (f.ko) {
+          const tNow = performance.now() * 0.005;
+          ctx.fillStyle = '#ffe135';
+          for (let i = 0; i < 3; i++) {
+            const a = tNow + i * (Math.PI * 2 / 3);
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * 14, -18 + Math.sin(a) * 8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+        return;
+      }
+
       if (f.ko) {
         ctx.rotate(f.angle + 0.8);
         ctx.globalAlpha = 0.88;

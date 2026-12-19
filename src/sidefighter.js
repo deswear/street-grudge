@@ -1402,6 +1402,121 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       ctx.translate(sx, fy);
 
+      // Painted cel-shaded arcade sprite (with smooth animation FX & procedural fallback)
+      const sfSprite = (typeof SG.getFighterSprite === 'function') ? SG.getFighterSprite(f.id) : null;
+      if (sfSprite) {
+        const hitWhite = f.flashTimer > 0;
+        const crouchScaleY = f.crouching ? 0.74 : 1.0;
+        const bob = (Math.abs(f.vx || 0) > 12 && !f.crouching && f.y >= -1) ? Math.abs(Math.sin(f.walkCycle)) * 6 : Math.sin(performance.now() * 0.005 + (f.playerNum || 1)) * 2;
+        const lungeX = (f.attackTimer > 0 && f.attackType !== 'block') ? 14 : 0;
+        const tilt = f.crouching ? 0.04 : (f.attackTimer > 0 ? 0.11 : (Math.abs(f.vx || 0) > 20 ? 0.05 : 0));
+
+        // KO flat on floor
+        if (f.ko) {
+          ctx.save();
+          ctx.translate(-34, -20);
+          ctx.rotate(-Math.PI / 2);
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(sfSprite, -48, -96, 96, 102);
+          ctx.restore();
+          ctx.restore();
+          return;
+        }
+
+        ctx.scale(f.facing, 1);
+
+        // Rage Flame Aura when Grudge >= 70%
+        if (f.grudge >= 70) {
+          const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
+          ctx.save();
+          ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(0, -48 * crouchScaleY, 38 * pulse, 52 * crouchScaleY * pulse, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const sw = f.isBoss ? 114 : 102;
+        const sh = f.isBoss ? 120 : 108;
+        ctx.save();
+        ctx.translate(lungeX, -bob);
+        ctx.rotate(tilt);
+        ctx.scale(1, crouchScaleY);
+        if (hitWhite) ctx.globalAlpha = 0.72;
+        ctx.drawImage(sfSprite, -sw / 2, -sh + 6, sw, sh);
+        if (hitWhite) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.45;
+          ctx.drawImage(sfSprite, -sw / 2, -sh + 6, sw, sh);
+        }
+        ctx.restore();
+
+        // Dynamic combat FX arcs over sprite
+        if (f.attackTimer > 0 && (f.attackType === 'kick' || f.attackType === 'sweep' || f.attackType === 'cyclone')) {
+          ctx.save();
+          ctx.strokeStyle = f.attackType === 'cyclone' ? f.specialColor : '#fb923c';
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(22, f.attackType === 'sweep' ? -18 : -44, 42, -0.95, 0.85);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.attackTimer > 0 && (f.attackType === 'punch' || f.attackType === 'fireball' || f.attackType === 'super')) {
+          ctx.save();
+          ctx.strokeStyle = f.attackType === 'super' ? '#ffe135' : '#ffffff';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(32, -58 * crouchScaleY, 26, -0.8, 0.8);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.attackTimer > 0 && f.attackType === 'uppercut') {
+          ctx.save();
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.arc(16, -78, 34, -Math.PI * 0.85, -Math.PI * 0.05);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.attackTimer > 0 && f.attackType === 'shockwave') {
+          ctx.save();
+          ctx.strokeStyle = f.specialColor || '#84cc16';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(24, -4, 72, 14, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.blocking) {
+          ctx.save();
+          ctx.strokeStyle = f.parryWindow > 0 ? '#ffe135' : '#38bdf8';
+          ctx.lineWidth = f.parryWindow > 0 ? 6 : 4;
+          ctx.beginPath();
+          ctx.arc(24, -54 * crouchScaleY, 30, -1.1, 1.1);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Speech bubble (unflipped!)
+        if (f.speechTimer > 0 && f.speech) {
+          ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+          const tw = ctx.measureText(f.speech).width;
+          const bw = tw + 18, bh = 24;
+          const bx = sx - bw / 2, by = fy - 134;
+          ctx.fillStyle = '#fff';
+          ctx.strokeStyle = '#111';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeRect(bx, by, bw, bh);
+          ctx.fillStyle = '#111';
+          ctx.textAlign = 'center';
+          ctx.fillText(f.speech, sx, by + 16);
+          ctx.textAlign = 'left';
+        }
+        return;
+      }
+
       // KO flat on floor
       if (f.ko) {
         ctx.fillStyle = f.giColor;
