@@ -16,6 +16,37 @@ window.StreetGrudge = window.StreetGrudge || {};
     return { x: safeX, y: safeY, clamped: safeX !== x || safeY !== y };
   };
 
+  // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
+  SG.FIGHTER_SPRITE_MAP = Object.freeze({
+    kerem: 'assets/fighter_kerem.png',
+    ryo: 'assets/fighter_kerem.png',
+    demir: 'assets/fighter_demir.png',
+    brutus: 'assets/fighter_demir.png',
+    zeynep: 'assets/fighter_zeynep.png',
+    chun: 'assets/fighter_zeynep.png',
+    kadir: 'assets/fighter_kadir.png',
+    kenji: 'assets/fighter_kadir.png',
+    dorado: 'assets/fighter_kadir.png',
+    selin: 'assets/fighter_selin.png',
+    bison: 'assets/fighter_selin.png',
+    boss_tarik: 'assets/fighter_tarik.png'
+  });
+  SG.FIGHTER_SPRITES = {};
+  SG.getFighterSprite = function getFighterSprite(id) {
+    const key = String(id || '').toLowerCase();
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png';
+    if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
+      const img = new Image();
+      img._ready = false;
+      img.onload = () => { img._ready = img.naturalWidth > 0; };
+      img.onerror = () => { img._ready = false; };
+      img.src = src;
+      SG.FIGHTER_SPRITES[src] = img;
+    }
+    const found = SG.FIGHTER_SPRITES[src];
+    return found && found._ready ? found : null;
+  };
+
   // Explicit Enemy AI Finite State Machine states
   SG.AI_STATES = Object.freeze({
     WANDER: 'DailyRoutine_Wander',

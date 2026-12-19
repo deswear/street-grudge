@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WX+AlVdWoQgZtsy+rBP3k76EDyhXl78iKv67yA51Fc8='; style-src 'self' 'sha256-n5c7vBL04S5XcL4t/LJTCfMC2p8t1WMOsc3NYAvq5l0='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-x014fMgIr88eQ6eyXFFOm6qtCRLV/3VgTp5yFilL7RA='; style-src 'self' 'sha256-iXNLzUxZ0qNVqxIFvU3ycAfhFAvSabWNAvpzo8uJLg8='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -534,11 +534,40 @@ canvas#gameCanvas {
   background: rgba(30, 41, 59, 0.88);
   color: #f8fafc;
   border-color: rgba(148, 163, 184, 0.34);
+  padding: 6px 4px 7px;
 }
 #startModal .fighter-card.fighter-active {
-  background: #fef08a;
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
   color: #111827;
   border-color: #111111;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.38), 2px 2px 0 #111111;
+}
+.fighter-portrait {
+  width: 68px;
+  height: 74px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+.fighter-name-lbl {
+  font-size: 13px;
+  color: #f8fafc;
+  line-height: 1.05;
+}
+.fighter-role-lbl {
+  font-size: 9px;
+  color: #cbd5e1;
+  line-height: 1.2;
+}
+#startModal .fighter-card.fighter-active .fighter-name-lbl { color: #111827; }
+#startModal .fighter-card.fighter-active .fighter-role-lbl { color: #1f2937; }
+.boot-emblem {
+  width: 96px;
+  height: 108px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
 }
 #startModal .cta-row {
   background: linear-gradient(180deg, rgba(12, 18, 32, 0.82), rgba(9, 13, 24, 0.96));
@@ -551,31 +580,7 @@ canvas#gameCanvas {
   color: #e2e8f0;
   border-color: rgba(148, 163, 184, 0.4);
 }
-.hero-banner {
-  width: 100%;
-  height: 148px;
-  border-radius: 10px;
-  overflow: hidden;
-  margin: 10px 0 8px;
-  position: relative;
-  border-color: rgba(251, 146, 60, 0.65);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-}
-.hero-banner img,
-.boot-hero img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.boot-hero {
-  width: 100%;
-  height: 112px;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 12px;
-  border-color: rgba(251, 146, 60, 0.55);
-}
+
 @keyframes modalPop {
   from { transform: translateY(14px) scale(0.98); opacity: 0; }
   to { transform: none; opacity: 1; }
@@ -1021,7 +1026,7 @@ button:focus-visible {
 
   <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
     <div class="boot-card comic-border">
-      <div class="boot-hero comic-border-sm"><img src="assets/start_hero.jpg" alt="" /></div>
+      <img class="boot-emblem" src="assets/fighter_kerem.png" alt="" />
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
@@ -1181,7 +1186,6 @@ button:focus-visible {
       </div>
 
       <h1 class="title-logo font-arcade text-outline">STREET GRUDGE</h1>
-      <div class="hero-banner comic-border-sm"><img src="assets/start_hero.jpg" alt="Street Grudge nocturnal alley artwork" /></div>
       <p id="startSubtitle" class="title-sub font-arcade"></p>
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
@@ -1504,6 +1508,7 @@ button:focus-visible {
     module.exports = Security;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
 /* === src/config.js === */
 /**
  * Street Grudge v3 — Configuration, Playable Roster, Rival Roster & Localization (TR/EN)
@@ -1521,6 +1526,37 @@ window.StreetGrudge = window.StreetGrudge || {};
     const safeX = Number.isFinite(x) ? Math.max(0, Math.min(SG.WORLD_W, x)) : 0;
     const safeY = Number.isFinite(y) ? Math.max(0, Math.min(SG.WORLD_H, y)) : 0;
     return { x: safeX, y: safeY, clamped: safeX !== x || safeY !== y };
+  };
+
+  // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
+  SG.FIGHTER_SPRITE_MAP = Object.freeze({
+    kerem: 'assets/fighter_kerem.png',
+    ryo: 'assets/fighter_kerem.png',
+    demir: 'assets/fighter_demir.png',
+    brutus: 'assets/fighter_demir.png',
+    zeynep: 'assets/fighter_zeynep.png',
+    chun: 'assets/fighter_zeynep.png',
+    kadir: 'assets/fighter_kadir.png',
+    kenji: 'assets/fighter_kadir.png',
+    dorado: 'assets/fighter_kadir.png',
+    selin: 'assets/fighter_selin.png',
+    bison: 'assets/fighter_selin.png',
+    boss_tarik: 'assets/fighter_tarik.png'
+  });
+  SG.FIGHTER_SPRITES = {};
+  SG.getFighterSprite = function getFighterSprite(id) {
+    const key = String(id || '').toLowerCase();
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png';
+    if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
+      const img = new Image();
+      img._ready = false;
+      img.onload = () => { img._ready = img.naturalWidth > 0; };
+      img.onerror = () => { img._ready = false; };
+      img.src = src;
+      SG.FIGHTER_SPRITES[src] = img;
+    }
+    const found = SG.FIGHTER_SPRITES[src];
+    return found && found._ready ? found : null;
   };
 
   // Explicit Enemy AI Finite State Machine states
@@ -2093,6 +2129,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.currentLang = 'tr';
   SG.t = (key) => SG.I18N[SG.currentLang][key];
 })(window.StreetGrudge);
+
 /* === src/encounters.js === */
 /**
  * Street Grudge — Deterministic Arena Encounter Scaling & Combat Wave Telemetry
@@ -2738,6 +2775,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.SoundEngine = SoundEngine;
 })(window.StreetGrudge);
+
 /* === src/world.js === */
 /**
  * Street Grudge v3 — Open-World City Generator, Interactive Kiosks, Pigeons & Props
@@ -3109,6 +3147,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.CityWorld = CityWorld;
 })(window.StreetGrudge);
+
 /* === src/fighters.js === */
 /**
  * Street Grudge v3 — Fighter Entity with Perfect Parry, Super Meter, Street Weapons & Caffeine Rush
@@ -3295,6 +3334,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.Fighter = Fighter;
 })(window.StreetGrudge);
+
 /* === src/renderer.js === */
 /**
  * Street Grudge v3 — Cel-Shaded Comic-Book 2D Top-Down Renderer
@@ -3902,6 +3942,54 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.stroke();
       }
 
+      // Painted upright fighter sprite in top-down arena (Mall Cop keeps Segway visual)
+      const tdSprite = (!f.isCop && typeof SG.getFighterSprite === 'function') ? SG.getFighterSprite(f.id) : null;
+      if (tdSprite) {
+        const facingX = Math.cos(f.angle) < 0 ? -1 : 1;
+        const bob = Math.abs(Math.sin(f.walkCycle || 0)) * (f.ko ? 0 : 4);
+        const hitWhite = f.flashTimer > 0;
+        const sz = f.isBoss ? 68 : 60;
+        ctx.save();
+        if (f.ko) {
+          ctx.rotate(Math.PI * 0.45);
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(tdSprite, -sz / 2, -sz * 0.72, sz, sz);
+        } else {
+          ctx.scale(facingX, 1);
+          if (hitWhite) ctx.globalAlpha = 0.72;
+          ctx.drawImage(tdSprite, -sz / 2, -sz * 0.74 - bob, sz, sz);
+          if (hitWhite) {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = 0.42;
+            ctx.drawImage(tdSprite, -sz / 2, -sz * 0.74 - bob, sz, sz);
+          }
+        }
+        ctx.restore();
+
+        if (!f.ko && f.attackTimer > 0) {
+          ctx.save();
+          ctx.rotate(f.angle);
+          ctx.strokeStyle = f.attackType === 'special' ? (f.specialColor || '#fde047') : '#ffe135';
+          ctx.lineWidth = f.attackType === 'kick' ? 6 : 4;
+          ctx.beginPath();
+          ctx.arc(10, 0, f.r + (f.attackType === 'kick' ? 22 : 15), -0.9, 0.9);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (f.ko) {
+          const tNow = performance.now() * 0.005;
+          ctx.fillStyle = '#ffe135';
+          for (let i = 0; i < 3; i++) {
+            const a = tNow + i * (Math.PI * 2 / 3);
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * 14, -18 + Math.sin(a) * 8, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+        return;
+      }
+
       if (f.ko) {
         ctx.rotate(f.angle + 0.8);
         ctx.globalAlpha = 0.88;
@@ -4345,6 +4433,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.ComicRenderer = ComicRenderer;
 })(window.StreetGrudge);
+
 /* === src/sidefighter.js === */
 /**
  * Street Grudge v3 — SIDE-VIEW SPLIT-SCREEN "STREET FIGHTER SEARCH" ENGINE
@@ -5750,6 +5839,121 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       ctx.translate(sx, fy);
 
+      // Painted cel-shaded arcade sprite (with smooth animation FX & procedural fallback)
+      const sfSprite = (typeof SG.getFighterSprite === 'function') ? SG.getFighterSprite(f.id) : null;
+      if (sfSprite) {
+        const hitWhite = f.flashTimer > 0;
+        const crouchScaleY = f.crouching ? 0.74 : 1.0;
+        const bob = (Math.abs(f.vx || 0) > 12 && !f.crouching && f.y >= -1) ? Math.abs(Math.sin(f.walkCycle)) * 6 : Math.sin(performance.now() * 0.005 + (f.playerNum || 1)) * 2;
+        const lungeX = (f.attackTimer > 0 && f.attackType !== 'block') ? 14 : 0;
+        const tilt = f.crouching ? 0.04 : (f.attackTimer > 0 ? 0.11 : (Math.abs(f.vx || 0) > 20 ? 0.05 : 0));
+
+        // KO flat on floor
+        if (f.ko) {
+          ctx.save();
+          ctx.translate(-34, -20);
+          ctx.rotate(-Math.PI / 2);
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(sfSprite, -48, -96, 96, 102);
+          ctx.restore();
+          ctx.restore();
+          return;
+        }
+
+        ctx.scale(f.facing, 1);
+
+        // Rage Flame Aura when Grudge >= 70%
+        if (f.grudge >= 70) {
+          const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
+          ctx.save();
+          ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(0, -48 * crouchScaleY, 38 * pulse, 52 * crouchScaleY * pulse, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const sw = f.isBoss ? 114 : 102;
+        const sh = f.isBoss ? 120 : 108;
+        ctx.save();
+        ctx.translate(lungeX, -bob);
+        ctx.rotate(tilt);
+        ctx.scale(1, crouchScaleY);
+        if (hitWhite) ctx.globalAlpha = 0.72;
+        ctx.drawImage(sfSprite, -sw / 2, -sh + 6, sw, sh);
+        if (hitWhite) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.45;
+          ctx.drawImage(sfSprite, -sw / 2, -sh + 6, sw, sh);
+        }
+        ctx.restore();
+
+        // Dynamic combat FX arcs over sprite
+        if (f.attackTimer > 0 && (f.attackType === 'kick' || f.attackType === 'sweep' || f.attackType === 'cyclone')) {
+          ctx.save();
+          ctx.strokeStyle = f.attackType === 'cyclone' ? f.specialColor : '#fb923c';
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(22, f.attackType === 'sweep' ? -18 : -44, 42, -0.95, 0.85);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.attackTimer > 0 && (f.attackType === 'punch' || f.attackType === 'fireball' || f.attackType === 'super')) {
+          ctx.save();
+          ctx.strokeStyle = f.attackType === 'super' ? '#ffe135' : '#ffffff';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(32, -58 * crouchScaleY, 26, -0.8, 0.8);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.attackTimer > 0 && f.attackType === 'uppercut') {
+          ctx.save();
+          ctx.strokeStyle = '#fb923c';
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.arc(16, -78, 34, -Math.PI * 0.85, -Math.PI * 0.05);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.attackTimer > 0 && f.attackType === 'shockwave') {
+          ctx.save();
+          ctx.strokeStyle = f.specialColor || '#84cc16';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(24, -4, 72, 14, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (f.blocking) {
+          ctx.save();
+          ctx.strokeStyle = f.parryWindow > 0 ? '#ffe135' : '#38bdf8';
+          ctx.lineWidth = f.parryWindow > 0 ? 6 : 4;
+          ctx.beginPath();
+          ctx.arc(24, -54 * crouchScaleY, 30, -1.1, 1.1);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Speech bubble (unflipped!)
+        if (f.speechTimer > 0 && f.speech) {
+          ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
+          const tw = ctx.measureText(f.speech).width;
+          const bw = tw + 18, bh = 24;
+          const bx = sx - bw / 2, by = fy - 134;
+          ctx.fillStyle = '#fff';
+          ctx.strokeStyle = '#111';
+          ctx.lineWidth = 2.5;
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeRect(bx, by, bw, bh);
+          ctx.fillStyle = '#111';
+          ctx.textAlign = 'center';
+          ctx.fillText(f.speech, sx, by + 16);
+          ctx.textAlign = 'left';
+        }
+        return;
+      }
+
       // KO flat on floor
       if (f.ko) {
         ctx.fillStyle = f.giColor;
@@ -5946,6 +6150,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.SideFighterEngine = SideFighterEngine;
 })(window.StreetGrudge);
+
 /* === src/game.js === */
 /**
  * Street Grudge v3 — Unified Game Engine
@@ -6114,24 +6319,20 @@ window.StreetGrudge = window.StreetGrudge || {};
         const btn = document.createElement('button');
         btn.className = `fighter-card comic-border-sm ${idx === this.selectedFighterIdx ? 'fighter-active' : ''}`;
 
-        const swatch = document.createElement('div');
-        swatch.className = 'fighter-swatch';
-        swatch.style.background = SEC.sanitizeHexColor(f.giColor, '#f8fafc');
-        swatch.style.borderColor = SEC.sanitizeHexColor(f.bandanaColor, '#111111');
+        const portrait = document.createElement('img');
+        portrait.className = 'fighter-portrait';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png';
+        portrait.alt = f.short;
 
         const nameEl = document.createElement('div');
-        nameEl.className = 'font-arcade';
-        nameEl.style.fontSize = '13px';
-        nameEl.style.color = '#111';
+        nameEl.className = 'font-arcade fighter-name-lbl';
         nameEl.textContent = f.short;
 
         const roleEl = document.createElement('div');
-        roleEl.className = 'font-pixel';
-        roleEl.style.fontSize = '9px';
-        roleEl.style.color = '#475569';
+        roleEl.className = 'font-pixel fighter-role-lbl';
         roleEl.textContent = SG.currentLang === 'tr' ? f.roleTr : f.roleEn;
 
-        btn.append(swatch, nameEl, roleEl);
+        btn.append(portrait, nameEl, roleEl);
         btn.addEventListener('click', () => {
           this.selectedFighterIdx = idx;
           this.renderFighterPicker();
