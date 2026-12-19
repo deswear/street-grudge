@@ -1068,14 +1068,102 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.fillText(text, x + 10, y + 19);
     }
 
+    drawParallaxStage(ctx, img, vx, vy, vw, vh, camX, sx, sy) {
+      const ir = img.naturalWidth / img.naturalHeight;
+      const drawH = Math.ceil(vh * 1.03);
+      const drawW = Math.ceil(drawH * ir);
+      const scroll = -(camX * 0.35) + sx;
+      const baseIdx = Math.floor(-scroll / drawW);
+      const startX = vx + scroll + baseIdx * drawW;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(vx, vy, vw, vh);
+      ctx.clip();
+      for (let t = -1; startX + t * drawW < vx + vw + drawW; t++) {
+        const idx = baseIdx + t;
+        const tx = startX + t * drawW;
+        if (tx + drawW < vx - 2) continue;
+        if (Math.abs(idx) % 2 === 1) {
+          ctx.save();
+          ctx.translate(tx + drawW, vy + sy);
+          ctx.scale(-1, 1);
+          ctx.drawImage(img, 0, 0, drawW + 1, drawH);
+          ctx.restore();
+        } else {
+          ctx.drawImage(img, tx, vy + sy, drawW + 1, drawH);
+        }
+      }
+      // Subtle floor contact vignette so fighters and shadows read crisply
+      const gTop = vy + Math.floor(vh * 0.72) + sy;
+      const gGrad = ctx.createLinearGradient(0, gTop, 0, vy + vh);
+      gGrad.addColorStop(0, 'rgba(10, 14, 24, 0)');
+      gGrad.addColorStop(0.35, 'rgba(10, 14, 24, 0.22)');
+      gGrad.addColorStop(1, 'rgba(10, 14, 24, 0.42)');
+      ctx.fillStyle = gGrad;
+      ctx.fillRect(vx, gTop, vw, vh - (gTop - vy));
+      ctx.restore();
+    }
+
     renderSideViewport(ctx, vx, vy, vw, vh, camX, floor, keyHint = '[W]') {
       const sx = (Math.random() - 0.5) * this.shake;
       const sy = (Math.random() - 0.5) * this.shake;
       const groundScreenY = vy + Math.floor(vh * 0.77) + sy;
 
       ctx.save();
-      // Sky / Tunnel / Office Wall Backdrop per Floor!
-      if (floor === 0) {
+      const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(floor) : null;
+      // Painted seamless mirrored parallax stage backdrop (with procedural fallback while loading!)
+      if (stageImg) {
+        this.drawParallaxStage(ctx, stageImg, vx, vy, vw, vh, camX, sx, sy);
+        if (floor === 0) {
+          // Passing Express Subway Train on background tracks!
+          const trainScreenX = vx + vw / 2 + (this.subwayTrainX - camX);
+          ctx.save();
+          ctx.globalAlpha = 0.88;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(trainScreenX, groundScreenY - 145, 620, 112, 16);
+          else ctx.rect(trainScreenX, groundScreenY - 145, 620, 112);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0284c7';
+          ctx.fillRect(trainScreenX + 6, groundScreenY - 78, 608, 14);
+          for (let w = 0; w < 6; w++) {
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(trainScreenX + 28 + w * 95, groundScreenY - 130, 64, 38, 6);
+            else ctx.rect(trainScreenX + 28 + w * 95, groundScreenY - 130, 64, 38);
+            ctx.fill(); ctx.stroke();
+          }
+          ctx.restore();
+        } else if (floor === 1) {
+          // Sleek low-profile cel-shaded cars cruising on the foreground asphalt lane!
+          for (const car of this.bgCars) {
+            const cx = vx + vw / 2 + (car.x - camX) + sx;
+            if (cx < vx - 130 || cx > vx + vw + 130) continue;
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.beginPath(); ctx.ellipse(cx, groundScreenY + 86, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(cx - 50, groundScreenY + 56, 100, 26, 8);
+            else ctx.rect(cx - 50, groundScreenY + 56, 100, 26);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(cx - 26, groundScreenY + 42, 52, 18, 6);
+            else ctx.rect(cx - 26, groundScreenY + 42, 52, 18);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#111';
+            ctx.beginPath(); ctx.arc(cx - 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.arc(cx + 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(cx + 44, groundScreenY + 63, 7, 8);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(cx - 51, groundScreenY + 63, 5, 8);
+            ctx.restore();
+          }
+        }
+      } else if (floor === 0) {
         // FLOOR 0: UNDERGROUND METRO SUBWAY TUNNEL
         const g = ctx.createLinearGradient(0, vy, 0, groundScreenY);
         g.addColorStop(0, '#0f172a');
@@ -1268,29 +1356,45 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      // Draw Stairs & Elevators on this floor!
+      // Draw Stairs & Elevators on this floor! (Sleek glowing neon portal doors)
       for (const c of this.connectors) {
         if (c.from !== floor && c.to !== floor) continue;
         const cx = vx + vw / 2 + (c.x - camX) + sx;
         if (cx < vx - 90 || cx > vx + vw + 90) continue;
         const goUp = floor === c.from;
-        ctx.fillStyle = c.kind === 'metro' ? '#0284c7' : '#7c3aed';
-        ctx.strokeStyle = '#111';
+        const accent = c.kind === 'metro' ? '#38bdf8' : '#a78bfa';
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 15, 30, 0.78)';
+        ctx.strokeStyle = accent;
         ctx.lineWidth = 3;
-        ctx.fillRect(cx - 42, groundScreenY - 108, 84, 108);
-        ctx.strokeRect(cx - 42, groundScreenY - 108, 84, 108);
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cx - 40, groundScreenY - 106, 80, 106, [12, 12, 0, 0]);
+        else ctx.rect(cx - 40, groundScreenY - 106, 80, 106);
+        ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx, groundScreenY - 96); ctx.lineTo(cx, groundScreenY); ctx.stroke();
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(cx - 32, groundScreenY - 94, 64, 94);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(cx - 44, groundScreenY - 130, 88, 20, 6);
+        else ctx.rect(cx - 44, groundScreenY - 130, 88, 20);
+        ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#ffe135';
-        ctx.font = '900 12px "Courier New", monospace';
+        ctx.font = '900 11px "Courier New", monospace';
         ctx.textAlign = 'center';
         const upTxt = SG.currentLang === 'tr' ? `▲ ${keyHint} YUKARI` : `▲ ${keyHint} UP`;
         const dnTxt = SG.currentLang === 'tr' ? `▼ ${keyHint} AŞAĞI` : `▼ ${keyHint} DOWN`;
         ctx.fillText(goUp ? upTxt : dnTxt, cx, groundScreenY - 116);
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = accent;
         ctx.font = 'bold 10px "Courier New", monospace';
         ctx.fillText(c.kind === 'metro' ? 'METRO' : (SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'), cx, groundScreenY - 52);
         ctx.textAlign = 'left';
+        ctx.restore();
       }
 
       // Draw Floor Pedestrians
@@ -1307,33 +1411,66 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.beginPath(); ctx.arc(px, groundScreenY - 56, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
 
-      // Draw Props on this floor (Hydrants, Trash Cans, Espresso Stands)
+      // Draw Props on this floor (Painted RGBA Sprites with Procedural Fallback!)
       for (const pr of this.props) {
         if (pr.floor !== floor) continue;
         const px = vx + vw / 2 + (pr.x - camX) + sx;
-        if (px < vx - 60 || px > vx + vw + 60) continue;
+        if (px < vx - 80 || px > vx + vw + 80) continue;
+        const pImg = (typeof SG.getPropSprite === 'function') ? SG.getPropSprite(pr.type) : null;
         if (pr.type === 'hydrant') {
-          ctx.fillStyle = pr.broken ? '#991b1b' : '#ef4444';
-          ctx.strokeStyle = '#111';
-          ctx.lineWidth = 2.5;
-          ctx.fillRect(px - 10, groundScreenY - (pr.broken ? 14 : 34), 20, pr.broken ? 14 : 34);
-          ctx.strokeRect(px - 10, groundScreenY - (pr.broken ? 14 : 34), 20, pr.broken ? 14 : 34);
+          if (pImg) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+            ctx.beginPath(); ctx.ellipse(px, groundScreenY + 3, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+            if (pr.broken) {
+              ctx.translate(px, groundScreenY);
+              ctx.rotate(0.45);
+              ctx.globalAlpha = 0.85;
+              ctx.drawImage(pImg, -20, -28, 40, 32);
+            } else {
+              ctx.drawImage(pImg, px - 24, groundScreenY - 48, 48, 50);
+            }
+            ctx.restore();
+          } else {
+            ctx.fillStyle = pr.broken ? '#991b1b' : '#ef4444';
+            ctx.strokeStyle = '#111';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(px - 10, groundScreenY - (pr.broken ? 14 : 34), 20, pr.broken ? 14 : 34);
+            ctx.strokeRect(px - 10, groundScreenY - (pr.broken ? 14 : 34), 20, pr.broken ? 14 : 34);
+          }
         } else if (pr.type === 'trash' && !pr.broken) {
-          ctx.fillStyle = '#64748b';
-          ctx.strokeStyle = '#111';
-          ctx.lineWidth = 2.5;
-          ctx.fillRect(px - 15, groundScreenY - 38, 30, 38);
-          ctx.strokeRect(px - 15, groundScreenY - 38, 30, 38);
+          if (pImg) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.32)';
+            ctx.beginPath(); ctx.ellipse(px, groundScreenY + 3, 20, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.drawImage(pImg, px - 25, groundScreenY - 52, 50, 54);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = '#64748b';
+            ctx.strokeStyle = '#111';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(px - 15, groundScreenY - 38, 30, 38);
+            ctx.strokeRect(px - 15, groundScreenY - 38, 30, 38);
+          }
         } else if (pr.type === 'espresso') {
-          ctx.fillStyle = pr.cd <= 0 ? '#f97316' : '#64748b';
-          ctx.strokeStyle = '#111';
-          ctx.lineWidth = 3;
-          ctx.fillRect(px - 28, groundScreenY - 62, 56, 62);
-          ctx.strokeRect(px - 28, groundScreenY - 62, 56, 62);
-          ctx.fillStyle = '#ffe135';
+          if (pImg) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.34)';
+            ctx.beginPath(); ctx.ellipse(px, groundScreenY + 4, 42, 7, 0, 0, Math.PI * 2); ctx.fill();
+            if (pr.cd > 0) ctx.globalAlpha = 0.55;
+            ctx.drawImage(pImg, px - 48, groundScreenY - 94, 96, 98);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = pr.cd <= 0 ? '#f97316' : '#64748b';
+            ctx.strokeStyle = '#111';
+            ctx.lineWidth = 3;
+            ctx.fillRect(px - 28, groundScreenY - 62, 56, 62);
+            ctx.strokeRect(px - 28, groundScreenY - 62, 56, 62);
+          }
+          ctx.fillStyle = pr.cd <= 0 ? '#ffe135' : '#cbd5e1';
           ctx.font = 'bold 11px "Courier New", monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(pr.cd <= 0 ? '☕ ESPRESSO' : `${Math.ceil(pr.cd)}s`, px, groundScreenY - 70);
+          ctx.fillText(pr.cd <= 0 ? '☕ ESPRESSO' : `${Math.ceil(pr.cd)}s`, px, groundScreenY - 98);
           ctx.textAlign = 'left';
         }
       }
