@@ -18,7 +18,7 @@
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WX+AlVdWoQgZtsy+rBP3k76EDyhXl78iKv67yA51Fc8='; style-src 'self' 'sha256-TJ2xx5F3InLjuo8XPJ9HuqscCqzsySLd6zlIJn2l0xo='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WX+AlVdWoQgZtsy+rBP3k76EDyhXl78iKv67yA51Fc8='; style-src 'self' 'sha256-n5c7vBL04S5XcL4t/LJTCfMC2p8t1WMOsc3NYAvq5l0='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -473,12 +473,12 @@ canvas#gameCanvas {
   -webkit-backdrop-filter: blur(8px);
 }
 #startModal {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.44) 0%, rgba(10, 12, 24, 0.80) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(10, 14, 26, 0.24) 0%, rgba(8, 10, 20, 0.62) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 #pauseModal {
-  background: rgba(10, 14, 26, 0.50);
+  background: rgba(10, 14, 26, 0.46);
   backdrop-filter: blur(9px);
   -webkit-backdrop-filter: blur(9px);
 }
@@ -493,6 +493,88 @@ canvas#gameCanvas {
   overflow-y: auto;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), 5px 5px 0 #111111;
   animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#startModal .modal-card,
+#pauseModal .modal-card,
+#bootSplash .boot-card {
+  background: linear-gradient(165deg, rgba(16, 22, 38, 0.88), rgba(9, 13, 24, 0.94));
+  color: #f8fafc;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2.5px solid rgba(251, 146, 60, 0.65);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 24px rgba(244, 63, 94, 0.18);
+}
+#startModal .modal-card.halftone-bg,
+#pauseModal .modal-card.halftone-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(165deg, rgba(16, 22, 38, 0.88), rgba(9, 13, 24, 0.94));
+  background-size: 10px 10px, 100% 100%;
+}
+#startModal .hi-score-label { color: #fde047; }
+#startModal .pick-label { color: #cbd5e1; }
+#startModal .meta-note { color: #94a3b8; }
+#startModal .title-sub { color: #fda4af; }
+#startModal .pitch-box,
+#pauseModal .pitch-box {
+  background: rgba(15, 23, 42, 0.82);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.38);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+#startModal .mode-btn {
+  background: rgba(30, 41, 59, 0.86);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.36);
+}
+#startModal .mode-btn.mode-active {
+  background: linear-gradient(180deg, #fde047, #f59e0b);
+  color: #111827;
+  border-color: #111111;
+}
+#startModal .fighter-card {
+  background: rgba(30, 41, 59, 0.88);
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.34);
+}
+#startModal .fighter-card.fighter-active {
+  background: #fef08a;
+  color: #111827;
+  border-color: #111111;
+}
+#startModal .cta-row {
+  background: linear-gradient(180deg, rgba(12, 18, 32, 0.82), rgba(9, 13, 24, 0.96));
+  border-top: 1px solid rgba(251, 146, 60, 0.25);
+  margin: 12px -26px -6px;
+  padding: 10px 26px 8px;
+}
+#pauseModal .secondary-cta {
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.4);
+}
+.hero-banner {
+  width: 100%;
+  height: 148px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0 8px;
+  position: relative;
+  border-color: rgba(251, 146, 60, 0.65);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+.hero-banner img,
+.boot-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.boot-hero {
+  width: 100%;
+  height: 112px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  border-color: rgba(251, 146, 60, 0.55);
 }
 @keyframes modalPop {
   from { transform: translateY(14px) scale(0.98); opacity: 0; }
@@ -737,7 +819,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.52) 0%, rgba(10, 12, 24, 0.84) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(10, 14, 26, 0.26) 0%, rgba(8, 10, 20, 0.66) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
   transition: opacity 0.28s ease;
 }
 .boot-splash.boot-hide { opacity: 0; pointer-events: none; }
@@ -939,6 +1021,7 @@ button:focus-visible {
 
   <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
     <div class="boot-card comic-border">
+      <div class="boot-hero comic-border-sm"><img src="assets/start_hero.jpg" alt="" /></div>
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
@@ -1098,36 +1181,7 @@ button:focus-visible {
       </div>
 
       <h1 class="title-logo font-arcade text-outline">STREET GRUDGE</h1>
-      <svg class="title-skyline" viewBox="0 0 360 40" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        <g fill="#111111">
-          <rect x="6" y="22" width="26" height="18"/>
-          <rect x="36" y="8" width="16" height="32"/>
-          <rect x="56" y="18" width="32" height="22"/>
-          <rect x="92" y="4" width="14" height="36"/>
-          <rect x="110" y="16" width="38" height="24"/>
-          <rect x="152" y="6" width="18" height="34"/>
-          <rect x="174" y="14" width="28" height="26"/>
-          <rect x="206" y="10" width="16" height="30"/>
-          <rect x="226" y="18" width="34" height="22"/>
-          <rect x="264" y="12" width="14" height="28"/>
-          <rect x="282" y="20" width="36" height="20"/>
-          <rect x="322" y="14" width="28" height="26"/>
-        </g>
-        <g fill="#ffe135">
-          <rect x="40" y="14" width="4" height="4"/>
-          <rect x="46" y="14" width="4" height="4"/>
-          <rect x="40" y="20" width="4" height="4"/>
-          <rect x="96" y="12" width="4" height="4"/>
-          <rect x="96" y="18" width="4" height="4"/>
-          <rect x="158" y="12" width="4" height="4"/>
-          <rect x="164" y="12" width="4" height="4"/>
-          <rect x="158" y="18" width="4" height="4"/>
-          <rect x="210" y="16" width="4" height="4"/>
-          <rect x="268" y="18" width="4" height="4"/>
-        </g>
-        <rect x="94" y="0" width="10" height="5" fill="#ef4444"/>
-        <rect x="156" y="2" width="10" height="4" fill="#38bdf8"/>
-      </svg>
+      <div class="hero-banner comic-border-sm"><img src="assets/start_hero.jpg" alt="Street Grudge nocturnal alley artwork" /></div>
       <p id="startSubtitle" class="title-sub font-arcade"></p>
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
