@@ -542,6 +542,30 @@ canvas#gameCanvas {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), 5px 5px 0 #111111;
   animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.round-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+.round-pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(248, 250, 252, 0.72);
+  background: rgba(15, 23, 42, 0.65);
+  box-sizing: border-box;
+}
+.round-pip.won-p1 {
+  background: #38bdf8;
+  border-color: #e0f2fe;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.75);
+}
+.round-pip.won-p2 {
+  background: #fde047;
+  border-color: #fef9c3;
+  box-shadow: 0 0 6px rgba(253, 224, 71, 0.75);
+}
 .arena-bar {
   display: flex;
   align-items: center;

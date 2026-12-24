@@ -18,46 +18,70 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=13',
-    ryo: 'assets/fighter_kerem.png?v=13',
-    demir: 'assets/fighter_demir.png?v=13',
-    brutus: 'assets/fighter_demir.png?v=13',
-    zeynep: 'assets/fighter_zeynep.png?v=13',
-    chun: 'assets/fighter_zeynep.png?v=13',
-    kadir: 'assets/fighter_kadir.png?v=13',
-    kenji: 'assets/fighter_kadir.png?v=13',
-    dorado: 'assets/fighter_kadir.png?v=13',
-    selin: 'assets/fighter_selin.png?v=13',
-    bison: 'assets/fighter_selin.png?v=13',
-    boss_tarik: 'assets/fighter_tarik.png?v=13'
+    kerem: 'assets/fighter_kerem.png?v=14',
+    ryo: 'assets/fighter_kerem.png?v=14',
+    demir: 'assets/fighter_demir.png?v=14',
+    brutus: 'assets/fighter_demir.png?v=14',
+    zeynep: 'assets/fighter_zeynep.png?v=14',
+    chun: 'assets/fighter_zeynep.png?v=14',
+    kadir: 'assets/fighter_kadir.png?v=14',
+    kenji: 'assets/fighter_kadir.png?v=14',
+    dorado: 'assets/fighter_kadir.png?v=14',
+    selin: 'assets/fighter_selin.png?v=14',
+    bison: 'assets/fighter_selin.png?v=14',
+    boss_tarik: 'assets/fighter_tarik.png?v=14'
   });
-  SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
-    zeynep: 'assets/fighter_zeynep_punch.png?v=13',
-    chun: 'assets/fighter_zeynep_punch.png?v=13',
-    selin: 'assets/fighter_selin_punch.png?v=13',
-    bison: 'assets/fighter_selin_punch.png?v=13'
+  SG.FIGHTER_ACTION_SPRITE_MAP = Object.freeze({
+    zeynep: Object.freeze({
+      punch: 'assets/fighter_zeynep_punch.png?v=14',
+      kick: 'assets/fighter_zeynep_kick.png?v=14',
+      block: 'assets/fighter_zeynep_block.png?v=14',
+      hit: 'assets/fighter_zeynep_hit.png?v=14',
+      ko: 'assets/fighter_zeynep_ko.png?v=14'
+    }),
+    selin: Object.freeze({
+      punch: 'assets/fighter_selin_punch.png?v=14',
+      kick: 'assets/fighter_selin_kick.png?v=14',
+      block: 'assets/fighter_selin_block.png?v=14',
+      hit: 'assets/fighter_selin_hit.png?v=14',
+      ko: 'assets/fighter_selin_ko.png?v=14'
+    })
   });
-  SG.FIGHTER_PUNCH_SPRITES = {};
-  SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
-    const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_PUNCH_SPRITE_MAP[key];
+  SG.FIGHTER_ACTION_SPRITES = {};
+  SG.getFighterActionSprite = function getFighterActionSprite(id, action) {
+    let key = String(id || '').toLowerCase();
+    if (key === 'chun') key = 'zeynep';
+    else if (key === 'bison') key = 'selin';
+    const act = String(action || '').toLowerCase();
+    const map = SG.FIGHTER_ACTION_SPRITE_MAP[key];
+    const src = map && map[act];
     if (!src) return null;
-    if (!SG.FIGHTER_PUNCH_SPRITES[src] && typeof Image === 'function') {
+    if (!SG.FIGHTER_ACTION_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
       img.onload = () => { img._ready = img.naturalWidth > 0; };
       img.onerror = () => { img._ready = false; };
       img.src = src;
-      SG.FIGHTER_PUNCH_SPRITES[src] = img;
+      SG.FIGHTER_ACTION_SPRITES[src] = img;
     }
-    const found = SG.FIGHTER_PUNCH_SPRITES[src];
+    const found = SG.FIGHTER_ACTION_SPRITES[src];
     return found && found._ready ? found : null;
+  };
+  SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
+    zeynep: 'assets/fighter_zeynep_punch.png?v=14',
+    chun: 'assets/fighter_zeynep_punch.png?v=14',
+    selin: 'assets/fighter_selin_punch.png?v=14',
+    bison: 'assets/fighter_selin_punch.png?v=14'
+  });
+  SG.FIGHTER_PUNCH_SPRITES = {};
+  SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
+    return SG.getFighterActionSprite(id, 'punch');
   };
 
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=13';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=14';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -72,9 +96,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=13',
-    1: 'assets/stage_street.jpg?v=13',
-    2: 'assets/stage_skybridge.jpg?v=13'
+    0: 'assets/stage_subway.jpg?v=14',
+    1: 'assets/stage_street.jpg?v=14',
+    2: 'assets/stage_skybridge.jpg?v=14'
   });
   SG.ARENAS = Object.freeze([
     Object.freeze({ floor: 1, id: 'street', labelEn: 'MAIN STREET', labelTr: 'ANA CADDE' }),
@@ -98,9 +122,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=13',
-    trash: 'assets/prop_trash.png?v=13',
-    espresso: 'assets/prop_espresso.png?v=13'
+    hydrant: 'assets/prop_hydrant.png?v=14',
+    trash: 'assets/prop_trash.png?v=14',
+    espresso: 'assets/prop_espresso.png?v=14'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -572,6 +596,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       boothLeaderboardTitle: "TODAY'S BOOTH LEADERBOARD",
       boothKingLabel: 'WINNER STAYS',
       boothSaveBtn: 'SAVE TO BOARD',
+      roundLabel: 'ROUND',
+      finalRoundLabel: 'FINAL ROUND',
+      rageBreakBanner: 'RAGE BREAK!!',
       boothDrawTitle: 'TIME UP — DRAW!',
       boothDrawQuote: 'Dead heat at the buzzer. Next challenger up!',
       distractionLines: [
@@ -751,6 +778,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       boothLeaderboardTitle: 'GÜNÜN STANT LİDERLERİ',
       boothKingLabel: 'KAZANAN KALIR',
       boothSaveBtn: 'SKORU KAYDET',
+      roundLabel: 'TUR',
+      finalRoundLabel: 'FİNAL TURU',
+      rageBreakBanner: 'ÖFKE PATLAMASI!!',
       boothDrawTitle: 'SÜRE DOLDU — BERABERE!',
       boothDrawQuote: 'İki dövüşçü de eşit kaldı. Sıradaki meydan okuyan gelsin!',
       distractionLines: [
