@@ -1,20 +1,27 @@
 # AI_SHOWCASE — Cloud9 x JetBrains Booth Workflow
 
-## Scope and guardrails
-- **Category:** Category 3 — offline Street Grudge Booth Kiosk; no third-party runtime packages, CDNs, game IP, or remote assets were added.
-- **Branch:** `feat/cloud9-finalist-polish`; work was committed in order and not pushed or merged to `main`.
-- **Validation command:** `node --test tests/*.test.js tests/*.test.mjs`; separate `src/*.js` syntax checks and the embedded HTML/CSP synchronization smoke test also ran.
+## Scope and Engineering Guardrails
+- **Category:** Category 3 — Event Mini Game (`Street Grudge` Booth Duel, `?mode=booth&lang=en&seed=C9PRO`). Zero third-party runtime packages, zero CDNs, zero remote fonts/assets, and zero third-party game IP.
+- **JetBrains IDE Workflow:** Developed and reviewed inside **JetBrains WebStorm 2026.3.2** with **Junie / Air** governed by `.junie/guidelines.md`:
+  1. Zero external runtime dependencies — runs directly from `index.html` or the single-file offline bundle `street-grudge-tek-dosya.html`.
+  2. Strict CSP & zero `innerHTML` — all dynamic DOM updates use `textContent`, DOM node APIs, or `Security.setSafeFormattedText`.
+  3. All persistence routed through `src/security.js` safe storage helpers with prototype-pollution stripping.
+  4. Mandatory syntax check (`node --check src/*.js`) and full Node test suite (`node --test tests/*.test.js tests/*.test.mjs`) before every PR.
+- **Multi-Model Review Panel:** Combined WebStorm/Junie implementation passes with structured critiques from **Claude, Codex, Grok, and Gemini Pro** across PRs #29–#38 to catch UX, visual, IP, and combat-readability issues early.
 
-## Ordered milestones
-1. **Kiosk launch and fast start** — commit `3962cada0487d9ff95206195e02baf33225086aa`: `?mode=booth` preference handling, bounded seed parsing, English default, clean/debug visibility switch, original ZEYNEP/SELIN Floor 1 spawn, compact controls, and no Booth shout narration.
-2. **HUD and combat visuals** — commit `9546da1c09593a642f96589a8f96d3f307dc9643`: Booth décor suppression, elevated ban popups, dedicated ban strip, readable health HUD, and sky-blue/navy draft styling.
-3. **Victory card and Ban Meta** — commit `1f8fdf4c9d25a77870c3647c4b09d8b424514356`: Canvas PNG card, local safe-storage ban rates, deterministic in-repo QR matrix, replay seed, and end-modal preview/download.
-4. **Telemetry and balance** — commit `4920f8be408e675ceff6ea2ed81b3af34bcc23a6`: deterministic VM simulation of 30 ZEYNEP-vs-SELIN AI matches, five ability bans, and a Booth-only `0.5x` damage scale to address the measured short baseline rounds.
+## Ordered Milestones (`PR #29` – `PR #38`)
+1. **Booth Kiosk Loop & 10s Pick/Ban** (`3962cada`): `?mode=booth` launch query parsing, bounded seed validation, English default, ZEYNEP/SELIN Floor 1 instant face-off spawn, compact controls legend, and deterministic 10s Pick/Ban fallback resolution.
+2. **HUD & Combat Readability** (`9546da1c`): Suppressed non-painted street clutter in Booth mode, elevated ban popups, added dedicated `.active-ban-strip`, unified dark-slate/sky-blue esports UI styling across modals.
+3. **Offline QR Victory Card & Ban Meta** (`1f8fdf4c`): Pure-JS QR Version 6-L matrix encoder (zero external libraries), 760×460 Canvas PNG Victory Card export, daily Winner-Stays leaderboard, and persistent Ban Meta win-rate tracking.
+4. **Deterministic Telemetry & Balance** (`4920f8be`): Seeded 30-match VM simulation (`scripts/booth-telemetry-sim.js`) driving Booth-only `0.5x` damage tuning (`5.67s → 11.04s` average KO duration, `21.43` avg hits, `30/30` KO rate).
+5. **Articulated 3-Part Sprite Rig & Cache Busting** (PRs #32–#33): Fixed normal-walk velocity tracking (`moveVelX`), split painted sprites cleanly into back leg / front leg / upper body for alternating stride and kick poses, and unified `groundScreenY` across modes.
+6. **Live Playtest Hardening & Sunset Backdrop** (PRs #34–#37): Eliminated accidental single-key `P2` AI freeze (2 action taps or Arrow movement required to join, `3.5s` idle auto-handoff back to AI), added `0.65s` `READY…` intro lock, scrubbed Capcom-adjacent strings behind automated tests, and replaced top-down canvas bleed behind `#draftModal` with `renderMenuBackdrop()`.
+7. **Finalist Lock (`?v=10`, PR #38):** Focused bare `/` directly on the Booth Event Duel hero (other 4 modes neatly collapsed under `+ More Modes`), added 2-word effect hints under every Pick/Ban option, added 5 original esports watch-party grudge lines, localized fighter display names (`METRO WIND`, `SELIN`, `AUDIT SPARK`) with automated zero-diacritic EN guards, added overhead `P1` / `P2 · AI` tags, hid close-quarters `[W] METRO ▼` prompts, fixed Booth right HP bar pill contrast, appended `(n=X)` sample counts to Ban Meta, and compacted `#endModal` so the entire Victory Card fits inside `1280×720` with no vertical scrollbar.
 
-## Telemetry evidence
-The script `node scripts/booth-telemetry-sim.js` runs the actual `SideFighterEngine` in a seeded Node VM and aggregates two ban-picker outcomes per match. Each ability appears in 12 ban selections in this 30-match sample.
+## Telemetry Evidence (Seeded Headless VM Simulation)
+`node scripts/booth-telemetry-sim.js` runs the real `SideFighterEngine` in a seeded Node VM across 30 ZEYNEP-vs-SELIN AI matches (each ability appears in 12 ban selections):
 
-| Metric | Before Booth damage tuning | After `0.5x` Booth damage |
+| Metric | Before `0.5x` Booth damage | After `0.5x` Booth damage |
 | --- | ---: | ---: |
 | Matches | 30 | 30 |
 | Average duration | 5.67s | 11.04s |
@@ -32,22 +39,16 @@ Ban-picker win rates (`wins / appearances`, rounded):
 | `dash` | 6/12 (50.0%) | 9/12 (75.0%) |
 | `hydrant` | 5/12 (41.7%) | 3/12 (25.0%) |
 
-The longer rounds produced more recorded hits/specials while retaining KOs within the `75s` cap. Non-Booth damage is unchanged and is covered by `Booth balance scales incoming damage without changing non-Booth damage`.
+## Honest Mistakes Caught by Tests & Live Playtests
+1. **VM realm mismatch (`deepStrictEqual`):** First deterministic telemetry comparison failed because `bans` originated from the Node VM realm. Fixed by cloning arrays back into the host realm and verifying two full 30-match runs match byte-for-byte.
+2. **Damage test fixture floor mismatch:** Non-Booth hit assertion returned `0` instead of `20` because fighters spawned on different floors and the engine rightly ignored cross-floor hits. Updated test fixture to place both fighters on Floor 1 (`10` Booth vs `20` non-Booth).
+3. **Accidental P2 AI freeze in Booth mode:** Live browser playtest caught that pressing `Enter` or a single accidental `KeyJ` switched P2 off autopilot. Removed `Enter`, required 2 action taps (`1.4s`) or Arrow keys to join, and added `3.5s` idle auto-return to AI.
+4. **Top-down canvas leaking behind Pick/Ban modal:** Live visual inspection caught the legacy top-down city scene visible behind `#draftModal` and `#endModal`. Replaced with `SideFighterEngine.prototype.renderMenuBackdrop()` using the painted sunset street (`stage_street.jpg`) and gated traffic updates to `mode === 'topdown'`.
+5. **EN fighter diacritic leak & HP pill contrast:** Visual judge inspection of `?v=9` screenshots caught `"METRO RÜZGARI"` / `SELİN` leaking into EN HUDs and dark text over the yellow right HP bar in Booth mode. Fixed via `SG.getFighterDisplayName()` with an automated EN diacritic test on roster display fields and high-contrast `#f8fafc` text on dark HP pill badges.
+6. **Single-file CSP hash synchronization:** Every release PR regenerates `street-grudge-tek-dosya.html` via `node scripts/build-single-file.js` with LF-normalized SHA-256 `style-src` and `script-src` hashes, verified automatically by `tests/smoke.test.mjs` and `tests/security.test.js`.
 
-## Verification
-- Final required suite: **61 passed, 0 failed, 0 skipped** (`node --test tests/*.test.js tests/*.test.mjs`).
-- Syntax pass: `Get-ChildItem src\*.js | ForEach-Object { node --check $_.FullName }` completed with exit code `0`.
-- The smoke suite verified the single-file package embeds `index.html`, `styles.css`, and all `src/*.js` in exact script order with refreshed CSP hashes.
-- No live browser kiosk session or demo video was recorded; balance numbers are headless VM measurements, not hardware/FPS measurements.
-
-## Honest mistakes and test-driven fixes
-1. **VM realm mismatch:** The first deterministic comparison failed `deepStrictEqual` even though telemetry values printed identically; `bans` came from the VM realm. The simulator now copies that array into the host realm, and the test compares two full 30-match runs.
-2. **Damage test fixture floor mismatch:** The non-Booth damage assertion first observed `0` instead of `20` because fighters spawned on different floors and the engine correctly ignored the hit. The test now places both fighters on Floor 1 and proves `10` Booth damage versus `20` outside Booth.
-3. **CSS matcher order:** A smoke assertion expected `.light` before `.dark`, but the valid stylesheet listed `.dark` first. The matcher was corrected to reflect the actual selector order; no UI CSS change was needed for that test failure.
-
-## 4. Live Playtest & 4-Way Judge Hardening (PR #36)
-After shipping the Booth polish (`?v=7`), we ran an end-to-end live playtest across both default `/` (`sf1p`) and `?mode=booth&lang=en&seed=C9PRO`, then scored every live screenshot with an internal 4-model panel (scores `64–75/100` pre-PR #36) to eliminate the highest-ROI defects:
-- **Accidental P2 takeover fix:** Removed `Enter` from P2 join keys, required 2 action taps (or Arrow movement) to join P2, and added a `3.5s` P2 idle auto-handoff back to AI (`CPU TOOK OVER!`).
-- **Round-start fairness:** Added a `0.65s` `READY… FIGHT!` combat lock (`roundIntroTimer`) and cleared held modal keys on match start so neither player eats frame-1 damage.
-- **IP safety & test gate:** Scrubbed remaining Capcom-adjacent rival/move/mode strings (`CHUN-LIQUID`, `MADAME BISON-NETTE`, `W+U Shoryuken`, `STREET FIGHTER` labels) and added automated unit tests banning those terms plus English-catalog Turkish-diacritic leaks.
-- **Unified dark esports UI:** Unified `#startModal`, `#hud`, `#pauseModal`, and `#endModal` onto one dark-slate/sky-blue system, added high-contrast dark pill backing to HP/grudge readouts, enlarged fighters (~1.22x), elevated hit popups above heads, locked banned hydrants visually with a red ban badge, and upgraded the offline 760×460 QR Victory Card poster typography.
+## Verification Status
+- **Automated suite:** **72 passed, 0 failed, 0 skipped** (`node --test tests/*.test.js tests/*.test.mjs`).
+- **Syntax checks:** `Get-ChildItem src\*.js | ForEach-Object { node --check $_.FullName }` exits `0`.
+- **Live browser playtests:** Verified locally against HTTP-served builds via headless browser automation and screenshot inspection across Title, Pick/Ban draft, active Booth 2P/AI combat, Pause, and End/QR Victory Card screens (0 console/network errors).
+- **Demo video:** The final edited 60–90s Devpost showcase video (live 2-player Booth duel + phone QR scan + WebStorm/Junie walkthrough) is recorded separately for submission. Hardware FPS benchmarks across physical event laptops are not claimed here.

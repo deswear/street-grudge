@@ -131,10 +131,14 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     createSideFighter(tpl, playerNum, x, floor, facing) {
+      const enFull = tpl.nameEn || tpl.name;
+      const enShort = tpl.shortEn || tpl.short || enFull.slice(0, 4);
       return {
         id: tpl.id,
         name: playerNum === 1 ? tpl.name : (playerNum === 2 ? `P2 ${tpl.short || tpl.name}` : tpl.name),
+        nameEn: playerNum === 1 ? enFull : (playerNum === 2 ? `P2 ${enShort}` : enFull),
         short: tpl.short || tpl.name.slice(0, 4),
+        shortEn: enShort,
         playerNum, // 1 = P1, 2 = P2, 0 = AI
         isPlayer: playerNum > 0,
         isBoss: !!tpl.isBoss,
@@ -1540,8 +1544,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      // Subtle floor-level transit threshold + proximity-only prompt below sidewalk (hidden in Booth mode)
-      if (!this.boothMode) {
+      // Subtle floor-level transit threshold + proximity-only prompt below sidewalk (hidden in Booth mode & close 1v1 duels)
+      if (!this.boothMode && (!this.merged || Math.abs(this.p1.x - this.p2.x) > 420)) {
         for (const c of this.connectors) {
           if (c.from !== floor && c.to !== floor) continue;
           const cx = vx + vw / 2 + (c.x - camX) + sx;
@@ -1890,6 +1894,42 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.restore();
         }
         ctx.restore();
+
+        // Crisp overhead fighter identity badge (unflipped)
+        if (!f.ko) {
+          const badgeText = f.playerNum === 1
+            ? 'P1'
+            : (this.is2P && this.p2HumanJoined ? 'P2' : ((this.boothMode || this.is2P) ? 'P2 · AI' : 'CPU'));
+          const badgeColor = f.playerNum === 1 ? '#38bdf8' : '#facc15';
+          const tagY = fy - (f.isBoss ? 156 : 142);
+          ctx.save();
+          ctx.font = 'bold 10px "Trebuchet MS", "Segoe UI", sans-serif';
+          const tw = ctx.measureText(badgeText).width;
+          const pw = Math.max(24, tw + 10);
+          const ph = 16;
+          const px = sx - pw / 2;
+          ctx.fillStyle = 'rgba(11, 18, 32, 0.84)';
+          ctx.strokeStyle = badgeColor;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(px, tagY - ph, pw, ph, 4);
+          else ctx.rect(px, tagY - ph, pw, ph);
+          ctx.fill();
+          ctx.stroke();
+          // Tiny downward pointer triangle
+          ctx.fillStyle = badgeColor;
+          ctx.beginPath();
+          ctx.moveTo(sx - 3.5, tagY);
+          ctx.lineTo(sx + 3.5, tagY);
+          ctx.lineTo(sx, tagY + 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeText, sx, tagY - ph / 2 + 0.5);
+          ctx.restore();
+        }
 
         // Speech bubble (unflipped, hidden in Booth mode!)
         if (!this.boothMode && f.speechTimer > 0 && f.speech) {

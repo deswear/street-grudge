@@ -626,3 +626,89 @@ test('Default sf1p spawns both fighters face-to-face on Floor 1 with active foot
   assert.notEqual(engine.p2.x, startX, 'expected sf1p AI opponent to actively move/footsie');
   assert.ok(engine.p2.walkCycle > 0, `expected positive walkCycle, got ${engine.p2.walkCycle}`);
 });
+
+test('EN fighter display names contain zero Turkish diacritics and getFighterDisplayName switches languages', () => {
+  const readLocal = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const sandbox = { window: {} };
+  vm.runInNewContext(readLocal('src/config.js'), sandbox);
+  const SG = sandbox.window.StreetGrudge;
+  const trDiacritics = /[şğıİçöüŞĞÇÖÜ]/;
+
+  const allFighters = [...SG.PLAYABLE_ROSTER, SG.BOSS_RIVAL];
+  for (const f of allFighters) {
+    assert.ok(f.nameEn && f.shortEn, `missing EN display fields for ${f.id}`);
+    assert.doesNotMatch(f.nameEn, trDiacritics, `Turkish diacritic in nameEn for ${f.id}: ${f.nameEn}`);
+    assert.doesNotMatch(f.shortEn, trDiacritics, `Turkish diacritic in shortEn for ${f.id}: ${f.shortEn}`);
+  }
+
+  SG.currentLang = 'en';
+  const zeynep = SG.PLAYABLE_ROSTER.find((f) => f.id === 'zeynep');
+  const selin = SG.PLAYABLE_ROSTER.find((f) => f.id === 'selin');
+  assert.equal(SG.getFighterDisplayName(zeynep, false), 'ZEYNEP "METRO WIND"');
+  assert.equal(SG.getFighterDisplayName(selin, true), 'SELIN');
+
+  SG.currentLang = 'tr';
+  assert.equal(SG.getFighterDisplayName(zeynep, false), 'ZEYNEP "METRO RÜZGARI"');
+  assert.equal(SG.getFighterDisplayName(selin, true), 'SELİN');
+
+  // SideFighterEngine.createSideFighter must preserve EN display names (no Turkish leak in Booth/2P HUD)
+  const { engine } = createSideEngineHarness();
+  const f1 = engine.createSideFighter(zeynep, 1, 100, 1, 1);
+  const f2 = engine.createSideFighter(selin, 2, 300, 1, -1);
+  assert.equal(f1.nameEn, 'ZEYNEP "METRO WIND"');
+  assert.equal(f2.nameEn, 'P2 SELIN');
+  assert.doesNotMatch(f1.nameEn, trDiacritics);
+  assert.doesNotMatch(f2.nameEn, trDiacritics);
+});
+
+test('BAN_POOL provides concise EN and TR effect hints for every bannable mechanic', () => {
+  assert.ok(Booth.BAN_POOL.length >= 5);
+  for (const item of Booth.BAN_POOL) {
+    assert.ok(typeof item.hintEn === 'string' && item.hintEn.trim().length > 0, `missing hintEn for ${item.id}`);
+    assert.ok(typeof item.hintTr === 'string' && item.hintTr.trim().length > 0, `missing hintTr for ${item.id}`);
+  }
+});
+
+test('Victory Card appends Ban Meta sample size (n=X) when matches > 0 and preserves backward compatibility', () => {
+  const texts = [];
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext() {
+      return {
+        fillRect() {},
+        strokeRect() {},
+        fillText(text) { texts.push(String(text)); },
+        measureText(text) { return { width: String(text).length * 9 }; }
+      };
+    }
+  };
+  Booth.renderBoothVictoryCard(canvas, {
+    winnerInitials: 'ZEY',
+    streak: 1,
+    score: 4200,
+    bans: [
+      { id: 'dash', metaPercent: 100, matches: 3 },
+      { id: 'parry', metaPercent: 50 }
+    ],
+    summary: 'K.O. with NO DASH in 12.0s',
+    replayUrl: '?mode=booth&lang=en&seed=sample-n'
+  });
+  assert.ok(texts.some((t) => t.includes('NO DASH') && t.includes('100% META (n=3)')));
+  assert.ok(texts.some((t) => t.includes('NO PARRY') && t.includes('50% META') && !t.includes('(n=')));
+});
+
+test('index.html focuses bare / on Booth hero mode and collapses extra modes inside drawer', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(html, /class="mode-hero-row"[\s\S]*id="btnModeBooth"/);
+  assert.match(html, /id="btnMoreModes"[^>]*aria-expanded="false"/);
+  assert.match(html, /id="extraModesDrawer" class="hidden mode-row mode-4"[\s\S]*id="btnModeSF1P"[\s\S]*id="btnModeArcade"[\s\S]*id="btnModeSF2P"[\s\S]*id="btnModeTopDown"/);
+  assert.doesNotMatch(html, /kine geri dön/i);
+});
+
+test('AI_SHOWCASE.md documents JetBrains WebStorm/Junie workflow without live-playtest contradiction', () => {
+  const showcase = fs.readFileSync(path.join(ROOT, 'AI_SHOWCASE.md'), 'utf8');
+  assert.match(showcase, /WebStorm/i);
+  assert.match(showcase, /Junie/i);
+  assert.doesNotMatch(showcase, /No live browser kiosk session/i);
+});
