@@ -25,11 +25,11 @@
   const QR_MAX_BYTES = 134;
 
   const BAN_POOL = Object.freeze([
-    Object.freeze({ id: 'special', labelTr: 'Özel Hareket', labelEn: 'Special Move' }),
-    Object.freeze({ id: 'super', labelTr: 'Ultra Süper', labelEn: 'Ultra Super' }),
-    Object.freeze({ id: 'parry', labelTr: 'Kusursuz Parry', labelEn: 'Perfect Parry' }),
-    Object.freeze({ id: 'dash', labelTr: 'Atılım (Dash)', labelEn: 'Quick Dash' }),
-    Object.freeze({ id: 'hydrant', labelTr: 'Yangın Musluğu', labelEn: 'Hydrant Geyser' })
+    Object.freeze({ id: 'special', labelTr: 'Özel Hareket', labelEn: 'Special Move', hintTr: 'Özel hareketi kilitler', hintEn: 'Blocks signature move' }),
+    Object.freeze({ id: 'super', labelTr: 'Ultra Süper', labelEn: 'Ultra Super', hintTr: '%100 Ultra bitiriciyi kilitler', hintEn: 'Locks 100% Ultra finisher' }),
+    Object.freeze({ id: 'parry', labelTr: 'Kusursuz Parry', labelEn: 'Perfect Parry', hintTr: '0.22sn karşı sersemletme yok', hintEn: 'No 0.22s counter-stun' }),
+    Object.freeze({ id: 'dash', labelTr: 'Atılım (Dash)', labelEn: 'Quick Dash', hintTr: 'Ani atılımı kaldırır', hintEn: 'Removes burst gap-close' }),
+    Object.freeze({ id: 'hydrant', labelTr: 'Yangın Musluğu', labelEn: 'Hydrant Geyser', hintTr: 'Su fışkırmasını kilitler', hintEn: 'Disables water air-juggle' })
   ]);
 
   const VALID_BAN_IDS = new Set(BAN_POOL.map((item) => item.id));
@@ -791,7 +791,10 @@
       const percent = ban && typeof ban === 'object' && Number.isFinite(ban.metaPercent)
         ? `${Math.round(clampNumber(ban.metaPercent, 0, 0, 100))}%`
         : 'N/A';
-      ctx.fillText(`NO ${String(id).toUpperCase()}  •  ${percent} META`, 36, 314 + index * 24, 420);
+      const sampleSuffix = ban && typeof ban === 'object' && Number.isFinite(ban.matches) && ban.matches > 0
+        ? ` (n=${Math.trunc(ban.matches)})`
+        : '';
+      ctx.fillText(`NO ${String(id).toUpperCase()}  •  ${percent} META${sampleSuffix}`, 36, 314 + index * 24, 420);
     });
     ctx.fillStyle = '#93c5fd';
     ctx.font = 'bold 16px "Courier New", monospace';

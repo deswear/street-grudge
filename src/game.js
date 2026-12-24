@@ -43,7 +43,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.sideEngine = new SG.SideFighterEngine(this);
 
       this.keys = Object.create(null);
-      this.mode = 'sf1p'; // Default to the requested 2-Screen Side-View Street Fighter Search!
+      this.mode = 'booth'; // Default to the focused Category 3 Event Booth Duel!
+      this.extraModesExpanded = false;
       this.selectedFighterIdx = 0;
       this.running = false;
       this.gameOver = false;
@@ -142,10 +143,19 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     applyTrustedPreferences() {
       try {
-        const settings = SEC.readSettings(SEC.getSafeStorage());
-        if (settings.lang === 'tr' || settings.lang === 'en') SG.currentLang = settings.lang;
-        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown' || settings.mode === 'arcade' || settings.mode === 'booth') {
-          this.mode = settings.mode;
+        const storage = SEC.getSafeStorage();
+        const hasSavedSettings = SEC.safeGetItem(storage, SEC.SETTINGS_KEY, null) !== null;
+        const settings = SEC.readSettings(storage);
+        if (hasSavedSettings) {
+          if (settings.lang === 'tr' || settings.lang === 'en') SG.currentLang = settings.lang;
+          if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown' || settings.mode === 'arcade' || settings.mode === 'booth') {
+            this.mode = settings.mode;
+          }
+        } else {
+          this.mode = 'booth';
+          if (typeof navigator !== 'undefined' && navigator && typeof navigator.language === 'string' && navigator.language.trim()) {
+            SG.currentLang = /^tr\b/i.test(navigator.language) ? 'tr' : 'en';
+          }
         }
         if (settings.fighter >= 0 && settings.fighter < SG.PLAYABLE_ROSTER.length) this.selectedFighterIdx = settings.fighter;
         this.sfx.muted = settings.muted === true;
@@ -191,14 +201,17 @@ window.StreetGrudge = window.StreetGrudge || {};
         const btn = document.createElement('button');
         btn.className = `fighter-card comic-border-sm ${idx === this.selectedFighterIdx ? 'fighter-active' : ''}`;
 
+        const displayShort = typeof SG.getFighterDisplayName === 'function'
+          ? SG.getFighterDisplayName(f, true)
+          : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=9';
-        portrait.alt = f.short;
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=10';
+        portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');
         nameEl.className = 'font-arcade fighter-name-lbl';
-        nameEl.textContent = f.short;
+        nameEl.textContent = displayShort;
 
         const roleEl = document.createElement('div');
         roleEl.className = 'font-pixel fighter-role-lbl';
@@ -296,6 +309,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown', true));
       const btnModeBooth = document.getElementById('btnModeBooth');
       if (btnModeBooth) btnModeBooth.addEventListener('click', () => this.selectMode('booth', true));
+      const btnMoreModes = document.getElementById('btnMoreModes');
+      if (btnMoreModes) btnMoreModes.addEventListener('click', () => this.toggleExtraModes());
       const btnDraftLock = document.getElementById('btnDraftLock');
       if (btnDraftLock) btnDraftLock.addEventListener('click', () => this.lockBoothDraft());
       const btnSaveBoothScore = document.getElementById('btnSaveBoothScore');
@@ -469,6 +484,37 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (hint) hint.textContent = t('pauseHint');
     }
 
+    toggleExtraModes(forceState) {
+      this.extraModesExpanded = typeof forceState === 'boolean' ? forceState : !this.extraModesExpanded;
+      const drawer = document.getElementById('extraModesDrawer');
+      const toggle = document.getElementById('btnMoreModes');
+      if (drawer) drawer.classList.toggle('hidden', !this.extraModesExpanded);
+      if (toggle) {
+        if (typeof toggle.setAttribute === 'function') toggle.setAttribute('aria-expanded', String(this.extraModesExpanded));
+        toggle.textContent = this.extraModesExpanded ? t('moreModesExpanded') : t('moreModesCollapsed');
+      }
+    }
+
+    syncStartModeCopy() {
+      const isBooth = this.mode === 'booth';
+      const setEl = (id, key, formatted) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (formatted) SEC.setSafeFormattedText(el, t(key));
+        else el.textContent = t(key);
+      };
+      setEl('startSubtitle', isBooth ? 'boothSubtitle' : 'subtitle', false);
+      setEl('startPitch', isBooth ? 'boothPitch' : 'pitch', true);
+      setEl('card1Title', isBooth ? 'boothCard1Title' : 'card1Title', false);
+      setEl('card1Body', isBooth ? 'boothCard1Body' : 'card1Body', true);
+      setEl('card2Title', isBooth ? 'boothCard2Title' : 'card2Title', false);
+      setEl('card2Body', isBooth ? 'boothCard2Body' : 'card2Body', true);
+      setEl('card3Title', isBooth ? 'boothCard3Title' : 'card3Title', false);
+      setEl('card3Body', isBooth ? 'boothCard3Body' : 'card3Body', true);
+      setEl('btnStartGame', isBooth ? 'boothStartBtn' : 'startBtn', false);
+      setEl('startMetaNote', isBooth ? 'boothMetaNote' : 'startMetaNote', false);
+    }
+
     selectMode(m, persist) {
       this.mode = m;
       this.idleSec = 0;
@@ -484,6 +530,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnModeTopDown').classList.toggle('mode-active', m === 'topdown');
       const btnBooth = document.getElementById('btnModeBooth');
       if (btnBooth) btnBooth.classList.toggle('mode-active', m === 'booth');
+      if (m !== 'booth') this.toggleExtraModes(true);
+      this.syncStartModeCopy();
       this.updateControlsLegend();
       if (persist) this.persistSettings();
     }
@@ -656,6 +704,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.updateSideHUD();
       }
       this.renderBoothLeaderboard();
+      this.toggleExtraModes(this.extraModesExpanded);
+      this.syncStartModeCopy();
       this.updateControlsLegend();
     }
 
@@ -2165,7 +2215,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       const p2 = this.sideEngine.p2;
       if (!p1 || !p2) return;
 
-      document.getElementById('p1Name').textContent = p1.name;
+      document.getElementById('p1Name').textContent = typeof SG.getFighterDisplayName === 'function'
+        ? SG.getFighterDisplayName(p1, false)
+        : p1.name;
       const hp1 = Math.max(0, (p1.hp / p1.maxHp) * 100);
       document.getElementById('p1HealthFill').style.width = `${hp1}%`;
       document.getElementById('p1HealthTrail').style.width = `${hp1}%`;
@@ -2200,7 +2252,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       // Right panel: P2 / AI Rival
-      document.getElementById('rivalName').textContent = p2.name;
+      document.getElementById('rivalName').textContent = typeof SG.getFighterDisplayName === 'function'
+        ? SG.getFighterDisplayName(p2, false)
+        : p2.name;
       const hp2 = Math.max(0, (p2.hp / p2.maxHp) * 100);
       document.getElementById('rivalHealthFill').style.width = `${hp2}%`;
       document.getElementById('rivalHealthTrail').style.width = `${hp2}%`;
@@ -2237,7 +2291,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     updateTopDownHUD() {
       const p = this.player;
-      document.getElementById('p1Name').textContent = p.name;
+      document.getElementById('p1Name').textContent = typeof SG.getFighterDisplayName === 'function'
+        ? SG.getFighterDisplayName(p, false)
+        : p.name;
       const hpPct = Math.max(0, (p.hp / p.maxHp) * 100);
       document.getElementById('p1HealthFill').style.width = `${hpPct}%`;
       document.getElementById('p1HealthTrail').style.width = `${hpPct}%`;
@@ -2262,7 +2318,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       const r = this.activeRival;
       document.getElementById('grudgeReasonHud').textContent = `${SG.currentLang === 'tr' ? 'KİN' : 'GRUDGE'}: ${this.grudgeReason}`;
       if (r && !r.ko) {
-        document.getElementById('rivalName').textContent = r.name;
+        document.getElementById('rivalName').textContent = typeof SG.getFighterDisplayName === 'function'
+          ? SG.getFighterDisplayName(r, false)
+          : r.name;
         const rPct = (r.hp / r.maxHp) * 100;
         document.getElementById('rivalHealthFill').style.width = `${rPct}%`;
         document.getElementById('rivalHealthTrail').style.width = `${rPct}%`;
@@ -2448,13 +2506,21 @@ window.StreetGrudge = window.StreetGrudge || {};
           btn.className = `draft-btn font-pixel${pickedByThis ? (actor === 1 ? ' draft-picked-p1' : ' draft-picked-p2') : ''}`;
           btn.disabled = this.draftSession.locked || pickedByOther;
 
+          const labelGroup = document.createElement('span');
+          labelGroup.className = 'draft-label-group';
           const nameSpan = document.createElement('span');
+          nameSpan.className = 'draft-name';
           nameSpan.textContent = SG.currentLang === 'tr' ? item.labelTr : item.labelEn;
+          const hintSpan = document.createElement('span');
+          hintSpan.className = 'draft-hint';
+          hintSpan.textContent = SG.currentLang === 'tr' ? item.hintTr : item.hintEn;
+          labelGroup.append(nameSpan, hintSpan);
+
           const keySpan = document.createElement('span');
           keySpan.className = 'keycap';
           keySpan.textContent = keyLabels[idx];
 
-          btn.append(nameSpan, keySpan);
+          btn.append(labelGroup, keySpan);
           btn.addEventListener('click', () => {
             if (!this.draftSession || this.draftSession.locked) return;
             SG.Booth.applyBan(this.draftSession, actor, item.id);
@@ -2618,7 +2684,11 @@ window.StreetGrudge = window.StreetGrudge || {};
         : [];
       const storage = SEC.getSafeStorage();
       const meta = SG.Booth.readBanMeta(storage);
-      const cardBans = bans.map((id) => ({ id, metaPercent: SG.Booth.getBanMetaPercent(meta, id) }));
+      const cardBans = bans.map((id) => ({
+        id,
+        metaPercent: SG.Booth.getBanMetaPercent(meta, id),
+        matches: (meta[id] && Number.isFinite(meta[id].matches)) ? meta[id].matches : 0
+      }));
       const durationSec = this.lastTelemetrySummary ? this.lastTelemetrySummary.durationSec : 0;
       const reason = this.lastTelemetrySummary ? this.lastTelemetrySummary.reason : 'ko';
       const summary = SG.Booth.createBoothVictorySummary({

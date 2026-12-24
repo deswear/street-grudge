@@ -18,23 +18,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=9',
-    ryo: 'assets/fighter_kerem.png?v=9',
-    demir: 'assets/fighter_demir.png?v=9',
-    brutus: 'assets/fighter_demir.png?v=9',
-    zeynep: 'assets/fighter_zeynep.png?v=9',
-    chun: 'assets/fighter_zeynep.png?v=9',
-    kadir: 'assets/fighter_kadir.png?v=9',
-    kenji: 'assets/fighter_kadir.png?v=9',
-    dorado: 'assets/fighter_kadir.png?v=9',
-    selin: 'assets/fighter_selin.png?v=9',
-    bison: 'assets/fighter_selin.png?v=9',
-    boss_tarik: 'assets/fighter_tarik.png?v=9'
+    kerem: 'assets/fighter_kerem.png?v=10',
+    ryo: 'assets/fighter_kerem.png?v=10',
+    demir: 'assets/fighter_demir.png?v=10',
+    brutus: 'assets/fighter_demir.png?v=10',
+    zeynep: 'assets/fighter_zeynep.png?v=10',
+    chun: 'assets/fighter_zeynep.png?v=10',
+    kadir: 'assets/fighter_kadir.png?v=10',
+    kenji: 'assets/fighter_kadir.png?v=10',
+    dorado: 'assets/fighter_kadir.png?v=10',
+    selin: 'assets/fighter_selin.png?v=10',
+    bison: 'assets/fighter_selin.png?v=10',
+    boss_tarik: 'assets/fighter_tarik.png?v=10'
   });
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=9';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=10';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -49,9 +49,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=9',
-    1: 'assets/stage_street.jpg?v=9',
-    2: 'assets/stage_skybridge.jpg?v=9'
+    0: 'assets/stage_subway.jpg?v=10',
+    1: 'assets/stage_street.jpg?v=10',
+    2: 'assets/stage_skybridge.jpg?v=10'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -70,9 +70,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=9',
-    trash: 'assets/prop_trash.png?v=9',
-    espresso: 'assets/prop_espresso.png?v=9'
+    hydrant: 'assets/prop_hydrant.png?v=10',
+    trash: 'assets/prop_trash.png?v=10',
+    espresso: 'assets/prop_espresso.png?v=10'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -103,7 +103,9 @@ window.StreetGrudge = window.StreetGrudge || {};
     {
       id: 'kerem',
       name: 'KEREM "VOLT RUNNER"',
+      nameEn: 'KEREM "VOLT RUNNER"',
       short: 'KEREM',
+      shortEn: 'KEREM',
       roleTr: 'Dengeli Dövüşçü • Volt Dalgası',
       roleEn: 'Balanced Brawler • Volt Pulse',
       giColor: '#38bdf8',
@@ -123,7 +125,9 @@ window.StreetGrudge = window.StreetGrudge || {};
     {
       id: 'demir',
       name: 'DEMİR "BÜRO TANKI"',
+      nameEn: 'DEMIR "OFFICE TANK"',
       short: 'DEMİR',
+      shortEn: 'DEMIR',
       roleTr: 'Ağır Dövüşçü (+HP) • Asfalt Şoku',
       roleEn: 'Heavy Tank (+HP) • Asphalt Slam',
       giColor: '#4d7c0f',
@@ -143,7 +147,9 @@ window.StreetGrudge = window.StreetGrudge || {};
     {
       id: 'zeynep',
       name: 'ZEYNEP "METRO RÜZGARI"',
+      nameEn: 'ZEYNEP "METRO WIND"',
       short: 'ZEYNEP',
+      shortEn: 'ZEYNEP',
       roleTr: 'Çok Hızlı • Kasırga Tekmesi',
       roleEn: 'Ultra Fast • Cyclone Spin',
       giColor: '#facc15',
@@ -163,7 +169,9 @@ window.StreetGrudge = window.StreetGrudge || {};
     {
       id: 'kadir',
       name: 'KADİR "KALDIRIM KRALI"',
+      nameEn: 'KADIR "CURB KING"',
       short: 'KADİR',
+      shortEn: 'KADIR',
       roleTr: 'Agresif • 3\'lü Alev Yayılımı',
       roleEn: 'Aggressive • Triple Flame Wave',
       giColor: '#dc2626',
@@ -183,7 +191,9 @@ window.StreetGrudge = window.StreetGrudge || {};
     {
       id: 'selin',
       name: 'SELİN "TESPİT ŞİMŞEĞİ"',
+      nameEn: 'SELIN "AUDIT SPARK"',
       short: 'SELİN',
+      shortEn: 'SELIN',
       roleTr: 'Şimşek Atılım • Yıldırım Ok',
       roleEn: 'Lightning Blitz • Spark Bolt',
       giColor: '#7c3aed',
@@ -206,7 +216,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.BOSS_RIVAL = {
     id: 'boss_tarik',
     name: 'AMİR TARIK "MÜHÜR"',
+    nameEn: 'CHIEF TARIK "THE STAMP"',
     short: 'TARIK',
+    shortEn: 'TARIK',
     isBoss: true,
     giColor: '#991b1b',
     trimColor: '#fde047',
@@ -478,7 +490,12 @@ window.StreetGrudge = window.StreetGrudge || {};
         'Spoiled the season finale on the subway',
         'Left the group chat message on "Read"',
         'Parked across TWO spaces outside the library',
-        'Chewed popcorn way too loudly at the movies'
+        'Chewed popcorn way too loudly at the movies',
+        'Took my front-row seat at the esports watch party',
+        'Backseat-coached my ranked match from behind the monitor',
+        'Unplugged my arcade stick mid-combo at the booth',
+        'Spoiled the grand finals bracket in the lobby chat',
+        'Claimed the controller was drifting after losing 3-0'
       ],
       playerLowGrudgeLines: [
         'Wait... why was I mad again?',
@@ -504,6 +521,18 @@ window.StreetGrudge = window.StreetGrudge || {};
       mapLabel: 'MAP',
       startMetaNote: 'Chiptune BGM • Parry • Ultra Super • 3-Floor City',
       modeBooth: '🎪 BOOTH KIOSK (2P PICK/BAN • 75s)',
+      moreModesCollapsed: '+ More Modes (1v1, Arcade, 2P, Open World)',
+      moreModesExpanded: '− Hide Extra Modes',
+      boothSubtitle: 'EVENT BOOTH DUEL — 10s PICK/BAN • 75s K.O.',
+      boothPitch: 'Walk up, ban one rival mechanic in <b>10 seconds</b>, settle the petty grudge in a crisp <b>75s 1v1 duel</b> (solo vs drop-in AI or instant 2P), chase a <b>Winner-Stays</b> streak, and grab an offline <b>QR Victory Card</b>.',
+      boothCard1Title: '1. 10s PICK / BAN',
+      boothCard1Body: 'P1 bans for P2 <b>[1-5]</b>, P2 bans for P1 <b>[6-0]</b>. Auto-locks when time expires.',
+      boothCard2Title: '2. DROP-IN 2P / AI',
+      boothCard2Body: 'Play solo immediately. Press <b>Arrow keys</b> anytime to jump in as P2; idle returns to AI.',
+      boothCard3Title: '3. QR VICTORY CARD',
+      boothCard3Body: 'Tracks <b>Winner-Stays</b> streaks, Ban Meta %, and builds an offline <b>760x460 PNG</b> replay card.',
+      boothStartBtn: 'START BOOTH DUEL!',
+      boothMetaNote: '100% Offline • Drop-in AI/2P • Pure-JS QR Card • Zero External Deps',
       draftTitle: '10s TACTICAL PICK / BAN',
       draftSub: 'P1 bans for P2 [1-5] • P2 bans for P1 [6-0]!',
       draftLockBtn: 'LOCK & FIGHT!',
@@ -534,7 +563,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseBtn: 'DURAKLAT',
       resumeBtn: 'DEVAM',
       pauseTitle: 'DURAKLATILDI',
-      pauseHint: 'Öfke barı bekliyor. Esc ile kine geri dön.',
+      pauseHint: 'Öfke barı bekliyor. Esc ile maça geri dön.',
       pauseRestart: 'YENİ GÜN [R]',
       pauseMenu: 'ANA MENÜ',
       backTitleBtn: 'ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ',
@@ -636,7 +665,12 @@ window.StreetGrudge = window.StreetGrudge || {};
         'Metroda dizinin finalini spoiler verdi',
         'Mesajına görüldü atıp cevap vermedi',
         'Kütüphane önünde İKİ park yerini kapladı',
-        'Sinemada yüksek sesle mısır yedi'
+        'Sinemada yüksek sesle mısır yedi',
+        'Espor izleme etkinliğinde ön sıradaki yerimi kaptı',
+        'Monitörün arkasından dereceli maçıma akıl verdi',
+        'Stantta kombo ortasında gamepad kablosunu çekti',
+        'Büyük final sonucunu lobide spoiler verdi',
+        '3-0 yenilince kol bozuk bahanesi üretti'
       ],
       playerLowGrudgeLines: [
         'Dur ya... niye kızmıştım ben?',
@@ -662,6 +696,18 @@ window.StreetGrudge = window.StreetGrudge || {};
       mapLabel: 'HARİTA',
       startMetaNote: 'Chiptune BGM • Parry • Ultra Süper • 3 Katlı Şehir',
       modeBooth: '🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)',
+      moreModesCollapsed: '+ Diğer Modlar (1v1, Arcade, 2P, Açık Dünya)',
+      moreModesExpanded: '− Diğer Modları Gizle',
+      boothSubtitle: 'STANT DÜELLOSU — 10sn PICK/BAN • 75sn NAKAVT',
+      boothPitch: 'Yaklaş, <b>10 saniyede</b> rakibin 1 yeteneğini yasakla, <b>75 saniyelik</b> 1v1 düelloyu oyna (tek kişi AI\'a karşı ya da anında 2P), <b>Kazanan Kalır</b> serisi yap ve çevrimdışı <b>QR Zafer Kartı</b> al.',
+      boothCard1Title: '1. 10sn PICK / BAN',
+      boothCard1Body: 'P1 rakibi için <b>[1-5]</b>, P2 rakibi için <b>[6-0]</b> yasaklar. Süre bitince otomatik kilitlenir.',
+      boothCard2Title: '2. ANINDA 2P / AI',
+      boothCard2Body: 'Tek başına hemen başla. <b>Ok tuşlarıyla</b> istediğin an P2 katıl; boşta AI devralır.',
+      boothCard3Title: '3. QR ZAFER KARTI',
+      boothCard3Body: '<b>Kazanan Kalır</b> serisi, Ban Meta % ve çevrimdışı <b>760x460 PNG</b> tekrar kartı üretir.',
+      boothStartBtn: 'STANT DÜELLOSUNU BAŞLAT!',
+      boothMetaNote: '%100 Çevrimdışı • Anında AI/2P • Saf JS QR Kartı • Sıfır Dış Paket',
       draftTitle: '10 SN TAKTİKSEL PICK / BAN',
       draftSub: 'P1 rakibi için [1-5], P2 rakibi için [6-0] ile 1 yetenek yasakla!',
       draftLockBtn: 'KİLİTLE & DÖVÜŞ!',
@@ -681,4 +727,11 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.currentLang = 'tr';
   SG.t = (key) => SG.I18N[SG.currentLang][key];
+  SG.getFighterDisplayName = function getFighterDisplayName(fighter, useShort) {
+    if (!fighter) return '';
+    if (SG.currentLang === 'en') {
+      return useShort ? (fighter.shortEn || fighter.short || '') : (fighter.nameEn || fighter.name || '');
+    }
+    return useShort ? (fighter.short || fighter.shortEn || '') : (fighter.name || fighter.nameEn || '');
+  };
 })(window.StreetGrudge);
