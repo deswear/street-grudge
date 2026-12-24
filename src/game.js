@@ -118,6 +118,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.syncLanguageUI();
       this.renderBoothLeaderboard();
       this.initPreviewScene();
+      if (typeof SG.getStageBg === 'function') SG.getStageBg(1);
 
       this.lastTime = performance.now();
       requestAnimationFrame((ts) => this.loop(ts));
@@ -192,7 +193,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=8';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=9';
         portrait.alt = f.short;
 
         const nameEl = document.createElement('div');
@@ -523,8 +524,8 @@ window.StreetGrudge = window.StreetGrudge || {};
             ? [['WASD / SPACE', 'Hareket / Dash'], ['F/G', 'Saldırı'], ['T', 'Özel'], ['H', 'Blok / Parry']]
             : [['WASD / SPACE', 'Move / Dash'], ['F/G', 'Attack'], ['T', 'Special'], ['H', 'Block / Parry']];
           const p2 = SG.currentLang === 'tr'
-            ? [['OKLAR / ENTER', 'Hareket / Dash'], ['J/K', 'Saldırı'], ['U', 'Özel'], ['L', 'Blok / Parry']]
-            : [['ARROWS / ENTER', 'Move / Dash'], ['J/K', 'Attack'], ['U', 'Special'], ['L', 'Block / Parry']];
+            ? [['OKLAR / RSHIFT', 'Hareket / Dash'], ['J/K', 'Saldırı'], ['U', 'Özel'], ['L', 'Blok / Parry']]
+            : [['ARROWS / RSHIFT', 'Move / Dash'], ['J/K', 'Attack'], ['U', 'Special'], ['L', 'Block / Parry']];
           addPlayerRow('#38bdf8', t('p1Controls'), p1);
           addPlayerRow('#ffffff', t('p2Controls'), p2);
         } else {
@@ -1573,9 +1574,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.pollGamepads();
 
       if (!this.running || this.gameOver) {
-        this.updateTrafficAndPedestrians(dt);
-        this.cam.x = 1480 + Math.sin(performance.now() * 0.00025) * 320;
-        this.cam.y = 1040 + Math.cos(performance.now() * 0.0002) * 220;
+        if (this.mode === 'topdown') {
+          this.updateTrafficAndPedestrians(dt);
+          this.cam.x = 1480 + Math.sin(performance.now() * 0.00025) * 320;
+          this.cam.y = 1040 + Math.cos(performance.now() * 0.0002) * 220;
+        }
         if (!this.running && !this.gameOver && !this.inAttractMode && SG.Booth) {
           this.idleSec += dt;
           if (SG.Booth.shouldStartAttractMode(this.idleSec, this.running, Boolean(this.draftSession))) {
@@ -2341,8 +2344,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       const dt = Math.max(0, Math.min(0.05, (ts - this.lastTime) / 1000));
       this.lastTime = ts;
       this.update(dt);
-      if (this.running && (this.inAttractMode || this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth')) {
-        this.sideEngine.render(this.renderer.ctx, this.viewW, this.viewH);
+      const isSideMode = this.inAttractMode || this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth';
+      if (isSideMode) {
+        if ((this.running || this.gameOver) && this.sideEngine && this.sideEngine.active) {
+          this.sideEngine.render(this.renderer.ctx, this.viewW, this.viewH);
+        } else if (this.sideEngine && typeof this.sideEngine.renderMenuBackdrop === 'function') {
+          this.sideEngine.renderMenuBackdrop(this.renderer.ctx, this.viewW, this.viewH);
+        }
       } else {
         this.renderer.render(this);
       }
@@ -2758,7 +2766,7 @@ window.StreetGrudge = window.StreetGrudge || {};
             if (edge(0)) this.dispatchGameAction('KeyJ');
             if (edge(1)) this.dispatchGameAction('KeyK');
             if (edge(2)) this.dispatchGameAction('KeyU');
-            if (edge(5)) this.dispatchGameAction('Enter');
+            if (edge(5)) this.dispatchGameAction('ShiftRight');
           }
         }
         this.prevGamepadButtons.set(idx, pad.buttons.map((btn) => Boolean(btn && btn.pressed)));
