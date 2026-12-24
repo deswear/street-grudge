@@ -30,7 +30,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.hairColor = cfg.hairColor || '#1e1b18';
       this.bandanaColor = cfg.bandanaColor || '#ef4444';
       this.specialKind = cfg.specialKind || 'fireball';
-      this.specialName = cfg.specialName || 'PETTY HADOU-WAVE!';
+      this.specialName = cfg.specialName || 'VOLT PULSE!';
       this.specialColor = cfg.specialColor || '#f97316';
       this.taunts = cfg.taunts || [];
 

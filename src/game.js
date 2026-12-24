@@ -71,6 +71,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.cam = { x: 1500, y: 1100, shake: 0, zoom: 1 };
 
       this.hitstop = 0;
+      this.koSlowMoTimer = 0;
       this.score = 0;
       this.highScore = readStoredHighScore();
       this.winStreak = 0;
@@ -1594,7 +1595,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.dayMinutes += dt * 1.8;
 
       if (this.inAttractMode || this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth') {
-        this.sideEngine.update(dt);
+        let sideDt = dt;
+        if (this.koSlowMoTimer > 0) {
+          this.koSlowMoTimer = Math.max(0, this.koSlowMoTimer - dt);
+          sideDt = dt * 0.25;
+        }
+        this.sideEngine.update(sideDt);
         this.updateSideHUD();
         return;
       }
