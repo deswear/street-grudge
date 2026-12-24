@@ -46,6 +46,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.mode = 'booth'; // Default to the focused Category 3 Event Booth Duel!
       this.extraModesExpanded = false;
       this.selectedFighterIdx = 0;
+      this.selectedArenaFloor = 1;
+      this.boothMatchCount = 0;
       this.running = false;
       this.gameOver = false;
       this.paused = false;
@@ -113,13 +115,18 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.applyTrustedPreferences();
       this.resize();
       this.renderFighterPicker();
+      this.renderArenaPicker();
       this.bindEvents();
       this.selectMode(this.mode);
       this.syncAudioButtons();
       this.syncLanguageUI();
       this.renderBoothLeaderboard();
       this.initPreviewScene();
-      if (typeof SG.getStageBg === 'function') SG.getStageBg(1);
+      if (typeof SG.getStageBg === 'function') {
+        SG.getStageBg(0);
+        SG.getStageBg(1);
+        SG.getStageBg(2);
+      }
       if (typeof SG.getFighterPunchSprite === 'function') {
         SG.getFighterPunchSprite('zeynep');
         SG.getFighterPunchSprite('selin');
@@ -210,7 +217,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=12';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=13';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');
@@ -230,6 +237,32 @@ window.StreetGrudge = window.StreetGrudge || {};
         frag.appendChild(btn);
       });
       wrap.replaceChildren(frag);
+    }
+
+    renderArenaPicker() {
+      const wrap = document.getElementById('arenaPicker');
+      const label = document.getElementById('pickArenaLabel');
+      if (label) label.textContent = t('pickArena');
+      if (!wrap || !Array.isArray(SG.ARENAS)) return;
+      const frag = document.createDocumentFragment();
+      SG.ARENAS.forEach((arena) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `arena-pill font-pixel${arena.floor === this.selectedArenaFloor ? ' arena-active' : ''}`;
+        btn.textContent = SG.currentLang === 'tr' ? arena.labelTr : arena.labelEn;
+        btn.addEventListener('click', () => {
+          this.selectedArenaFloor = arena.floor;
+          this.renderArenaPicker();
+        });
+        frag.appendChild(btn);
+      });
+      wrap.replaceChildren(frag);
+    }
+
+    getArenaLabel(floor) {
+      const found = Array.isArray(SG.ARENAS) ? SG.ARENAS.find((a) => a.floor === floor) : null;
+      if (!found) return SG.currentLang === 'tr' ? 'ANA CADDE' : 'MAIN STREET';
+      return SG.currentLang === 'tr' ? found.labelTr : found.labelEn;
     }
 
     bindEvents() {
@@ -632,6 +665,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       SG.currentLang = SG.currentLang === 'en' ? 'tr' : 'en';
       this.syncLanguageUI();
       this.renderFighterPicker();
+      this.renderArenaPicker();
       this.persistSettings();
     }
 
@@ -710,6 +744,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.updateSideHUD();
       }
       this.renderBoothLeaderboard();
+      this.renderArenaPicker();
       this.toggleExtraModes(this.extraModesExpanded);
       this.syncStartModeCopy();
       this.updateControlsLegend();
@@ -803,7 +838,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
       const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
       const p2Tpl = this.arcadeLadder[this.arcadeStage - 1];
-      this.sideEngine.start(false, p1Tpl, p2Tpl);
+      const arcadeFloor = this.arcadeStage <= 2 ? 1 : (this.arcadeStage <= 4 ? 0 : 2);
+      this.sideEngine.start(false, p1Tpl, p2Tpl, { stageFloor: arcadeFloor });
       this.syncTouchControls();
       const listEl = document.getElementById('rivalChecklist');
       if (listEl) listEl.classList.remove('hidden');
@@ -879,7 +915,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           ? SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length]
           : (isBossMatch ? SG.BOSS_RIVAL : SG.RIVAL_ROSTER[Math.floor(Math.random() * SG.RIVAL_ROSTER.length)]);
 
-        this.sideEngine.start(this.mode === 'sf2p', p1Tpl, p2Tpl);
+        this.sideEngine.start(this.mode === 'sf2p', p1Tpl, p2Tpl, { stageFloor: this.selectedArenaFloor });
         this.syncTouchControls();
         document.getElementById('rivalChecklist').classList.add('hidden');
         if (isBossMatch) {
@@ -2236,6 +2272,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       const zoneBadge = document.getElementById('zoneBadge');
       if (this.mode === 'arcade') {
+        zoneBadge.classList.remove('hidden');
         zoneBadge.textContent = this.getArcadeZoneLabel();
         const isFinal = this.arcadeStage >= (SG.ARCADE_TOTAL_STAGES || 6);
         const zCol = (isFinal || this.sideEngine.merged) ? '#ef4444' : '#ffe135';
@@ -2243,9 +2280,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         zoneBadge.style.borderColor = zCol;
         this.renderArcadeChecklist();
       } else {
-        zoneBadge.textContent = this.sideEngine.merged ? 'FIGHT!!' : (SG.currentLang === 'tr' ? '2 EKRAN' : 'SPLIT');
-        zoneBadge.style.color = this.sideEngine.merged ? '#ef4444' : '#ffe135';
-        zoneBadge.style.borderColor = this.sideEngine.merged ? '#ef4444' : '#ffe135';
+        zoneBadge.classList.add('hidden');
       }
 
       if (this.mode === 'booth' && this.sideEngine.matchTimeLimit > 0) {
@@ -2265,7 +2300,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('rivalHealthFill').style.width = `${hp2}%`;
       document.getElementById('rivalHealthTrail').style.width = `${hp2}%`;
       document.getElementById('rivalHpText').textContent = `${Math.ceil(p2.hp)}/${p2.maxHp}`;
-      document.getElementById('rivalStateTag').textContent = flNames[p2.floor];
+      document.getElementById('rivalStateTag').textContent = this.getArenaLabel(p2.floor);
       if (this.mode === 'sf2p' || this.mode === 'booth') {
         const p2Sup = p2.superMeter >= 100 ? '⚡ULTRA [U]!' : `SUP ${Math.floor(p2.superMeter)}%`;
         document.getElementById('rivalZoneHint').textContent = `${p2Sup} • ${t('grudge')} ${Math.ceil(p2.grudge)}%`;
@@ -2605,8 +2640,16 @@ window.StreetGrudge = window.StreetGrudge || {};
         bans: resolved ? resolved.allBanned : []
       });
 
+      const rotation = [1, 0, 2];
+      const baseIdx = Math.max(0, rotation.indexOf(this.selectedArenaFloor));
+      const boothFloor = this.boothMatchCount === 0
+        ? this.selectedArenaFloor
+        : rotation[(baseIdx + this.boothMatchCount) % rotation.length];
+      this.boothMatchCount += 1;
+
       this.sideEngine.start(true, p1Tpl, p2Tpl, {
         mode: 'booth',
+        stageFloor: boothFloor,
         seed: this.boothMatchSeed,
         draft: resolved,
         matchTimeLimit: SG.Booth.BOOTH_MATCH_DURATION_SEC,

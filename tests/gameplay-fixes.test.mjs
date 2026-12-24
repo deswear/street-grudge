@@ -59,8 +59,8 @@ test('SideFighterEngine uppercut (W+U), cyclone, shockwave, and triple_flame con
   side.start(false, SG.PLAYABLE_ROSTER[0], SG.RIVAL_ROSTER[0]);
   side.p1.floor = 1;
   side.p2.floor = 1;
-  side.p1.x = 2000;
-  side.p2.x = 2055;
+  side.p1.x = 680;
+  side.p2.x = 735;
   side.p1.facing = 1;
   const hpBeforeUppercut = side.p2.hp;
   gameStub.keys['KeyW'] = true;
@@ -75,8 +75,8 @@ test('SideFighterEngine uppercut (W+U), cyclone, shockwave, and triple_flame con
   side.start(false, SG.PLAYABLE_ROSTER[2], SG.RIVAL_ROSTER[0]);
   side.p1.floor = 1;
   side.p2.floor = 1;
-  side.p1.x = 2000;
-  side.p2.x = 2080;
+  side.p1.x = 680;
+  side.p2.x = 760;
   side.p1.facing = 1;
   const hpBeforeCyclone = side.p2.hp;
   side.startSpecial(side.p1);
@@ -88,8 +88,8 @@ test('SideFighterEngine uppercut (W+U), cyclone, shockwave, and triple_flame con
   side.start(false, SG.PLAYABLE_ROSTER[1], SG.RIVAL_ROSTER[0]);
   side.p1.floor = 1;
   side.p2.floor = 1;
-  side.p1.x = 2000;
-  side.p2.x = 2110;
+  side.p1.x = 680;
+  side.p2.x = 790;
   side.p1.facing = 1;
   const hpBeforeShock = side.p2.hp;
   side.startSpecial(side.p1);
@@ -196,8 +196,8 @@ test('v3.2 SELİN lightning_blitz, Hydrant Air-Juggle Geyser, and BOSS_RIVAL AM�
   // 1) SELİN lightning_blitz lunges forward, surges Grudge, spawns bolt, and connects melee hit
   side.p1.floor = 1;
   side.p2.floor = 1;
-  side.p1.x = 2000;
-  side.p2.x = 2085;
+  side.p1.x = 680;
+  side.p2.x = 765;
   side.p1.facing = 1;
   side.p1.grudge = 75;
   const bossHpBefore = side.p2.hp;

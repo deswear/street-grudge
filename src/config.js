@@ -18,24 +18,24 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=12',
-    ryo: 'assets/fighter_kerem.png?v=12',
-    demir: 'assets/fighter_demir.png?v=12',
-    brutus: 'assets/fighter_demir.png?v=12',
-    zeynep: 'assets/fighter_zeynep.png?v=12',
-    chun: 'assets/fighter_zeynep.png?v=12',
-    kadir: 'assets/fighter_kadir.png?v=12',
-    kenji: 'assets/fighter_kadir.png?v=12',
-    dorado: 'assets/fighter_kadir.png?v=12',
-    selin: 'assets/fighter_selin.png?v=12',
-    bison: 'assets/fighter_selin.png?v=12',
-    boss_tarik: 'assets/fighter_tarik.png?v=12'
+    kerem: 'assets/fighter_kerem.png?v=13',
+    ryo: 'assets/fighter_kerem.png?v=13',
+    demir: 'assets/fighter_demir.png?v=13',
+    brutus: 'assets/fighter_demir.png?v=13',
+    zeynep: 'assets/fighter_zeynep.png?v=13',
+    chun: 'assets/fighter_zeynep.png?v=13',
+    kadir: 'assets/fighter_kadir.png?v=13',
+    kenji: 'assets/fighter_kadir.png?v=13',
+    dorado: 'assets/fighter_kadir.png?v=13',
+    selin: 'assets/fighter_selin.png?v=13',
+    bison: 'assets/fighter_selin.png?v=13',
+    boss_tarik: 'assets/fighter_tarik.png?v=13'
   });
   SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
-    zeynep: 'assets/fighter_zeynep_punch.png?v=12',
-    chun: 'assets/fighter_zeynep_punch.png?v=12',
-    selin: 'assets/fighter_selin_punch.png?v=12',
-    bison: 'assets/fighter_selin_punch.png?v=12'
+    zeynep: 'assets/fighter_zeynep_punch.png?v=13',
+    chun: 'assets/fighter_zeynep_punch.png?v=13',
+    selin: 'assets/fighter_selin_punch.png?v=13',
+    bison: 'assets/fighter_selin_punch.png?v=13'
   });
   SG.FIGHTER_PUNCH_SPRITES = {};
   SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
@@ -57,7 +57,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=12';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=13';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -72,10 +72,15 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=12',
-    1: 'assets/stage_street.jpg?v=12',
-    2: 'assets/stage_skybridge.jpg?v=12'
+    0: 'assets/stage_subway.jpg?v=13',
+    1: 'assets/stage_street.jpg?v=13',
+    2: 'assets/stage_skybridge.jpg?v=13'
   });
+  SG.ARENAS = Object.freeze([
+    Object.freeze({ floor: 1, id: 'street', labelEn: 'MAIN STREET', labelTr: 'ANA CADDE' }),
+    Object.freeze({ floor: 0, id: 'subway', labelEn: 'SUBWAY STATION', labelTr: 'METRO İSTASYONU' }),
+    Object.freeze({ floor: 2, id: 'skybridge', labelEn: 'OFFICE SKYBRIDGE', labelTr: 'OFİS GÖKDELENİ' })
+  ]);
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
     const src = SG.STAGE_BG_MAP[floor];
@@ -93,9 +98,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=12',
-    trash: 'assets/prop_trash.png?v=12',
-    espresso: 'assets/prop_espresso.png?v=12'
+    hydrant: 'assets/prop_hydrant.png?v=13',
+    trash: 'assets/prop_trash.png?v=13',
+    espresso: 'assets/prop_espresso.png?v=13'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -406,6 +411,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       card3Title: '3. SUPER & GRUDGE',
       card3Body: 'Build <b>SUPER 100%</b> for an Ultra Finisher <b>[U]</b>. If Grudge hits <b>0%</b>, the fight is canceled!',
       pickFighter: 'SELECT YOUR FIGHTER:',
+      pickArena: 'ARENA:',
+      arenaStreet: 'MAIN STREET',
+      arenaSubway: 'SUBWAY STATION',
+      arenaSkybridge: 'OFFICE SKYBRIDGE',
       startBtn: 'START THE DAY!',
       playAgainBtn: 'START A NEW PETTY GRUDGE [R]',
       pauseBtn: 'PAUSE',
@@ -440,7 +449,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       p2Controls: 'P2 (←RIGHT):',
       controlsSf1p: [
         ['A/D', 'Walk'],
-        ['W', 'Jump / Stairs'],
+        ['W', 'Jump'],
         ['S', 'Crouch'],
         ['J', 'Punch'],
         ['K', 'Kick'],
@@ -542,7 +551,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'MAP',
-      startMetaNote: 'Chiptune BGM • Parry • Ultra Super • 3-Floor City',
+      startMetaNote: 'Chiptune BGM • Parry • Ultra Super • 3 Arenas',
       modeBooth: '🎪 BOOTH KIOSK (2P PICK/BAN • 75s)',
       moreModesCollapsed: '+ More Modes (1v1, Arcade, 2P)',
       moreModesExpanded: '− Hide Extra Modes',
@@ -581,6 +590,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       card3Title: '3. SÜPER & ÖFKE BARI',
       card3Body: '<b>SÜPER %100</b> dolunca <b>[U]</b> ile Ultra Finisher patlat. Öfke <b>%0</b> olursa dövüş iptal!',
       pickFighter: 'DÖVÜŞÇÜNÜ SEÇ:',
+      pickArena: 'ARENA:',
+      arenaStreet: 'ANA CADDE',
+      arenaSubway: 'METRO İSTASYONU',
+      arenaSkybridge: 'OFİS GÖKDELENİ',
       startBtn: 'GÜNE BAŞLA!',
       playAgainBtn: 'YENİ KİN BAŞLAT [R]',
       pauseBtn: 'DURAKLAT',
@@ -615,7 +628,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       p2Controls: 'P2 (←SAĞ):',
       controlsSf1p: [
         ['A/D', 'Yürü'],
-        ['W', 'Zıpla / Merdiven'],
+        ['W', 'Zıpla'],
         ['S', 'Eğil'],
         ['J', 'Yumruk'],
         ['K', 'Tekme'],
@@ -717,7 +730,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'HARİTA',
-      startMetaNote: 'Chiptune BGM • Parry • Ultra Süper • 3 Katlı Şehir',
+      startMetaNote: 'Chiptune BGM • Parry • Ultra Süper • 3 Arena',
       modeBooth: '🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)',
       moreModesCollapsed: '+ Diğer Modlar (1v1, Arcade, 2P)',
       moreModesExpanded: '− Diğer Modları Gizle',

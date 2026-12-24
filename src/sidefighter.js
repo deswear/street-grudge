@@ -15,8 +15,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 (function (SG) {
   'use strict';
 
-  const STAGE_W = 5000;
-  const GROUND_Y = 0; // Relative floor ground offset inside each floor band
+  const STAGE_W = 1440;
+  const ARENA_WALL_PAD = 72;
+  const GROUND_Y = 0; // Relative floor ground offset inside each arena
   const GRAVITY = 1580;
   const BOOTH_DAMAGE_SCALE = 0.5;
 
@@ -37,9 +38,11 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.p1 = null;
       this.p2 = null;
-      this.cam1X = 400;
-      this.cam2X = STAGE_W - 400;
+      this.cam1X = STAGE_W / 2 - 150;
+      this.cam2X = STAGE_W / 2 + 150;
       this.camMergedX = STAGE_W / 2;
+      this.camZoom = 1.0;
+      this.arenaFloor = 1;
       this.shake = 0;
 
       this.connectors = []; // Stairs & Elevators linking floors 0 <-> 1 <-> 2
@@ -83,12 +86,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.particles = [];
       this.popups = [];
 
-      // Floor 0 = Metro (Subway), Floor 1 = Sokak (Street), Floor 2 = Ofis/Üst Geçit (Skybridge)
+      const arenaFloor = options && Number.isInteger(options.stageFloor) ? options.stageFloor : 1;
+      this.arenaFloor = arenaFloor;
       const boothSpawns = boothMode && SG.Booth && typeof SG.Booth.getBoothSpawnPositions === 'function'
         ? SG.Booth.getBoothSpawnPositions(options.seed, STAGE_W)
         : null;
-      const p1StartFloor = 1;
-      const p2StartFloor = 1;
+      const p1StartFloor = arenaFloor;
+      const p2StartFloor = arenaFloor;
 
       const p1StartX = boothSpawns ? boothSpawns.p1X : (STAGE_W / 2 - 150);
       const p2StartX = boothSpawns ? boothSpawns.p2X : (STAGE_W / 2 + 150);
@@ -102,6 +106,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.cam1X = this.p1.x;
       this.cam2X = this.p2.x;
       this.camMergedX = (this.p1.x + this.p2.x) / 2;
+      this.camZoom = 1.0;
 
       this.buildStage();
 
@@ -212,48 +217,13 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     buildStage() {
-      // Topographically spaced bays framing the Floor 1 duel (x=2500):
-      // - Metro side-entrances (Floor 0 <-> 1) along the sidewalk
-      // - Steel Fire-Escape / Rooftop Stairways (Floor 1 <-> 2, internal kind: 'elevator')
-      this.connectors = [
-        { x: 880,  from: 0, to: 1, kind: 'metro',    label: 'METRO YAN GİRİŞİ' },
-        { x: 1600, from: 0, to: 1, kind: 'metro',    label: 'METRO YAN GİRİŞİ' },
-        { x: 2290, from: 0, to: 1, kind: 'metro',    label: 'MERKEZ METRO' },
-        { x: 3300, from: 0, to: 1, kind: 'metro',    label: 'UPTOWN METRO' },
-        { x: 4240, from: 0, to: 1, kind: 'metro',    label: 'DOĞU METRO' },
-
-        { x: 1360, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' },
-        { x: 2050, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' },
-        { x: 2760, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' },
-        { x: 3760, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' },
-        { x: 4480, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' }
-      ];
-
-      // Street props across floors with guaranteed >= 105px clearance from connectors & espresso carts
-      const espressoF1 = [1840, 3180];
-      const hasClearanceF1 = (px) => {
-        for (const c of this.connectors) {
-          if ((c.from === 1 || c.to === 1) && Math.abs(px - c.x) < 105) return false;
-        }
-        for (const ex of espressoF1) {
-          if (Math.abs(px - ex) < 105) return false;
-        }
-        return true;
-      };
+      // Dedicated single-arena fighting stages (zero mid-street stairs, elevators, or roaming clutter)
+      this.connectors = [];
       this.props = [];
-      for (let x = 520; x < STAGE_W - 400; x += 480) {
-        if (hasClearanceF1(x)) {
-          this.props.push({ type: 'hydrant', x, floor: 1, broken: false, sprayTimer: 0 });
-        }
-        if (hasClearanceF1(x + 230)) {
-          this.props.push({ type: 'trash', x: x + 230, floor: 1, broken: false });
-        }
+      if (this.arenaFloor === 1) {
+        this.props.push({ type: 'hydrant', x: 340, floor: 1, broken: false, sprayTimer: 0 });
+        this.props.push({ type: 'hydrant', x: 1100, floor: 1, broken: false, sprayTimer: 0 });
       }
-      // Espresso refill kiosks on every floor!
-      this.props.push({ type: 'espresso', x: 1840, floor: 1, cd: 0 });
-      this.props.push({ type: 'espresso', x: 3180, floor: 1, cd: 0 });
-      this.props.push({ type: 'espresso', x: 2500, floor: 2, cd: 0 });
-      this.props.push({ type: 'espresso', x: 2240, floor: 0, cd: 0 });
 
       // Background street cars & pedestrians on Floor 1
       this.bgCars = [];
@@ -359,20 +329,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     tryUseConnectorOrJump(f) {
       if (f.ko || f.hitstun > 0 || f.knockdown > 0) return;
-      // Check if standing in front of a Subway Stair or Office Elevator! (disabled in Booth single-floor mode)
-      if (!this.boothMode && f.y === 0 && f.floorSwitchCd <= 0) {
-        for (const c of this.connectors) {
-          if (Math.abs(f.x - c.x) < 62 && (f.floor === c.from || f.floor === c.to)) {
-            f.floor = (f.floor === c.from) ? c.to : c.from;
-            f.floorSwitchCd = 0.55;
-            this.game.sfx.subway();
-            const names = this.getFloorNames();
-            this.spawnPopup(f.x, -95, names[f.floor], '#38bdf8', 0.85, f.floor);
-            return;
-          }
-        }
-      }
-      // Otherwise perform classic Street Fighter Jump!
       if (f.y === 0) {
         f.vy = -660;
         this.game.sfx.dash();
@@ -843,38 +799,21 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
       }
 
-      // Check Split-Screen <-> Merged Street Fighter Arena transition (with hysteresis!)
-      const sameFloor = this.p1.floor === this.p2.floor;
+      // Single-arena camera tracking with clamped bounds and subtle close-range zoom
       const distX = Math.abs(this.p1.x - this.p2.x);
-      const enterRange = Math.min(540, this.game.viewW * 0.62);
-      const keepRange = Math.max(enterRange + 180, Math.min(760, this.game.viewW * 0.88));
-      const shouldMerge = sameFloor && (this.merged ? distX <= keepRange : distX <= enterRange);
-
-      if (shouldMerge) {
-        if (!this.merged) {
-          this.merged = true;
-          this.mergeFlash = 0.55;
-          this.shake = 12;
-          this.game.sfx.challenger();
-          if (!this.mergedEver) {
-            this.mergedEver = true;
-            this.game.showBanner(SG.t('mergedBanner'), SG.t('mergedSub'), 2.1);
-          }
-        }
-        // Auto-face each other in true Street Fighter combat!
-        if (this.p1.attackTimer <= 0 && this.p1.dashTimer <= 0) {
-          this.p1.facing = this.p2.x >= this.p1.x ? 1 : -1;
-        }
-        if (this.p2.attackTimer <= 0 && this.p2.dashTimer <= 0) {
-          this.p2.facing = this.p1.x >= this.p2.x ? 1 : -1;
-        }
-        const midX = (this.p1.x + this.p2.x) / 2;
-        this.camMergedX += (midX - this.camMergedX) * Math.min(1, dt * 10);
-      } else {
-        this.merged = false;
-        this.cam1X += (this.p1.x - this.cam1X) * Math.min(1, dt * 9);
-        this.cam2X += (this.p2.x - this.cam2X) * Math.min(1, dt * 9);
+      this.merged = true;
+      if (this.p1.attackTimer <= 0 && this.p1.dashTimer <= 0) {
+        this.p1.facing = this.p2.x >= this.p1.x ? 1 : -1;
       }
+      if (this.p2.attackTimer <= 0 && this.p2.dashTimer <= 0) {
+        this.p2.facing = this.p1.x >= this.p2.x ? 1 : -1;
+      }
+      const midX = (this.p1.x + this.p2.x) / 2;
+      const halfView = Math.min(STAGE_W / 2, (this.game.viewW || 1280) / 2);
+      const targetCamX = Math.max(halfView, Math.min(STAGE_W - halfView, midX));
+      this.camMergedX += (targetCamX - this.camMergedX) * Math.min(1, dt * 10);
+      const targetZoom = 1 + Math.max(0, Math.min(1, (360 - distX) / 260)) * 0.08;
+      this.camZoom = (this.camZoom || 1) + (targetZoom - (this.camZoom || 1)) * Math.min(1, dt * 6);
 
       // Adaptive BGM intensity!
       const musicMode = this.merged ? 'combat' : (this.p1.grudge < 30 ? 'chill' : 'explore');
@@ -1198,7 +1137,27 @@ window.StreetGrudge = window.StreetGrudge || {};
     applyPhysics(f, dt) {
       f.x += f.vx * dt;
       f.vx *= Math.pow(0.002, dt);
-      f.x = Math.max(60, Math.min(STAGE_W - 60, f.x));
+      const minX = ARENA_WALL_PAD;
+      const maxX = STAGE_W - ARENA_WALL_PAD;
+      if (f.x <= minX) {
+        f.x = minX;
+        if (f.hitstun > 0 && !f.ko && f.vx < -210) {
+          f.vx = -f.vx * 0.55;
+          f.vy = Math.min(f.vy, -320);
+          this.shake = Math.max(this.shake, 10);
+          this.spawnParticles(minX, f.y - 48, '#fde047', 6, f.floor);
+          this.spawnPopup(minX + 54, f.y - 122, 'WALL BOUNCE!', '#38bdf8', 0.95, f.floor);
+        }
+      } else if (f.x >= maxX) {
+        f.x = maxX;
+        if (f.hitstun > 0 && !f.ko && f.vx > 210) {
+          f.vx = -f.vx * 0.55;
+          f.vy = Math.min(f.vy, -320);
+          this.shake = Math.max(this.shake, 10);
+          this.spawnParticles(maxX, f.y - 48, '#fde047', 6, f.floor);
+          this.spawnPopup(maxX - 54, f.y - 122, 'WALL BOUNCE!', '#38bdf8', 0.95, f.floor);
+        }
+      }
 
       if (f.y < 0 || f.vy !== 0) {
         const wasAirborne = f.y < -4;
@@ -1222,50 +1181,14 @@ window.StreetGrudge = window.StreetGrudge || {};
     render(ctx, vw, vh) {
       ctx.clearRect(0, 0, vw, vh);
 
-      if (!this.merged) {
-        const halfW = Math.floor(vw / 2);
-
-        // LEFT SCREEN: P1
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, halfW, vh);
-        ctx.clip();
-        this.renderSideViewport(ctx, 0, 0, halfW, vh, this.cam1X, this.p1.floor, '[W]');
-        ctx.restore();
-
-        // RIGHT SCREEN: Rival / P2
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(halfW, 0, vw - halfW, vh);
-        ctx.clip();
-        this.renderSideViewport(ctx, halfW, 0, vw - halfW, vh, this.cam2X, this.p2.floor, this.is2P ? '[↑]' : '[W]');
-        ctx.restore();
-
-        // Clean hairline split divider + single dark compact distance pill
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-        ctx.fillRect(halfW - 1, 0, 2, vh);
-
-        const distM = Math.round(Math.abs(this.p2.x - this.p1.x) / 10);
-        const pillW = 170, pillH = 26, pillY = 98;
-        ctx.save();
-        ctx.fillStyle = 'rgba(11, 18, 32, 0.86)';
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(halfW - pillW / 2, pillY, pillW, pillH, 13);
-        else ctx.rect(halfW - pillW / 2, pillY, pillW, pillH);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 11px "Trebuchet MS", "Segoe UI", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${distM}m · FL${this.p1.floor} ↔ FL${this.p2.floor}`, halfW, pillY + 17);
-        ctx.textAlign = 'left';
-        ctx.restore();
-      } else {
-        // MERGED CLASSIC SINGLE-SCREEN STREET FIGHTER ARENA!
-        this.renderSideViewport(ctx, 0, 0, vw, vh, this.camMergedX, this.p1.floor, this.is2P ? '[W]/[↑]' : '[W]');
-      }
+      // Dedicated single-screen arcade arena with smooth close-range zoom
+      const zoom = this.camZoom || 1;
+      ctx.save();
+      ctx.translate(vw / 2, vh * 0.72);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-vw / 2, -vh * 0.72);
+      this.renderSideViewport(ctx, 0, 0, vw, vh, this.camMergedX, this.p1.floor, this.is2P ? '[W]/[↑]' : '[W]');
+      ctx.restore();
 
       // Dynamic Time-of-Day atmosphere & Speedlines
       this.game.renderer.drawTimeOfDayOverlay(ctx, vw, vh, this.game.dayMinutes);
@@ -1296,8 +1219,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(1) : null;
       if (stageImg && stageImg.naturalWidth > 0 && stageImg.naturalHeight > 0) {
         const nowMs = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
-        const panX = (nowMs * 0.025) % 4000;
-        this.drawParallaxStage(ctx, stageImg, 0, 0, vw, vh, panX, 0, 0);
+        const panX = STAGE_W / 2 + Math.sin(nowMs * 0.00022) * 80;
+        this.drawArenaStage(ctx, stageImg, 0, 0, vw, vh, panX, 0, 0);
       }
     }
 
@@ -1312,37 +1235,26 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.fillText(text, x + 10, y + 19);
     }
 
-    drawParallaxStage(ctx, img, vx, vy, vw, vh, camX, sx, sy) {
+    drawArenaStage(ctx, img, vx, vy, vw, vh, camX, sx, sy) {
+      // Unmirrored single-image 1:1 ground-locked arena (zero Rorschach tiling, zero foot skating)
       const ir = img.naturalWidth / img.naturalHeight;
-      const drawH = Math.ceil(vh * 1.03);
-      const drawW = Math.ceil(drawH * ir);
-      const scroll = -(camX * 0.35) + sx;
-      const baseIdx = Math.floor(-scroll / drawW);
-      const startX = vx + scroll + baseIdx * drawW;
+      const drawW = Math.max(vw + 4, STAGE_W);
+      const drawH = Math.max(vh + 4, Math.ceil(drawW / ir));
+      const rawX = vx + vw / 2 - camX + (STAGE_W - drawW) / 2 + sx;
+      const minX = vx + vw - drawW;
+      const tx = Math.max(minX, Math.min(vx, rawX));
+      const ty = vy + vh - drawH + sy;
       ctx.save();
       ctx.beginPath();
       ctx.rect(vx, vy, vw, vh);
       ctx.clip();
-      for (let t = -1; startX + t * drawW < vx + vw + drawW; t++) {
-        const idx = baseIdx + t;
-        const tx = startX + t * drawW;
-        if (tx + drawW < vx - 2) continue;
-        if (Math.abs(idx) % 2 === 1) {
-          ctx.save();
-          ctx.translate(tx + drawW, vy + sy);
-          ctx.scale(-1, 1);
-          ctx.drawImage(img, 0, 0, drawW + 1, drawH);
-          ctx.restore();
-        } else {
-          ctx.drawImage(img, tx, vy + sy, drawW + 1, drawH);
-        }
-      }
+      ctx.drawImage(img, tx, ty, drawW, drawH);
       // Subtle floor contact vignette so fighters and shadows read crisply
       const gTop = vy + Math.floor(vh * 0.72) + sy;
       const gGrad = ctx.createLinearGradient(0, gTop, 0, vy + vh);
       gGrad.addColorStop(0, 'rgba(10, 14, 24, 0)');
-      gGrad.addColorStop(0.35, 'rgba(10, 14, 24, 0.22)');
-      gGrad.addColorStop(1, 'rgba(10, 14, 24, 0.42)');
+      gGrad.addColorStop(0.35, 'rgba(10, 14, 24, 0.20)');
+      gGrad.addColorStop(1, 'rgba(10, 14, 24, 0.38)');
       ctx.fillStyle = gGrad;
       ctx.fillRect(vx, gTop, vw, vh - (gTop - vy));
       ctx.restore();
@@ -1355,32 +1267,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       ctx.save();
       const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(floor) : null;
-      // Painted seamless mirrored parallax stage backdrop (with procedural fallback while loading!)
+      // Unmirrored 1:1 ground-locked painted arena backdrop (with procedural fallback while loading)
       if (stageImg) {
-        this.drawParallaxStage(ctx, stageImg, vx, vy, vw, vh, camX, sx, sy);
-        if (floor === 0) {
-          // Passing Express Subway Train on background tracks!
-          const trainScreenX = vx + vw / 2 + (this.subwayTrainX - camX);
-          ctx.save();
-          ctx.globalAlpha = 0.88;
-          ctx.fillStyle = '#cbd5e1';
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(trainScreenX, groundScreenY - 145, 620, 112, 16);
-          else ctx.rect(trainScreenX, groundScreenY - 145, 620, 112);
-          ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#0284c7';
-          ctx.fillRect(trainScreenX + 6, groundScreenY - 78, 608, 14);
-          for (let w = 0; w < 6; w++) {
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(trainScreenX + 28 + w * 95, groundScreenY - 130, 64, 38, 6);
-            else ctx.rect(trainScreenX + 28 + w * 95, groundScreenY - 130, 64, 38);
-            ctx.fill(); ctx.stroke();
-          }
-          ctx.restore();
-        }
+        this.drawArenaStage(ctx, stageImg, vx, vy, vw, vh, camX, sx, sy);
       } else if (floor === 0) {
         // FLOOR 0: UNDERGROUND METRO SUBWAY TUNNEL
         const g = ctx.createLinearGradient(0, vy, 0, groundScreenY);
@@ -1561,360 +1450,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      // Always-visible diegetic side-entry Metro & steel Fire-Escape stairs in multi-floor modes (hidden in Booth mode)
-      if (!this.boothMode) {
-        const showPrompt = !this.merged || Math.abs(this.p1.x - this.p2.x) > 420;
-        for (const c of this.connectors) {
-          if (c.from !== floor && c.to !== floor) continue;
-          const cx = vx + vw / 2 + (c.x - camX) + sx;
-          if (cx < vx - 110 || cx > vx + vw + 110) continue;
-          const goUp = floor === c.from;
-          const isMetro = c.kind === 'metro';
-          const p1Near = this.p1 && this.p1.floor === floor && Math.abs(this.p1.x - c.x) < 96;
-          const p2Near = this.p2 && this.p2.floor === floor && Math.abs(this.p2.x - c.x) < 96;
-          const near = p1Near || p2Near;
-          ctx.save();
-
-          if (isMetro) {
-            // Side-entry Metro stairwell seated along the sidewalk strip (never cuts into asphalt road)
-            const w = 82;
-            const leftX = cx - w / 2;
-            const rightX = cx + w / 2;
-            const baseY = groundScreenY - 4;
-            const postX = leftX;
-            const signY = baseY - 78;
-
-            if (floor === 1) {
-              // Dark stairwell enclosure behind balustrade descending left-to-right into cyan underground glow
-              ctx.fillStyle = '#0f172a';
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 2.5;
-              ctx.beginPath();
-              ctx.moveTo(leftX + 4, baseY);
-              ctx.lineTo(rightX, baseY);
-              ctx.lineTo(rightX, baseY - 30);
-              ctx.lineTo(leftX + 4, baseY - 6);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-
-              // Soft cyan glow from underground tunnel
-              const subGlow = ctx.createLinearGradient(leftX, baseY - 4, rightX, baseY - 22);
-              subGlow.addColorStop(0, 'rgba(56, 189, 248, 0.04)');
-              subGlow.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
-              ctx.fillStyle = subGlow;
-              ctx.fillRect(leftX + 10, baseY - 26, w - 12, 24);
-
-              // Diagonal descending concrete steps
-              ctx.strokeStyle = '#64748b';
-              ctx.lineWidth = 2;
-              for (let s = 0; s < 5; s++) {
-                const stX = leftX + 12 + s * 13;
-                const stY = baseY - 4 - s * 4.2;
-                ctx.beginPath();
-                ctx.moveTo(stX, stY);
-                ctx.lineTo(stX + 11, stY);
-                ctx.stroke();
-              }
-
-              // Sloped glass & iron canopy hood protecting side stairs
-              ctx.fillStyle = 'rgba(30, 41, 59, 0.88)';
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 2.5;
-              ctx.beginPath();
-              ctx.moveTo(leftX + 2, baseY - 58);
-              ctx.lineTo(rightX + 4, baseY - 46);
-              ctx.lineTo(rightX + 4, baseY - 38);
-              ctx.lineTo(leftX + 2, baseY - 50);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-              // Canopy trim & right support post
-              ctx.strokeStyle = near ? '#7dd3fc' : '#38bdf8';
-              ctx.lineWidth = 1.6;
-              ctx.beginPath();
-              ctx.moveTo(leftX + 3, baseY - 54);
-              ctx.lineTo(rightX + 3, baseY - 42);
-              ctx.stroke();
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 3;
-              ctx.beginPath();
-              ctx.moveTo(rightX, baseY);
-              ctx.lineTo(rightX, baseY - 40);
-              ctx.stroke();
-
-              // Matte wrought-iron balustrade railing along sidewalk edge
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 3;
-              ctx.beginPath();
-              ctx.moveTo(leftX + 8, baseY - 22);
-              ctx.lineTo(rightX, baseY - 34);
-              ctx.stroke();
-              ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
-              ctx.lineWidth = 1.6;
-              for (let bx = leftX + 14; bx < rightX; bx += 12) {
-                const topY = baseY - 22 - ((bx - (leftX + 8)) / (w - 8)) * 12;
-                ctx.beginPath();
-                ctx.moveTo(bx, baseY);
-                ctx.lineTo(bx, topY);
-                ctx.stroke();
-              }
-            } else {
-              // Floor 0 platform exit staircase climbing left-to-right up toward street light
-              ctx.fillStyle = '#1e293b';
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 2.5;
-              ctx.beginPath();
-              ctx.moveTo(leftX, baseY);
-              ctx.lineTo(rightX, baseY);
-              ctx.lineTo(rightX, baseY - 78);
-              ctx.lineTo(leftX + 8, baseY - 12);
-              ctx.closePath();
-              ctx.fill();
-              ctx.stroke();
-
-              // Warm daylight spill from street exit above
-              const exitGlow = ctx.createLinearGradient(rightX, baseY - 78, leftX, baseY);
-              exitGlow.addColorStop(0, 'rgba(254, 243, 199, 0.34)');
-              exitGlow.addColorStop(1, 'rgba(254, 243, 199, 0.02)');
-              ctx.fillStyle = exitGlow;
-              ctx.fillRect(rightX - 36, baseY - 76, 34, 62);
-
-              // Ascending concrete steps
-              ctx.strokeStyle = '#94a3b8';
-              ctx.lineWidth = 2;
-              for (let s = 0; s < 6; s++) {
-                const stX = leftX + 10 + s * 11;
-                const stY = baseY - 8 - s * 10;
-                ctx.beginPath();
-                ctx.moveTo(stX, stY);
-                ctx.lineTo(stX + 12, stY);
-                ctx.stroke();
-              }
-              // Handrail
-              ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.moveTo(leftX + 6, baseY - 24);
-              ctx.lineTo(rightX, baseY - 86);
-              ctx.stroke();
-            }
-
-            // Entrance post & dark-slate cyan-rimmed M roundel
-            ctx.strokeStyle = '#1e1c20';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(postX, baseY);
-            ctx.lineTo(postX, signY + 11);
-            ctx.stroke();
-            ctx.strokeStyle = '#475569';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(postX, baseY);
-            ctx.lineTo(postX, signY + 11);
-            ctx.stroke();
-
-            ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = '#1e1c20';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.arc(postX, signY, 12, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.strokeStyle = near ? '#7dd3fc' : '#38bdf8';
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.arc(postX, signY, 9.8, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = '900 11.5px "Trebuchet MS", "Segoe UI", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('M', postX, signY + 0.5);
-
-            // Compact exit plate on Floor 0
-            if (floor === 0) {
-              ctx.fillStyle = '#0f172a';
-              ctx.fillRect(rightX - 30, baseY - 94, 30, 13);
-              ctx.fillStyle = '#fde047';
-              ctx.font = 'bold 9.5px "Trebuchet MS", "Segoe UI", sans-serif';
-              ctx.fillText('▲ 1', rightX - 15, baseY - 87);
-            }
-          } else {
-            // Steel Fire-Escape / Rooftop Stairway (replaces unrealistic storefront elevator box)
-            const baseY = floor === 1 ? groundScreenY - 8 : groundScreenY - 4;
-            if (floor === 1) {
-              const span = 40;
-              const rxL = cx - span / 2;
-              const rxR = cx + span / 2;
-              const topY = baseY - 210;
-              const midY = baseY - 104;
-              const ladderBotY = near ? baseY : baseY - 34;
-
-              // Concrete sidewalk footing pads
-              ctx.fillStyle = '#475569';
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 2;
-              ctx.fillRect(rxL - 6, baseY - 4, 12, 6);
-              ctx.strokeRect(rxL - 6, baseY - 4, 12, 6);
-              ctx.fillRect(rxR - 6, baseY - 4, 12, 6);
-              ctx.strokeRect(rxR - 6, baseY - 4, 12, 6);
-
-              // Twin vertical dark-iron support stanchions
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 5;
-              ctx.beginPath();
-              ctx.moveTo(rxL, baseY);
-              ctx.lineTo(rxL, topY);
-              ctx.moveTo(rxR, baseY);
-              ctx.lineTo(rxR, topY);
-              ctx.stroke();
-              ctx.strokeStyle = near ? '#94a3b8' : '#334155';
-              ctx.lineWidth = 2.2;
-              ctx.beginPath();
-              ctx.moveTo(rxL, baseY);
-              ctx.lineTo(rxL, topY);
-              ctx.moveTo(rxR, baseY);
-              ctx.lineTo(rxR, topY);
-              ctx.stroke();
-
-              // Diagonal zig-zag steel stairs from mid landing up to Floor 2 roofline
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 6;
-              ctx.beginPath();
-              ctx.moveTo(rxL - 6, midY);
-              ctx.lineTo(rxR + 6, topY + 26);
-              ctx.stroke();
-              ctx.strokeStyle = '#475569';
-              ctx.lineWidth = 3;
-              ctx.beginPath();
-              ctx.moveTo(rxL - 6, midY);
-              ctx.lineTo(rxR + 6, topY + 26);
-              ctx.stroke();
-              // Treads along zig-zag flight
-              ctx.strokeStyle = '#94a3b8';
-              ctx.lineWidth = 1.6;
-              for (let s = 1; s <= 6; s++) {
-                const frac = s / 7;
-                const tx = (rxL - 4) + (span + 8) * frac;
-                const ty = midY - (midY - (topY + 26)) * frac;
-                ctx.beginPath();
-                ctx.moveTo(tx - 5, ty);
-                ctx.lineTo(tx + 5, ty);
-                ctx.stroke();
-              }
-
-              // Mid-level iron balcony landing & railing
-              ctx.fillStyle = '#1e293b';
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 2.5;
-              ctx.fillRect(rxL - 10, midY - 4, span + 20, 8);
-              ctx.strokeRect(rxL - 10, midY - 4, span + 20, 8);
-              ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
-              ctx.lineWidth = 1.8;
-              ctx.strokeRect(rxL - 10, midY - 26, span + 20, 22);
-              for (let bx = rxL - 2; bx <= rxR + 2; bx += 9) {
-                ctx.beginPath();
-                ctx.moveTo(bx, midY - 26);
-                ctx.lineTo(bx, midY - 4);
-                ctx.stroke();
-              }
-
-              // Retractable lower drop-ladder (lowers to sidewalk when a fighter approaches)
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 4;
-              ctx.beginPath();
-              ctx.moveTo(rxL + 8, midY + 4);
-              ctx.lineTo(rxL + 8, ladderBotY);
-              ctx.moveTo(rxR - 8, midY + 4);
-              ctx.lineTo(rxR - 8, ladderBotY);
-              ctx.stroke();
-              ctx.strokeStyle = near ? '#fde047' : '#64748b';
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.moveTo(rxL + 8, midY + 4);
-              ctx.lineTo(rxL + 8, ladderBotY);
-              ctx.moveTo(rxR - 8, midY + 4);
-              ctx.lineTo(rxR - 8, ladderBotY);
-              ctx.stroke();
-              for (let ry = midY + 14; ry < ladderBotY - 2; ry += 12) {
-                ctx.beginPath();
-                ctx.moveTo(rxL + 8, ry);
-                ctx.lineTo(rxR - 8, ry);
-                ctx.stroke();
-              }
-
-              // Compact amber ▲ 2 sign plate on balcony rail
-              ctx.fillStyle = '#0f172a';
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 2;
-              ctx.fillRect(cx - 17, midY - 23, 34, 15);
-              ctx.strokeRect(cx - 17, midY - 23, 34, 15);
-              ctx.fillStyle = '#fde047';
-              ctx.font = 'bold 9.5px "Trebuchet MS", "Segoe UI", sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('▲ 2', cx, midY - 15.5);
-            } else {
-              // Floor 2 rooftop stairwell guardrail + descending steel steps
-              const fw = 64;
-              const fx = cx - fw / 2;
-              ctx.fillStyle = '#0f172a';
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 2.5;
-              ctx.fillRect(fx, baseY - 24, fw, 26);
-              ctx.strokeRect(fx, baseY - 24, fw, 26);
-              ctx.strokeStyle = '#64748b';
-              ctx.lineWidth = 1.8;
-              for (let s = 0; s < 4; s++) {
-                ctx.beginPath();
-                ctx.moveTo(fx + 6 + s * 12, baseY - 20 + s * 5);
-                ctx.lineTo(fx + 22 + s * 12, baseY - 20 + s * 5);
-                ctx.stroke();
-              }
-              ctx.strokeStyle = near ? '#38bdf8' : '#94a3b8';
-              ctx.lineWidth = 2;
-              ctx.strokeRect(fx, baseY - 40, fw, 16);
-              ctx.fillStyle = '#0f172a';
-              ctx.fillRect(cx - 17, baseY - 58, 34, 15);
-              ctx.strokeRect(cx - 17, baseY - 58, 34, 15);
-              ctx.fillStyle = '#fde047';
-              ctx.font = 'bold 9.5px "Trebuchet MS", "Segoe UI", sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('▼ 1', cx, baseY - 50.5);
-            }
-          }
-
-          if (near && showPrompt) {
-            const arrow = goUp ? '▲' : '▼';
-            const stairLabel = SG.currentLang === 'tr'
-              ? (goUp ? 'ÇATI MERDİVENİ' : 'CADDE MERDİVENİ')
-              : (goUp ? 'ROOF STAIRS' : 'STREET STAIRS');
-            const label = isMetro
-              ? `${keyHint} METRO ${arrow}`
-              : `${keyHint} ${stairLabel} ${arrow}`;
-            const pw = isMetro ? 104 : 138;
-            const ph = 20;
-            const py = isMetro ? groundScreenY - 102 : (floor === 1 ? groundScreenY - 148 : groundScreenY - 82);
-            ctx.fillStyle = 'rgba(11, 18, 32, 0.92)';
-            ctx.strokeStyle = isMetro ? 'rgba(56, 189, 248, 0.78)' : 'rgba(253, 224, 71, 0.78)';
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(cx - pw / 2, py, pw, ph, 4);
-            else ctx.rect(cx - pw / 2, py, pw, ph);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 10px "Trebuchet MS", "Segoe UI", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'alphabetic';
-            ctx.fillText(label, cx, py + 13.5);
-          }
-          ctx.restore();
-        }
-      }
-
       // Draw Props on this floor (Painted RGBA Sprites with Procedural Fallback!)
       for (const pr of this.props) {
         if (pr.floor !== floor) continue;
@@ -1946,16 +1481,16 @@ window.StreetGrudge = window.StreetGrudge || {};
           }
           if (hydrantBanned) {
             ctx.save();
+            ctx.fillStyle = 'rgba(11, 18, 32, 0.86)';
             ctx.strokeStyle = '#ef4444';
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 1.8;
             ctx.beginPath();
-            ctx.arc(px, groundScreenY - 26, 13, 0, Math.PI * 2);
+            ctx.arc(px, groundScreenY - 54, 9, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
             ctx.beginPath();
-            ctx.moveTo(px - 8, groundScreenY - 34);
-            ctx.lineTo(px + 8, groundScreenY - 18);
+            ctx.moveTo(px - 5.5, groundScreenY - 59.5);
+            ctx.lineTo(px + 5.5, groundScreenY - 48.5);
             ctx.stroke();
             ctx.restore();
           }
@@ -2152,10 +1687,11 @@ window.StreetGrudge = window.StreetGrudge || {};
         const backHipX = dx0 + 104 * kx;
         const frontHipX = dx0 + 140 * kx;
 
-        const punchSprite = (pose.punchPhase === 'active'
-          && f.attackType === 'punch'
-          && typeof SG.getFighterPunchSprite === 'function')
+        const dedicatedPunchSprite = (f.attackType === 'punch' && typeof SG.getFighterPunchSprite === 'function')
           ? SG.getFighterPunchSprite(f.id)
+          : null;
+        const punchSprite = (pose.punchPhase === 'active' && dedicatedPunchSprite)
+          ? dedicatedPunchSprite
           : null;
 
         const renderRigPass = () => {
@@ -2213,33 +1749,55 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
         ctx.restore();
 
-        // Extending cel-shaded punch forearm + gloved fist + comic smear & starburst
+        // Extending cel-shaded punch forearm (procedural fallback only when no painted punch PNG exists) + clean starburst
         if (pose.punchPhase !== 'none' && pose.punchReach > 6) {
-          const shX = 10 + pose.torsoShiftX * 0.85;
-          const shY = -82 * crouchScaleY + pose.bodyDropY + pose.torsoBobY;
-          ctx.save();
-          ctx.translate(shX, shY);
-          ctx.rotate(pose.punchAngle);
+          if (dedicatedPunchSprite) {
+            // Painted punch fighter: NEVER overlay a yellow vector arm/fist block during windup/recover
+            if (pose.punchPhase === 'active') {
+              const fx = 64;
+              const fyTip = -84 * crouchScaleY + pose.bodyDropY + pose.torsoBobY;
+              ctx.save();
+              ctx.fillStyle = f.attackType === 'super' ? '#fde047' : '#ffffff';
+              ctx.strokeStyle = '#fb923c';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              for (let i = 0; i < 8; i++) {
+                const r = i % 2 === 0 ? 15 : 5;
+                const a = (i / 8) * Math.PI * 2;
+                const px = fx + Math.cos(a) * r;
+                const py = fyTip + Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          } else {
+            const shX = 10 + pose.torsoShiftX * 0.85;
+            const shY = -82 * crouchScaleY + pose.bodyDropY + pose.torsoBobY;
+            ctx.save();
+            ctx.translate(shX, shY);
+            ctx.rotate(pose.punchAngle);
 
-          // Tapered comic smear wedge during active punch frames
-          if (pose.punchPhase === 'active') {
-            ctx.fillStyle = f.attackType === 'super' ? 'rgba(254, 240, 138, 0.65)' : 'rgba(254, 240, 138, 0.48)';
-            ctx.beginPath();
-            ctx.moveTo(4, -10);
-            ctx.lineTo(pose.punchReach + 12, -3);
-            ctx.lineTo(pose.punchReach + 12, 3);
-            ctx.lineTo(4, 10);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(8, 0);
-            ctx.lineTo(pose.punchReach + 16, 0);
-            ctx.stroke();
-          }
+            if (pose.punchPhase === 'active') {
+              ctx.fillStyle = f.attackType === 'super' ? 'rgba(254, 240, 138, 0.65)' : 'rgba(254, 240, 138, 0.48)';
+              ctx.beginPath();
+              ctx.moveTo(4, -10);
+              ctx.lineTo(pose.punchReach + 12, -3);
+              ctx.lineTo(pose.punchReach + 12, 3);
+              ctx.lineTo(4, 10);
+              ctx.closePath();
+              ctx.fill();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(8, 0);
+              ctx.lineTo(pose.punchReach + 16, 0);
+              ctx.stroke();
+            }
 
-          if (!punchSprite) {
             // Forearm sleeve
             ctx.fillStyle = f.giColor || '#38bdf8';
             ctx.strokeStyle = '#1e1c20';
@@ -2263,31 +1821,29 @@ window.StreetGrudge = window.StreetGrudge || {};
             else ctx.rect(pose.punchReach - 5, -8.5, 16, 17);
             ctx.fill();
             ctx.stroke();
-            // Knuckle highlight
             ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
             ctx.fillRect(pose.punchReach + 6, -5.5, 3, 7);
-          }
 
-          // Sharp 4-point comic starburst right at the fist tip on active snap
-          if (pose.punchPhase === 'active') {
-            const fx = pose.punchReach + 12;
-            ctx.fillStyle = f.attackType === 'super' ? '#fde047' : '#ffffff';
-            ctx.strokeStyle = '#fb923c';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            for (let i = 0; i < 8; i++) {
-              const r = i % 2 === 0 ? 15 : 5;
-              const a = (i / 8) * Math.PI * 2;
-              const px = fx + Math.cos(a) * r;
-              const py = Math.sin(a) * r;
-              if (i === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
+            if (pose.punchPhase === 'active') {
+              const fx = pose.punchReach + 12;
+              ctx.fillStyle = f.attackType === 'super' ? '#fde047' : '#ffffff';
+              ctx.strokeStyle = '#fb923c';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              for (let i = 0; i < 8; i++) {
+                const r = i % 2 === 0 ? 15 : 5;
+                const a = (i / 8) * Math.PI * 2;
+                const px = fx + Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
             }
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+            ctx.restore();
           }
-          ctx.restore();
         }
 
         // Dynamic combat FX arcs over sprite
