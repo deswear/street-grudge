@@ -1215,7 +1215,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     renderSideViewport(ctx, vx, vy, vw, vh, camX, floor, keyHint = '[W]') {
       const sx = (Math.random() - 0.5) * this.shake;
       const sy = (Math.random() - 0.5) * this.shake;
-      const groundScreenY = vy + Math.floor(vh * (this.boothMode ? 0.85 : 0.81)) + sy;
+      const groundScreenY = vy + Math.floor(vh * 0.85) + sy;
 
       ctx.save();
       const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(floor) : null;
@@ -1707,14 +1707,14 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         ctx.scale(f.facing, 1);
 
-        // Rage Flame Aura when Grudge >= 70% (hidden in Booth mode for cleaner art)
+        // Rage Flame Aura when Grudge >= 70% (grounded under-feet floor ring; hidden in Booth mode for cleaner art)
         if (!this.boothMode && f.grudge >= 70) {
           const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
           ctx.save();
           ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
-          ctx.lineWidth = 4;
+          ctx.lineWidth = 3.5;
           ctx.beginPath();
-          ctx.ellipse(0, -48 * crouchScaleY, 38 * pulse, 52 * crouchScaleY * pulse, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 2, 42 * pulse, 9 * pulse, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }

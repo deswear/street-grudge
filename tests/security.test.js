@@ -46,8 +46,8 @@ test('index.html enforces Referrer-Policy, strict CSP, and loads src/security.js
   assert.doesNotMatch(html, /\sstyle\s*=/i);
   assert.doesNotMatch(html, /\son(?:click|load|error|change|input|submit|keydown|keyup|mouseover)=/i);
 
-  const secPos = html.indexOf('src="src/security.js"');
-  const gamePos = html.indexOf('src="src/game.js"');
+  const secPos = html.search(/src="src\/security\.js(?:\?[^"]*)?"/);
+  const gamePos = html.search(/src="src\/game\.js(?:\?[^"]*)?"/);
   assert.ok(secPos > -1 && gamePos > secPos, 'src/security.js must be loaded before src/game.js');
 });
 

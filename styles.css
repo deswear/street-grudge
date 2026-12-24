@@ -1259,6 +1259,8 @@ body.booth-active .ko-badge {
 
 body.booth-active .ko-badge-title {
   color: #0f172a;
+  font-size: 22px;
+  letter-spacing: 0.08em;
   text-shadow: none;
 }
 

@@ -9,7 +9,7 @@ const normalize = (value) => value.replace(/\r\n?/g, '\n');
 const read = (file) => normalize(fs.readFileSync(path.join(root, file), 'utf8'));
 const index = read('index.html');
 const css = read('styles.css').trim();
-const scriptPaths = [...index.matchAll(/<script\b[^>]*\bsrc="(src\/[^"]+\.js)"[^>]*><\/script>/g)]
+const scriptPaths = [...index.matchAll(/<script\b[^>]*\bsrc="(src\/[^"?]+\.js)(?:\?[^"]*)?"[^>]*><\/script>/g)]
   .map((match) => match[1]);
 const sourceFiles = fs.readdirSync(path.join(root, 'src'))
   .filter((file) => file.endsWith('.js'))
@@ -25,7 +25,7 @@ const scriptBody = `\n${scriptPaths.map((file) => `/* === ${file} === */\n${read
 const hash = (body) => `'sha256-${crypto.createHash('sha256').update(body, 'utf8').digest('base64')}'`;
 let bundled = index.replace(/<link rel="stylesheet" href="styles\.css\?v=[^"]+"\s*\/>/, `<style>${styleBody}</style>`);
 let scriptsInserted = false;
-bundled = bundled.replace(/[ \t]*<script defer src="src\/[^"]+\.js"><\/script>\r?\n?/g, () => {
+bundled = bundled.replace(/[ \t]*<script defer src="src\/[^"?]+\.js(?:\?[^"]*)?"><\/script>\r?\n?/g, () => {
   if (scriptsInserted) return '';
   scriptsInserted = true;
   return `<script>${scriptBody}</script>\n`;

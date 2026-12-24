@@ -122,7 +122,7 @@ test('street-grudge-tek-dosya.html is 100% synchronized with index.html script o
   );
 
   // Extract script load order from index.html
-  const indexScripts = [...indexHtml.matchAll(/<script\b[^>]*\bsrc="(src\/[^"]+\.js)"[^>]*><\/script>/g)].map((m) => m[1]);
+  const indexScripts = [...indexHtml.matchAll(/<script\b[^>]*\bsrc="(src\/[^"?]+\.js)(?:\?[^"]*)?"[^>]*><\/script>/g)].map((m) => m[1]);
   const srcFilesOnDisk = fs
     .readdirSync(path.join(ROOT, 'src'))
     .filter((f) => f.endsWith('.js'))
