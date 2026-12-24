@@ -78,11 +78,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       const boothSpawns = boothMode && SG.Booth && typeof SG.Booth.getBoothSpawnPositions === 'function'
         ? SG.Booth.getBoothSpawnPositions(options.seed, STAGE_W)
         : null;
-      const p1StartFloor = boothMode ? 1 : (Math.random() < 0.7 ? 1 : (Math.random() < 0.5 ? 0 : 2));
-      const p2StartFloor = boothMode ? 1 : (Math.random() < 0.55 ? 1 : (p1StartFloor === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1));
+      const p1StartFloor = 1;
+      const p2StartFloor = 1;
 
-      const p1StartX = boothSpawns ? boothSpawns.p1X : (boothMode ? STAGE_W / 2 - 160 : 280 + Math.random() * 480);
-      const p2StartX = boothSpawns ? boothSpawns.p2X : (boothMode ? STAGE_W / 2 + 160 : STAGE_W - (280 + Math.random() * 480));
+      const p1StartX = boothSpawns ? boothSpawns.p1X : (STAGE_W / 2 - 150);
+      const p2StartX = boothSpawns ? boothSpawns.p2X : (STAGE_W / 2 + 150);
+
+      this.merged = true;
+      this.mergedEver = true;
 
       this.p1 = this.createSideFighter(p1Template, 1, p1StartX, p1StartFloor, 1);
       this.p2 = this.createSideFighter(p2Template, is2P ? 2 : 0, p2StartX, p2StartFloor, -1);
@@ -93,7 +96,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.buildStage();
 
-      if (!boothMode) {
+      if (!boothMode && !this.merged) {
         const floorNames = this.getFloorNames();
         this.say(
           this.p1,
@@ -189,8 +192,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         // AI state
         aiState: SG.AI_STATES.WANDER,
-        aiDecisionTimer: 0.6,
-        aiDistractTimer: 0
+        aiDecisionTimer: 0.2,
+        aiDistractTimer: 0,
+        footsiePhase: Math.random() * 6
       };
     }
 
@@ -695,19 +699,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.shake = Math.max(0, this.shake - dt * 36);
       this.mergeFlash = Math.max(0, this.mergeFlash - dt);
 
-      // Update background street cars & subway train
+      // Update subway train
       this.subwayTrainX += 760 * dt;
       if (this.subwayTrainX > STAGE_W + 900) this.subwayTrainX = -900;
-      for (const c of this.bgCars) {
-        c.x += c.dir * c.speed * dt;
-        if (c.x > STAGE_W + 140) c.x = -140;
-        if (c.x < -140) c.x = STAGE_W + 140;
-      }
-      for (const ped of this.peds) {
-        ped.phase += dt * 7;
-        ped.x += ped.dir * ped.speed * dt;
-        if (ped.x < 120 || ped.x > STAGE_W - 120) ped.dir *= -1;
-      }
 
       const p1PrevX = this.p1.x;
       const p2PrevX = this.p2.x;
@@ -1034,13 +1028,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       const absDx = Math.abs(dx);
 
       if (!this.merged) {
-        // AI walks LEFT (or toward player's floor/position!) while occasionally getting distracted!
+        // AI aggressively chases player's floor & position
         r.blocking = false;
         r.crouching = false;
 
         if (r.floor !== p1.floor) {
           r.aiState = SG.AI_STATES.SEARCH;
-          // Find nearest connector that moves toward P1's floor
           let bestC = null, bestD = Infinity;
           for (const c of this.connectors) {
             const leadsCloser = (r.floor === c.from && Math.abs(c.to - p1.floor) < Math.abs(r.floor - p1.floor))
@@ -1051,50 +1044,61 @@ window.StreetGrudge = window.StreetGrudge || {};
             }
           }
           if (bestC) {
-            if (bestD < 34 && r.floorSwitchCd <= 0) {
+            if (bestD < 56 && r.floorSwitchCd <= 0) {
               this.tryUseConnectorOrJump(r);
             } else {
               const dir = bestC.x > r.x ? 1 : -1;
               r.facing = dir;
-              r.x += dir * (r.speed * 0.72) * dt;
-              r.walkCycle += dt * 10;
+              r.x += dir * (r.speed * 0.98) * dt;
+              r.walkCycle += dt * 13;
             }
           }
         } else {
-          // Same floor: march LEFT (toward P1)!
           r.aiState = SG.AI_STATES.SEARCH;
           const dir = dx >= 0 ? 1 : -1;
           r.facing = dir;
-          r.x += dir * (r.speed * 0.68) * dt;
-          r.walkCycle += dt * 10;
+          r.x += dir * (r.speed * 0.98) * dt;
+          r.walkCycle += dt * 13;
         }
       } else {
-        // MERGED STREET FIGHTER COMBAT AI!
+        // MERGED ACTIVE FOOTSIES AI (never stands frozen inside melee range)
         r.aiState = SG.AI_STATES.COMBAT;
         r.facing = dx >= 0 ? 1 : -1;
+        r.footsiePhase = (r.footsiePhase || 0) + dt * 5.4;
 
         if (r.aiDecisionTimer <= 0) {
           const pace = r.arcadeScale || 1;
-          r.aiDecisionTimer = (0.35 + Math.random() * 0.45) / pace;
-          r.blocking = p1.attackTimer > 0 && absDx < 120 && Math.random() < Math.min(0.62, 0.45 * pace);
+          r.aiDecisionTimer = (0.16 + Math.random() * 0.16) / pace;
+          r.blocking = p1.attackTimer > 0 && absDx < 115 && Math.random() < Math.min(0.45, 0.25 * pace);
           if (!r.blocking) {
-            if (absDx < 85) {
+            if (p1.y < -30 && absDx < 110 && r.y === 0) {
+              if (Math.random() < 0.55) this.startSpecial(r);
+              else r.vy = -640;
+            } else if (absDx < 92) {
               const roll = Math.random();
-              if (roll < 0.45) this.startAttack(r, 'punch');
-              else if (roll < 0.75) this.startAttack(r, 'kick');
-              else if (roll < 0.90) this.startAttack(r, 'sweep');
+              if (roll < 0.42) this.startAttack(r, 'punch');
+              else if (roll < 0.72) this.startAttack(r, 'kick');
+              else if (roll < 0.88) this.startAttack(r, 'sweep');
               else this.startSpecial(r);
-            } else if (absDx > 160 && absDx < 360 && r.specialCd <= 0 && Math.random() < 0.38) {
+            } else if (absDx > 145 && absDx < 360 && r.specialCd <= 0 && Math.random() < 0.35) {
               this.startSpecial(r);
-            } else if (absDx > 140 && Math.random() < 0.22 && r.y === 0) {
-              r.vy = -640; // Jump-in attack!
+            } else if (absDx > 145 && r.dashCd <= 0 && Math.random() < 0.30) {
+              this.startDash(r);
+            } else if (absDx > 130 && Math.random() < 0.18 && r.y === 0) {
+              r.vy = -640;
             }
           }
         }
 
-        if (!r.blocking && r.attackTimer <= 0 && absDx > 68) {
-          r.x += r.facing * (r.speed * 0.82) * dt;
-          r.walkCycle += dt * 11;
+        if (!r.blocking && r.attackTimer <= 0 && r.dashTimer <= 0) {
+          if (absDx > 86) {
+            r.x += r.facing * (r.speed * 0.92) * dt;
+            r.walkCycle += dt * 13;
+          } else {
+            const dir = absDx < 52 ? -r.facing : (Math.sin(r.footsiePhase) >= 0 ? r.facing : -r.facing);
+            r.x += dir * (r.speed * 0.42) * dt;
+            r.walkCycle += dt * 9;
+          }
         }
       }
     }
@@ -1129,52 +1133,43 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (!this.merged) {
         const halfW = Math.floor(vw / 2);
 
-        // LEFT SCREEN: P1 marching RIGHT (→)
+        // LEFT SCREEN: P1
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, 0, halfW, vh);
         ctx.clip();
         this.renderSideViewport(ctx, 0, 0, halfW, vh, this.cam1X, this.p1.floor, '[W]');
-        this.drawScreenTag(ctx, 14, 118, `${SG.t('leftScreen')}: ${this.p1.short} →`, '#ffe135', '#dc2626');
         ctx.restore();
 
-        // RIGHT SCREEN: Rival / P2 marching LEFT (←)
+        // RIGHT SCREEN: Rival / P2
         ctx.save();
         ctx.beginPath();
         ctx.rect(halfW, 0, vw - halfW, vh);
         ctx.clip();
         this.renderSideViewport(ctx, halfW, 0, vw - halfW, vh, this.cam2X, this.p2.floor, this.is2P ? '[↑]' : '[W]');
-        this.drawScreenTag(ctx, Math.max(halfW + 8, vw - 224), 118, `← ${SG.t('rightScreen')}: ${this.p2.short}`, '#38bdf8', '#1e3a8a');
         ctx.restore();
 
-        // Bold Jagged Comic Split Divider + Live Distance Radar!
-        ctx.fillStyle = '#111';
-        ctx.fillRect(halfW - 4, 0, 8, vh);
-        ctx.fillStyle = '#ffe135';
-        ctx.fillRect(halfW - 1.5, 0, 3, vh);
+        // Clean hairline split divider + single dark compact distance pill
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.fillRect(halfW - 1, 0, 2, vh);
 
         const distM = Math.round(Math.abs(this.p2.x - this.p1.x) / 10);
-        const sameFl = this.p1.floor === this.p2.floor;
-        const badgeW = 196, badgeH = 44;
-        const floorKeyHint = this.is2P ? '[W]/[↑]' : '[W]';
-        ctx.fillStyle = sameFl ? '#16a34a' : '#dc2626';
-        ctx.strokeStyle = '#111';
-        ctx.lineWidth = 3;
-        ctx.fillRect(halfW - badgeW / 2, 118, badgeW, badgeH);
-        ctx.strokeRect(halfW - badgeW / 2, 118, badgeW, badgeH);
-        ctx.fillStyle = '#ffe135';
-        ctx.font = '900 16px Impact, sans-serif';
+        const pillW = 170, pillH = 26, pillY = 98;
+        ctx.save();
+        ctx.fillStyle = 'rgba(11, 18, 32, 0.86)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(halfW - pillW / 2, pillY, pillW, pillH, 13);
+        else ctx.rect(halfW - pillW / 2, pillY, pillW, pillH);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px "Trebuchet MS", "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${SG.t('distanceLbl')}: ${distM}m`, halfW, 138);
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 10px "Courier New", monospace';
-        ctx.fillText(
-          sameFl
-            ? (SG.currentLang === 'tr' ? 'AYNI KATTASINIZ! YAKLAŞIN!' : 'SAME FLOOR! CLOSE IN!')
-            : (SG.currentLang === 'tr' ? `FARKLI KAT! ${floorKeyHint} MERDİVEN` : `DIFF FLOOR! ${floorKeyHint} STAIRS`),
-          halfW, 154
-        );
+        ctx.fillText(`${distM}m · FL${this.p1.floor} ↔ FL${this.p2.floor}`, halfW, pillY + 17);
         ctx.textAlign = 'left';
+        ctx.restore();
       } else {
         // MERGED CLASSIC SINGLE-SCREEN STREET FIGHTER ARENA!
         this.renderSideViewport(ctx, 0, 0, vw, vh, this.camMergedX, this.p1.floor, this.is2P ? '[W]/[↑]' : '[W]');
@@ -1197,8 +1192,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.fillRect(0, 0, vw, vh);
       }
 
-      // Draw linear Side-View Radar Map in the bottom-right Minimap box!
-      if (!(this.boothMode && !this.game.boothDebug)) this.drawLinearMinimap();
+      // Keep minimap hidden during Booth and merged combat so it never overlaps controls
+      const mmCol = (typeof document !== 'undefined' && document.querySelector) ? document.querySelector('.minimap-col') : null;
+      if (mmCol) mmCol.classList.toggle('hidden', this.boothMode || this.merged);
+      if (!(this.boothMode || this.merged)) this.drawLinearMinimap();
     }
 
     drawScreenTag(ctx, x, y, text, bg, fg) {
@@ -1280,34 +1277,6 @@ window.StreetGrudge = window.StreetGrudge || {};
             ctx.fill(); ctx.stroke();
           }
           ctx.restore();
-        } else if (floor === 1) {
-          // Sleek low-profile cel-shaded cars cruising on the foreground asphalt lane!
-          if (!this.boothMode) {
-            for (const car of this.bgCars) {
-              const cx = vx + vw / 2 + (car.x - camX) + sx;
-              if (cx < vx - 130 || cx > vx + vw + 130) continue;
-              ctx.save();
-              ctx.fillStyle = 'rgba(0,0,0,0.28)';
-              ctx.beginPath(); ctx.ellipse(cx, groundScreenY + 86, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
-              ctx.beginPath();
-              if (ctx.roundRect) ctx.roundRect(cx - 50, groundScreenY + 56, 100, 26, 8);
-              else ctx.rect(cx - 50, groundScreenY + 56, 100, 26);
-              ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#bae6fd';
-              ctx.beginPath();
-              if (ctx.roundRect) ctx.roundRect(cx - 26, groundScreenY + 42, 52, 18, 6);
-              else ctx.rect(cx - 26, groundScreenY + 42, 52, 18);
-              ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#111';
-              ctx.beginPath(); ctx.arc(cx - 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.arc(cx + 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#fef08a';
-              ctx.fillRect(cx + 44, groundScreenY + 63, 7, 8);
-              ctx.fillStyle = '#ef4444';
-              ctx.fillRect(cx - 51, groundScreenY + 63, 5, 8);
-              ctx.restore();
-            }
-          }
         }
       } else if (floor === 0) {
         // FLOOR 0: UNDERGROUND METRO SUBWAY TUNNEL
@@ -1478,22 +1447,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, groundScreenY - 178, 52, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Background Street Cars zooming behind the sidewalk!
-        if (!this.boothMode) {
-          for (const car of this.bgCars) {
-            const cx = vx + vw / 2 + (car.x - camX) + sx;
-            if (cx < vx - 120 || cx > vx + vw + 120) continue;
-            ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
-            ctx.fillRect(cx - 46, groundScreenY - 46, 92, 34); ctx.strokeRect(cx - 46, groundScreenY - 46, 92, 34);
-            ctx.fillStyle = '#bae6fd';
-            ctx.fillRect(cx - 26, groundScreenY - 64, 52, 20); ctx.strokeRect(cx - 26, groundScreenY - 64, 52, 20);
-            ctx.fillStyle = '#111';
-            ctx.beginPath(); ctx.arc(cx - 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(cx + 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-
-        // Perspective Sidewalk Tiles + Asphalt Road with Dashed Lane!
+        // Perspective Sidewalk Tiles + Asphalt Road with Dashed Lane! (no flat block cars)
         ctx.fillStyle = '#d6d3d1'; ctx.fillRect(vx, groundScreenY, vw, 34);
         ctx.fillStyle = '#1e293b'; ctx.fillRect(vx, groundScreenY + 34, vw, vh - groundScreenY - 34);
         ctx.fillStyle = '#111';
@@ -1504,7 +1458,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      // Draw Subway/Elevator transit street signs on multi-floor modes (hidden in Booth single-floor mode)
+      // Subtle floor-level transit threshold + proximity-only prompt below sidewalk (hidden in Booth mode)
       if (!this.boothMode) {
         for (const c of this.connectors) {
           if (c.from !== floor && c.to !== floor) continue;
@@ -1513,47 +1467,33 @@ window.StreetGrudge = window.StreetGrudge || {};
           const goUp = floor === c.from;
           const isMetro = c.kind === 'metro';
           ctx.save();
-          // Subtle sidewalk threshold pad
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-          ctx.fillRect(cx - 26, groundScreenY - 3, 52, 5);
-          // Slim iron sign post
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(cx - 2, groundScreenY - 92, 4, 92);
-          // Crisp horizontal transit sign plaque (no neon glow)
-          ctx.fillStyle = isMetro ? '#0369a1' : '#1e293b';
-          ctx.strokeStyle = '#f8fafc';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(cx - 46, groundScreenY - 114, 92, 24, 4);
-          else ctx.rect(cx - 46, groundScreenY - 114, 92, 24);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 10px "Trebuchet MS", "Segoe UI", sans-serif';
-          ctx.textAlign = 'center';
-          const arrow = goUp ? '▲' : '▼';
-          const label = isMetro
-            ? `METRO ${arrow} ${keyHint}`
-            : `${SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'} ${arrow} ${keyHint}`;
-          ctx.fillText(label, cx, groundScreenY - 98.5);
-          ctx.textAlign = 'left';
-          ctx.restore();
-        }
-      }
+          // Quiet sidewalk threshold mark
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+          ctx.fillRect(cx - 22, groundScreenY - 2, 44, 4);
 
-      // Draw Floor Pedestrians
-      if (!this.boothMode) {
-        for (const ped of this.peds) {
-          if (ped.floor !== floor) continue;
-          const px = vx + vw / 2 + (ped.x - camX) + sx;
-          if (px < vx - 40 || px > vx + vw + 40) continue;
-          ctx.fillStyle = ped.color;
-          ctx.strokeStyle = '#111';
-          ctx.lineWidth = 2;
-          ctx.fillRect(px - 10, groundScreenY - 46, 20, 28);
-          ctx.strokeRect(px - 10, groundScreenY - 46, 20, 28);
-          ctx.fillStyle = '#f5cfa0';
-          ctx.beginPath(); ctx.arc(px, groundScreenY - 56, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const p1Near = this.p1 && this.p1.floor === floor && Math.abs(this.p1.x - c.x) < 88;
+          const p2Near = this.p2 && this.p2.floor === floor && Math.abs(this.p2.x - c.x) < 88;
+          if (p1Near || p2Near) {
+            const arrow = goUp ? '▲' : '▼';
+            const label = isMetro
+              ? `${keyHint} METRO ${arrow}`
+              : `${keyHint} ${SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'} ${arrow}`;
+            const pw = 104, ph = 20, py = groundScreenY + 10;
+            ctx.fillStyle = 'rgba(11, 18, 32, 0.9)';
+            ctx.strokeStyle = isMetro ? 'rgba(56, 189, 248, 0.65)' : 'rgba(167, 139, 250, 0.65)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(cx - pw / 2, py, pw, ph, 4);
+            else ctx.rect(cx - pw / 2, py, pw, ph);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 10px "Trebuchet MS", "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, py + 13.5);
+            ctx.textAlign = 'left';
+          }
+          ctx.restore();
         }
       }
 
@@ -2028,15 +1968,15 @@ window.StreetGrudge = window.StreetGrudge || {};
       // 3 Horizontal Floor Bands (Top = Fl 2 Office, Mid = Fl 1 Street, Bot = Fl 0 Metro)
       const bandH = mh / 3;
       const colors = ['#1e3a5f', '#334155', '#0f172a']; // Fl 2, Fl 1, Fl 0
-      const labels = ['FL2 OFİS', 'FL1 SOKAK', 'FL0 METRO'];
+      const labels = ['FL2', 'FL1', 'FL0'];
       for (let i = 0; i < 3; i++) {
         mctx.fillStyle = colors[i];
         mctx.fillRect(0, i * bandH, mw, bandH);
-        mctx.strokeStyle = '#475569';
+        mctx.strokeStyle = 'rgba(148,163,184,0.28)';
         mctx.strokeRect(0, i * bandH, mw, bandH);
-        mctx.fillStyle = 'rgba(255,255,255,0.45)';
-        mctx.font = 'bold 8px "Courier New", monospace';
-        mctx.fillText(labels[i], 4, i * bandH + 11);
+        mctx.fillStyle = 'rgba(248,250,252,0.58)';
+        mctx.font = 'bold 9px "Courier New", monospace';
+        mctx.fillText(labels[i], 6, i * bandH + 18);
       }
 
       const floorToY = (fl) => (2 - fl) * bandH + bandH * 0.58;
@@ -2131,12 +2071,12 @@ window.StreetGrudge = window.StreetGrudge || {};
         const stride = Math.sin(w);
         const lift = Math.cos(w);
         const forwardDir = (velX * (f.facing || 1)) >= 0 ? 1 : -1;
-        backAngle = -stride * 0.44 - 0.18;
-        frontAngle = stride * 0.44 + 0.16;
-        backLiftY = -Math.max(0, lift * forwardDir) * 8.5;
-        frontLiftY = -Math.max(0, -lift * forwardDir) * 8.5;
-        backShiftX = stride * 8.5;
-        frontShiftX = -stride * 8.5;
+        backAngle = -stride * 0.36 - 0.14;
+        frontAngle = stride * 0.36 + 0.12;
+        backLiftY = -Math.max(0, lift * forwardDir) * 7.5;
+        frontLiftY = -Math.max(0, -lift * forwardDir) * 7.5;
+        backShiftX = stride * 6.5;
+        frontShiftX = -stride * 6.5;
         torsoBobY = -Math.abs(stride) * 3.8;
         torsoLean = (forwardDir > 0 ? 0.09 : -0.05) + stride * 0.04;
       } else {

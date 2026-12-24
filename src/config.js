@@ -18,23 +18,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=6',
-    ryo: 'assets/fighter_kerem.png?v=6',
-    demir: 'assets/fighter_demir.png?v=6',
-    brutus: 'assets/fighter_demir.png?v=6',
-    zeynep: 'assets/fighter_zeynep.png?v=6',
-    chun: 'assets/fighter_zeynep.png?v=6',
-    kadir: 'assets/fighter_kadir.png?v=6',
-    kenji: 'assets/fighter_kadir.png?v=6',
-    dorado: 'assets/fighter_kadir.png?v=6',
-    selin: 'assets/fighter_selin.png?v=6',
-    bison: 'assets/fighter_selin.png?v=6',
-    boss_tarik: 'assets/fighter_tarik.png?v=6'
+    kerem: 'assets/fighter_kerem.png?v=7',
+    ryo: 'assets/fighter_kerem.png?v=7',
+    demir: 'assets/fighter_demir.png?v=7',
+    brutus: 'assets/fighter_demir.png?v=7',
+    zeynep: 'assets/fighter_zeynep.png?v=7',
+    chun: 'assets/fighter_zeynep.png?v=7',
+    kadir: 'assets/fighter_kadir.png?v=7',
+    kenji: 'assets/fighter_kadir.png?v=7',
+    dorado: 'assets/fighter_kadir.png?v=7',
+    selin: 'assets/fighter_selin.png?v=7',
+    bison: 'assets/fighter_selin.png?v=7',
+    boss_tarik: 'assets/fighter_tarik.png?v=7'
   });
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=6';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=7';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -49,9 +49,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=6',
-    1: 'assets/stage_street.jpg?v=6',
-    2: 'assets/stage_skybridge.jpg?v=6'
+    0: 'assets/stage_subway.jpg?v=7',
+    1: 'assets/stage_street.jpg?v=7',
+    2: 'assets/stage_skybridge.jpg?v=7'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -70,9 +70,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=6',
-    trash: 'assets/prop_trash.png?v=6',
-    espresso: 'assets/prop_espresso.png?v=6'
+    hydrant: 'assets/prop_hydrant.png?v=7',
+    trash: 'assets/prop_trash.png?v=7',
+    espresso: 'assets/prop_espresso.png?v=7'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -362,7 +362,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.I18N = {
     en: {
-      subtitle: 'v3 DIRECTOR\'S CUT — ULTRA-REALISTIC OPEN-WORLD FIGHTER',
+      subtitle: 'v3 DIRECTOR\'S CUT — ARCADE STREET BRAWLER',
       pitch: 'Pick your fighter and start your day scattered across <b>Downtown &amp; Uptown</b>. Track down rivals, execute <b>Perfect Parries</b>, hurl <b>street weapons</b>, dodge the <b>Segway Mall Cop</b>, and unleash <b>ULTRA SUPER</b> moves before your <b>GRUDGE METER</b> hits 0% and you forget why you were mad!',
       card1Title: '1. ROAM & CAFFEINE',
       card1Body: 'Ride Subway Express, grab Espresso at kiosks (+Grudge & Speed), and press <b>[E]</b> to locate rivals.',
@@ -519,7 +519,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ]
     },
     tr: {
-      subtitle: 'v3 YÖNETMEN SÜRÜMÜ — ULTRA-GERÇEKÇİ AÇIK DÜNYA DÖVÜŞÜ',
+      subtitle: 'v3 YÖNETMEN SÜRÜMÜ — ARCADE SOKAK DÖVÜŞÜ',
       pitch: 'Dövüşçünü seç ve <b>Downtown &amp; Uptown</b> sokaklarında güne başla! Rakipleri bul, <b>Kusursuz Parry</b> yap, <b>sokak silahları fırlat</b>, <b>Segway\'li Güvenlik Şefi\'nden</b> kaç ve <b>ÖFKE BARIN %0</b> olup neden kızdığını unutmadan <b>ULTRA SÜPER</b> hareketini patlat!',
       card1Title: '1. GEZ & KAFEİN AL',
       card1Body: 'Metro Ekspresine bin, kahve büfesinde Espresso kap (+Öfke & Hız) ve <b>[E]</b> ile rakipleri bul.',

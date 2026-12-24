@@ -182,8 +182,8 @@ test('Booth HUD isolates active bans and hides non-painted street décor', () =>
   assert.match(styles, /\.active-ban-strip\s*\{[^}]*background:\s*#0f172a/s);
   assert.match(styles, /body\.booth-active #draftModal/);
   assert.match(styles, /body\.booth-active \.bar-overlay-text\.dark,\s*body\.booth-active \.bar-overlay-text\.light\s*\{[^}]*color:\s*#0f172a/s);
-  assert.match(sidefighter, /if \(!this\.boothMode\)\s*\{\s*for \(const car of this\.bgCars\)/);
-  assert.match(sidefighter, /if \(!this\.boothMode\)\s*\{\s*for \(const ped of this\.peds\)/);
+  assert.doesNotMatch(sidefighter, /for \(const car of this\.bgCars\)/);
+  assert.doesNotMatch(sidefighter, /for \(const ped of this\.peds\)/);
   assert.match(renderer, /if \(game\.mode !== 'booth'\)\s*\{\s*this\.drawPedestrians/);
 });
 

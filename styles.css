@@ -193,8 +193,12 @@ canvas#gameCanvas {
   font-size: 11px;
   font-weight: 900;
 }
-.bar-overlay-text.dark { color: #111; }
-.bar-overlay-text.light { color: #fff; }
+.bar-overlay-text.dark,
+.bar-overlay-text.light {
+  color: #0f172a;
+  text-shadow: none;
+  font-weight: 900;
+}
 
 .ko-chip {
   background: #111;
@@ -230,7 +234,7 @@ canvas#gameCanvas {
   transition: background-color 0.2s;
 }
 #rivalGrudgeFill { background-color: #f97316; }
-#rivalZoneHint { color: #fde047; font-size: 10px; }
+#rivalZoneHint { color: #0f172a; text-shadow: none; font-size: 10px; }
 .grudge-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -266,26 +270,32 @@ canvas#gameCanvas {
   flex-shrink: 0;
 }
 .ko-badge {
-  width: 54px;
+  width: 76px;
   height: 54px;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #ffe135 0%, #f97316 100%);
+  border-radius: 7px;
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-top: 3px solid #38bdf8;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transform: rotate(-2deg);
+  transform: none;
 }
 .ko-badge-title {
-  font-size: 24px;
-  color: #dc2626;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: #38bdf8;
+  text-shadow: none;
   line-height: 1;
 }
 .ko-badge-clock {
-  font-size: 10px;
-  color: #111;
+  font-size: 18px;
+  font-weight: 900;
+  color: #f8fafc;
   line-height: 1;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 .zone-badge {
   margin-top: 4px;
@@ -299,31 +309,40 @@ canvas#gameCanvas {
   white-space: nowrap;
 }
 
-/* EVENT BANNER */
+/* EVENT BANNER (non-blocking upper-third toast) */
 .event-banner-wrap {
+  position: fixed;
+  top: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin: auto 0;
+  margin: 0;
   pointer-events: none;
 }
 .event-banner {
-  padding: 8px 24px;
-  background: #ffe135;
-  color: #dc2626;
+  padding: 5px 18px;
+  background: rgba(11, 18, 32, 0.92);
+  color: #fde047;
+  border: 1px solid rgba(253, 224, 71, 0.55);
   border-radius: 6px;
-  font-size: 42px;
+  font-size: 24px;
+  letter-spacing: 0.08em;
+  text-shadow: none;
   text-align: center;
 }
 .event-sub-banner {
-  margin-top: 6px;
-  padding: 4px 12px;
-  background: #111;
-  color: #fff;
-  border: 2px solid #ffe135;
-  border-radius: 5px;
-  font-size: 13px;
+  margin-top: 4px;
+  padding: 3px 10px;
+  background: rgba(11, 18, 32, 0.86);
+  color: #e2e8f0;
+  border: none;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 4px;
+  font-size: 11px;
   text-align: center;
 }
 
@@ -440,10 +459,11 @@ canvas#gameCanvas {
   color: #fdba74;
 }
 .minimap-frame {
-  width: 196px;
-  height: 144px;
+  width: 164px;
+  height: 92px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 6px;
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(11, 18, 32, 0.88);
   position: relative;
   overflow: hidden;
 }
@@ -454,9 +474,10 @@ canvas#gameCanvas {
 }
 .minimap-title {
   position: absolute;
-  top: 4px; left: 6px;
+  top: 4px; right: 6px;
   font-size: 9px;
-  color: #ffe135;
+  color: #38bdf8;
+  text-shadow: none;
 }
 .minimap-zones {
   position: absolute;
@@ -502,12 +523,15 @@ canvas#gameCanvas {
 }
 #startModal .modal-card,
 #bootSplash .boot-card {
-  background: linear-gradient(165deg, rgba(16, 22, 38, 0.88), rgba(9, 13, 24, 0.94));
+  padding: 16px 22px;
+  background: rgba(11, 18, 32, 0.94);
   color: #f8fafc;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 2.5px solid rgba(251, 146, 60, 0.65);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 24px rgba(244, 63, 94, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
 }
 #pauseModal .modal-card,
 #pauseModal .modal-card.halftone-bg {
@@ -517,6 +541,7 @@ canvas#gameCanvas {
   background-image: none;
   color: #f8fafc;
   border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 2px solid #38bdf8;
   border-radius: 12px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
@@ -1287,6 +1312,9 @@ button:focus-visible {
 body.booth-active.booth-clean #btnDebugAi,
 body.booth-active.booth-clean #btnPause,
 body.booth-active.booth-clean #btnRestartHud,
+#btnDebugAi { display: none; }
+body.debug-mode #btnDebugAi { display: inline-flex; }
+
 body.booth-active.booth-clean #btnLang,
 body.booth-active.booth-clean .minimap-col {
   display: none !important;

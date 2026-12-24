@@ -545,3 +545,19 @@ test('Booth P2 runs drop-in AI until a P2 key is pressed and jumps instead of sw
   assert.equal(engine.p1.floor, 1);
   assert.ok(engine.p1.vy < 0, `expected jump impulse vy < 0, got ${engine.p1.vy}`);
 });
+
+test('Default sf1p spawns both fighters face-to-face on Floor 1 with active footsies AI', () => {
+  const { engine } = createSideEngineHarness();
+  const tpl1 = { id: 'kerem', name: 'KEREM', short: 'KER', maxHp: 125, speed: 260, specialKind: 'fireball' };
+  const tpl2 = { id: 'demir', name: 'DEMIR', short: 'DEM', maxHp: 140, speed: 240, specialKind: 'shockwave' };
+  engine.start(false, tpl1, tpl2);
+
+  assert.equal(engine.p1.floor, 1);
+  assert.equal(engine.p2.floor, 1);
+  assert.equal(engine.merged, true);
+
+  const startX = engine.p2.x;
+  for (let i = 0; i < 30; i++) engine.update(0.05);
+  assert.notEqual(engine.p2.x, startX, 'expected sf1p AI opponent to actively move/footsie');
+  assert.ok(engine.p2.walkCycle > 0, `expected positive walkCycle, got ${engine.p2.walkCycle}`);
+});
