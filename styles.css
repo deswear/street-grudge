@@ -992,8 +992,202 @@ button:focus-visible {
   box-shadow: 0 0 0 3px #f59e0b, 6px 6px 0px #111111;
 }
 
+.mode-row.mode-5 {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.mode-row.mode-5 .mode-btn {
+  font-size: 12.5px;
+  padding: 9px 8px;
+  line-height: 1.22;
+}
+.mode-row.mode-5 .mode-btn.mode-booth {
+  grid-column: 1 / -1;
+}
+
+/* Booth leaderboard, Pick/Ban draft & Attract banner (flat hairline rows) */
+.booth-lb-panel {
+  margin-top: 10px;
+  padding: 8px 2px 4px;
+  border-top: 2px solid #111111;
+}
+.booth-lb-heading {
+  font-size: 11px;
+  color: #b91c1c;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+  text-align: left;
+}
+.booth-lb-rows {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  font-size: 11px;
+  color: #1e293b;
+}
+.booth-lb-row {
+  display: grid;
+  grid-template-columns: 32px 54px 56px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 2px;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+.booth-lb-row:last-child { border-bottom: none; }
+.booth-lb-rank { color: #b91c1c; font-weight: 900; }
+.booth-lb-name { font-weight: 900; color: #111111; }
+.booth-lb-streak { color: #0369a1; }
+.booth-lb-ko { color: #475569; font-size: 10px; }
+
+.booth-end-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid #111111;
+  text-align: left;
+}
+.booth-king-line {
+  font-size: 12px;
+  color: #b91c1c;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.booth-save-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.booth-initials-input {
+  width: 88px;
+  padding: 7px 10px;
+  font-size: 20px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  background: #ffffff;
+  color: #111111;
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+}
+.booth-save-btn {
+  flex: 1;
+  padding: 8px 12px;
+  background: #ffe135;
+  color: #111111;
+  font-size: 15px;
+  border-radius: 6px;
+}
+.booth-telemetry-line {
+  margin-top: 6px;
+  font-size: 10px;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-card {
+  max-width: 660px;
+  text-align: left;
+}
+.draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #111111;
+}
+.draft-title {
+  margin: 0;
+  font-size: 28px;
+  color: #f97316;
+}
+.draft-timer {
+  font-size: 32px;
+  color: #b91c1c;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.draft-sub {
+  margin: 8px 0 12px;
+  font-size: 12px;
+  color: #1e293b;
+}
+.draft-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.draft-col-head {
+  font-size: 14px;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  border-bottom: 2px solid #111111;
+}
+.draft-col-head.p1 { color: #b45309; }
+.draft-col-head.p2 { color: #0369a1; }
+.draft-pool {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.draft-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: left;
+}
+.draft-btn.draft-picked-p1 {
+  background: #fef08a;
+  color: #991b1b;
+  text-decoration: line-through;
+}
+.draft-btn.draft-picked-p2 {
+  background: #bae6fd;
+  color: #0c4a6e;
+  text-decoration: line-through;
+}
+.draft-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.draft-status {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(17, 17, 17, 0.25);
+  font-size: 11px;
+  color: #334155;
+}
+
+.attract-banner {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 10px 22px;
+  background: rgba(17, 17, 17, 0.88);
+  color: #ffe135;
+  border-top: 3px solid #ffe135;
+  border-bottom: 3px solid #ffe135;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 @media (max-width: 760px) {
   .mode-row.mode-3,
-  .mode-row.mode-4 { grid-template-columns: 1fr; }
+  .mode-row.mode-4,
+  .mode-row.mode-5 { grid-template-columns: 1fr; }
+  .draft-cols { grid-template-columns: 1fr; }
+  .attract-banner { font-size: 12px; padding: 8px 12px; max-width: 94vw; white-space: normal; text-align: center; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
 }

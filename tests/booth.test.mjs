@@ -1,0 +1,338 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
+const require = createRequire(import.meta.url);
+
+const Booth = require(path.join(ROOT, 'src', 'booth.js'));
+
+function createMemoryStorage() {
+  const map = new Map();
+  return {
+    getItem(key) { return map.has(key) ? map.get(key) : null; },
+    setItem(key, value) { map.set(key, String(value)); },
+    removeItem(key) { map.delete(key); }
+  };
+}
+
+test('Pick/Ban draft accepts valid bans, rejects unknown/duplicate IDs, and maps target player', () => {
+  const session = Booth.createDraftSession({ durationSec: 10, mode: 'sf2p', seed: 'match-1' });
+
+  assert.equal(Booth.applyBan(session, 1, 'hadouken').ok, false);
+  assert.equal(Booth.applyBan(session, 1, 'hadouken').reason, 'unknown_ability');
+  assert.equal(Booth.applyBan(session, 3, 'parry').ok, false);
+  assert.equal(Booth.applyBan(session, 3, 'parry').reason, 'invalid_actor');
+
+  const r1 = Booth.applyBan(session, 1, 'PARRY');
+  assert.equal(r1.ok, true);
+  assert.equal(r1.locked, false);
+
+  assert.equal(Booth.applyBan(session, 1, 'parry').reason, 'duplicate_ban');
+  assert.equal(Booth.applyBan(session, 2, 'parry').reason, 'duplicate_ban');
+
+  const r2 = Booth.applyBan(session, 2, 'dash');
+  assert.equal(r2.ok, true);
+  assert.equal(r2.locked, true);
+
+  // After lock, further bans are rejected
+  assert.equal(Booth.applyBan(session, 1, 'super').reason, 'locked');
+
+  // Actor 1 banned parry -> Player 2 cannot parry; Actor 2 banned dash -> Player 1 cannot dash
+  assert.equal(Booth.isAbilityBanned(session.resolved, 2, 'parry'), true);
+  assert.equal(Booth.isAbilityBanned(session.resolved, 1, 'parry'), false);
+  assert.equal(Booth.isAbilityBanned(session.resolved, 1, 'dash'), true);
+  assert.equal(Booth.isAbilityBanned(session.resolved, 2, 'dash'), false);
+});
+
+test('Pick/Ban draft auto-assigns deterministic distinct fallback bans on 10s timeout', () => {
+  const s1 = Booth.createDraftSession({ durationSec: 10, seed: 'queue-42' });
+  const s2 = Booth.createDraftSession({ durationSec: 10, seed: 'queue-42' });
+
+  Booth.tickDraft(s1, 4.5);
+  assert.equal(s1.locked, false);
+  assert.equal(s1.remainingSec, 5.5);
+
+  Booth.tickDraft(s1, 5.5);
+  assert.equal(s1.locked, true);
+  assert.equal(s1.remainingSec, 0);
+  assert.equal(s1.resolved.autoAssigned[1], true);
+  assert.equal(s1.resolved.autoAssigned[2], true);
+  assert.notEqual(s1.resolved.bansByActor[1], s1.resolved.bansByActor[2]);
+
+  const resolved2 = Booth.tickDraft(s2, 12).resolved;
+  assert.deepEqual(s1.resolved.allBanned, resolved2.allBanned);
+});
+
+test('sanitizeInitials strips XSS/special characters and clamps to 3 uppercase ASCII chars', () => {
+  assert.equal(Booth.sanitizeInitials('berke'), 'BER');
+  assert.equal(Booth.sanitizeInitials('<script>x'), 'SCR');
+  assert.equal(Booth.sanitizeInitials('!@#'), 'AAA');
+  assert.equal(Booth.sanitizeInitials('a-9 z'), 'A9Z');
+  assert.equal(Booth.sanitizeInitials('', 'P2'), 'P2');
+});
+
+test('Winner-stays streak increments on consecutive wins and resets on challenger upset', () => {
+  const state = Booth.createBoothState();
+  const day = '2026-12-24';
+
+  const m1 = Booth.recordBoothMatch(state, { winnerPlayerNum: 1, winnerInitials: 'brk', score: 1200, koSec: 42.3, dateKey: day });
+  assert.equal(m1.kingPlayer, 1);
+  assert.equal(m1.kingStreak, 1);
+
+  const m2 = Booth.recordBoothMatch(state, { winnerPlayerNum: 1, winnerInitials: 'brk', score: 2100, koSec: 31.8, dateKey: day });
+  assert.equal(m2.kingPlayer, 1);
+  assert.equal(m2.kingStreak, 2);
+
+  // Draw preserves current king & streak
+  const draw = Booth.recordBoothMatch(state, { winnerPlayerNum: 0, dateKey: day });
+  assert.equal(draw.draw, true);
+  assert.equal(draw.kingPlayer, 1);
+  assert.equal(draw.kingStreak, 2);
+
+  // Challenger upset resets streak to 1
+  const m3 = Booth.recordBoothMatch(state, { winnerPlayerNum: 2, winnerInitials: 'c9x', score: 1850, koSec: 25.0, dateKey: day });
+  assert.equal(m3.kingPlayer, 2);
+  assert.equal(m3.kingStreak, 1);
+});
+
+test('Daily leaderboard sorts by streak desc, score desc, fastestKoSec asc, caps at 10, and scopes by date', () => {
+  const state = Booth.createBoothState();
+  const dayA = '2026-12-24';
+  const dayB = '2026-12-25';
+
+  for (let i = 0; i < 12; i += 1) {
+    Booth.recordBoothMatch(state, {
+      winnerPlayerNum: 1,
+      winnerInitials: `A${i}`,
+      score: 1000 + i * 100,
+      koSec: 60 - i,
+      dateKey: dayA
+    });
+  }
+  Booth.recordBoothMatch(state, { winnerPlayerNum: 2, winnerInitials: 'DAY', score: 9999, koSec: 12, dateKey: dayB });
+
+  const lbA = state.dailyLeaderboards[dayA];
+  assert.equal(lbA.length, 10);
+  assert.equal(lbA[0].streak, 12);
+  assert.equal(lbA[0].score, 2100);
+  assert.equal(lbA.some((e) => e.initials === 'DAY'), false);
+
+  const storage = createMemoryStorage();
+  assert.equal(Booth.writeDailyLeaderboard(storage, dayA, lbA), true);
+  const loaded = Booth.readDailyLeaderboard(storage, dayA);
+  assert.equal(loaded.length, 10);
+  assert.equal(loaded[0].initials, 'A11');
+  assert.deepEqual(Booth.readDailyLeaderboard(storage, dayB), []);
+});
+
+test('Daily leaderboard storage rejects corrupt, oversized, prototype-polluted, or throwing storage', () => {
+  const day = '2026-12-24';
+  const key = Booth.leaderboardStorageKey(day);
+
+  const corrupt = createMemoryStorage();
+  corrupt.setItem(key, '{not-json');
+  assert.deepEqual(Booth.readDailyLeaderboard(corrupt, day), []);
+
+  const polluted = createMemoryStorage();
+  polluted.setItem(key, JSON.stringify([
+    JSON.parse('{"initials":"<b>x</b>","streak":3,"score":500,"fastestKoSec":20,"dateKey":"2026-12-24","__proto__":{"polluted":true}}')
+  ]));
+  const parsed = Booth.readDailyLeaderboard(polluted, day);
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].initials, 'BXB');
+  assert.equal(({}).polluted, undefined);
+
+  const throwing = {
+    getItem() { throw new Error('SecurityError'); },
+    setItem() { throw new Error('QuotaExceededError'); }
+  };
+  assert.deepEqual(Booth.readDailyLeaderboard(throwing, day), []);
+  assert.equal(Booth.writeDailyLeaderboard(throwing, day, []), false);
+  assert.deepEqual(Booth.readDailyLeaderboard(null, day), []);
+});
+
+test('shouldStartAttractMode enforces 15s idle threshold and pauses during matches or modals', () => {
+  assert.equal(Booth.shouldStartAttractMode(14.9, false, false), false);
+  assert.equal(Booth.shouldStartAttractMode(15.0, false, false), true);
+  assert.equal(Booth.shouldStartAttractMode(30, true, false), false);
+  assert.equal(Booth.shouldStartAttractMode(30, false, true), false);
+});
+
+test('Match telemetry tracks events accurately and locks after finalize', () => {
+  const tel = Booth.createMatchTelemetry({
+    mode: 'sf2p',
+    p1Fighter: 'kerem',
+    p2Fighter: 'zeynep',
+    bans: ['parry', 'dash']
+  });
+
+  assert.equal(Booth.recordTelemetryEvent(tel, 'hit', { count: 4 }), true);
+  assert.equal(Booth.recordTelemetryEvent(tel, 'parry'), true);
+  assert.equal(Booth.recordTelemetryEvent(tel, 'banned_attempt', { count: 2 }), true);
+  assert.equal(Booth.recordTelemetryEvent(tel, 'special'), true);
+  assert.equal(Booth.recordTelemetryEvent(tel, 'unknown'), false);
+
+  const summary = Booth.finalizeTelemetry(tel, { winner: 1, reason: 'ko', durationSec: 38.456 });
+  assert.equal(summary.durationSec, 38.46);
+  assert.equal(summary.hits, 4);
+  assert.equal(summary.parries, 1);
+  assert.equal(summary.bannedAttempts, 2);
+  assert.equal(summary.specials, 1);
+  assert.equal(summary.winner, 1);
+  assert.equal(summary.reason, 'ko');
+  assert.deepEqual(summary.bans, ['parry', 'dash']);
+
+  assert.equal(Booth.recordTelemetryEvent(tel, 'hit', { count: 5 }), false);
+  assert.equal(tel.hits, 4);
+});
+
+function createSideEngineHarness() {
+  const noop = () => {};
+  const sandbox = {
+    window: {},
+    Math,
+    Date,
+    Number,
+    String,
+    Array,
+    Object,
+    Set,
+    Map,
+    JSON,
+    console
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  sandbox.window.StreetGrudge = {
+    AI_STATES: { WANDER: 'WANDER', SEARCH: 'SEARCH', COMBAT: 'COMBAT', CALMED: 'CALMED' },
+    currentLang: 'en',
+    t: (k) => (k === 'superBanner' ? 'ULTRA!' : k === 'mergedBanner' ? 'FIGHT!' : k === 'mergedSub' ? 'MERGED!' : [])
+  };
+
+  for (const rel of ['src/security.js', 'src/booth.js', 'src/sidefighter.js']) {
+    const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    vm.runInNewContext(code, sandbox, { filename: rel });
+  }
+
+  const events = { outcomes: [], banners: [], popups: [] };
+  const game = {
+    viewW: 1280,
+    viewH: 720,
+    keys: Object.create(null),
+    score: 0,
+    comboCount: 0,
+    comboTimer: 0,
+    hitstop: 0,
+    screenFlash: 0,
+    flashColor: null,
+    speedlineTimer: 0,
+    pendingOutcome: null,
+    gameOver: false,
+    sfx: {
+      dash: noop,
+      punchSwing: noop,
+      special: noop,
+      ultraSuper: noop,
+      shockwave: noop,
+      parry: noop,
+      block: noop,
+      hitHeavy: noop,
+      hitLight: noop,
+      koFanfare: noop,
+      challenger: noop,
+      updateMusic: noop,
+      hydrant: noop,
+      pickup: noop,
+      subway: noop,
+      shout: noop
+    },
+    showBanner(title, sub) { events.banners.push({ title, sub }); },
+    showSoundCue: noop,
+    scheduleEndDay(outcome) {
+      events.outcomes.push(outcome);
+      this.pendingOutcome = outcome;
+    },
+    restartAttractDemo() { events.outcomes.push('attract_restart'); }
+  };
+
+  const engine = new sandbox.window.StreetGrudge.SideFighterEngine(game);
+  const origSpawnPopup = engine.spawnPopup.bind(engine);
+  engine.spawnPopup = (x, y, text, color, scale, floor) => {
+    events.popups.push(text);
+    return origSpawnPopup(x, y, text, color, scale, floor);
+  };
+
+  return { engine, game, events, Booth: sandbox.window.StreetGrudge.Booth };
+}
+
+test('SideFighterEngine enforces dash, special, super, and parry bans and records telemetry', () => {
+  const { engine, events, Booth: SandboxBooth } = createSideEngineHarness();
+  const tpl1 = { id: 'kerem', name: 'KEREM', short: 'KER', maxHp: 120, speed: 260, specialKind: 'fireball' };
+  const tpl2 = { id: 'demir', name: 'DEMIR', short: 'DEM', maxHp: 140, speed: 230, specialKind: 'shockwave' };
+
+  const draftDash = SandboxBooth.createDraftSession({ seed: 't1' });
+  SandboxBooth.applyBan(draftDash, 1, 'parry');   // bans parry for P2
+  SandboxBooth.applyBan(draftDash, 2, 'dash');    // bans dash for P1
+
+  const tel = SandboxBooth.createMatchTelemetry({ mode: 'booth', p1Fighter: 'kerem', p2Fighter: 'demir', bans: draftDash.resolved.allBanned });
+  engine.start(true, tpl1, tpl2, { draft: draftDash.resolved, matchTimeLimit: 75, telemetry: tel });
+
+  engine.startDash(engine.p1);
+  assert.equal(engine.p1.dashTimer, 0);
+  assert.ok(events.popups.includes('DASH BANNED!'));
+  assert.equal(tel.bannedAttempts, 1);
+
+  // Parry banned for P2 -> falls through to regular block/hit instead of parry
+  engine.p1.floor = 1;
+  engine.p2.floor = 1;
+  engine.p2.blocking = true;
+  engine.p2.parryWindow = 0.2;
+  engine.applyHit(engine.p1, engine.p2, 'punch', 12);
+  assert.ok(events.popups.includes('PARRY BANNED!'));
+  assert.equal(tel.parries, 0);
+  assert.equal(tel.hits, 1);
+  assert.equal(tel.bannedAttempts, 2);
+
+  // Test special and super bans on a second draft
+  const draftSpec = SandboxBooth.createDraftSession({ seed: 't2' });
+  SandboxBooth.applyBan(draftSpec, 2, 'special'); // bans special for P1
+  SandboxBooth.applyBan(draftSpec, 1, 'super');   // bans super for P2
+  const tel2 = SandboxBooth.createMatchTelemetry({ mode: 'booth', p1Fighter: 'kerem', p2Fighter: 'demir', bans: draftSpec.resolved.allBanned });
+  engine.start(true, tpl1, tpl2, { draft: draftSpec.resolved, matchTimeLimit: 75, telemetry: tel2 });
+
+  engine.startSpecial(engine.p1);
+  assert.equal(engine.p1.attackType, null);
+  assert.ok(events.popups.includes('SPECIAL BANNED!'));
+
+  engine.p2.superMeter = 100;
+  engine.startSpecial(engine.p2);
+  assert.equal(engine.p2.superMeter, 100);
+  assert.ok(events.popups.includes('SUPER BANNED!'));
+  assert.equal(tel2.bannedAttempts, 2);
+});
+
+test('SideFighterEngine resolves 75s booth time-up by HP percentage (p1_win, p2_win, draw)', () => {
+  const tpl1 = { id: 'kerem', name: 'KEREM', short: 'KER', maxHp: 100, speed: 260 };
+  const tpl2 = { id: 'demir', name: 'DEMIR', short: 'DEM', maxHp: 200, speed: 230 };
+
+  for (const [hp1, hp2, expected] of [
+    [80, 120, 'p1_win'], // 80% > 60%
+    [40, 150, 'p2_win'], // 40% < 75%
+    [50, 100, 'draw']    // 50% == 50%
+  ]) {
+    const { engine, events } = createSideEngineHarness();
+    engine.start(true, tpl1, tpl2, { matchTimeLimit: 75 });
+    engine.p1.hp = hp1;
+    engine.p2.hp = hp2;
+    engine.roundTime = 75.01;
+    engine.update(0.016);
+    assert.deepEqual(events.outcomes, [expected]);
+  }
+});

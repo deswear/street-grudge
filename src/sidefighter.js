@@ -45,9 +45,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.peds = [];
       this.subwayTrainX = -600;
       this.roundTime = 0;
+      this.activeDraft = null;
+      this.matchTimeLimit = 0;
+      this.attractMode = false;
+      this.telemetry = null;
     }
 
-    start(is2P, p1Template, p2Template) {
+    start(is2P, p1Template, p2Template, options = {}) {
       this.active = true;
       this.is2P = is2P;
       this.merged = false;
@@ -55,6 +59,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.mergeFlash = 0;
       this.shake = 0;
       this.roundTime = 0;
+      this.activeDraft = options && options.draft ? options.draft : null;
+      this.matchTimeLimit = options && typeof options.matchTimeLimit === 'number' && options.matchTimeLimit > 0
+        ? options.matchTimeLimit
+        : 0;
+      this.attractMode = !!(options && options.attractMode);
+      this.telemetry = options && options.telemetry ? options.telemetry : null;
       this.projectiles = [];
       this.particles = [];
       this.popups = [];
@@ -285,8 +295,24 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
+    recordTel(type, payload) {
+      if (SG.Booth && this.telemetry) {
+        SG.Booth.recordTelemetryEvent(this.telemetry, type, payload);
+      }
+    }
+
+    isBannedFor(f, abilityId) {
+      if (!SG.Booth || !this.activeDraft || !f) return false;
+      return SG.Booth.isAbilityBanned(this.activeDraft, f.playerNum, abilityId);
+    }
+
     startDash(f) {
       if (f.ko || f.hitstun > 0 || f.knockdown > 0 || f.dashTimer > 0 || f.dashCd > 0) return;
+      if (this.isBannedFor(f, 'dash')) {
+        this.recordTel('banned_attempt');
+        this.spawnPopup(f.x, f.y - 96, 'DASH BANNED!', '#ef4444', 1.0, f.floor);
+        return;
+      }
       f.dashDir = f.facing;
       f.dashTimer = 0.16;
       f.dashCd = 0.58;
@@ -325,6 +351,12 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // ULTRA PETTY SUPER ART when Super Meter == 100%!
       if (f.superMeter >= 100) {
+        if (this.isBannedFor(f, 'super')) {
+          this.recordTel('banned_attempt');
+          this.spawnPopup(f.x, f.y - 104, 'SUPER BANNED!', '#ef4444', 1.05, f.floor);
+          return;
+        }
+        this.recordTel('special');
         f.superMeter = 0;
         f.attackType = 'super';
         f.attackDuration = 0.52;
@@ -358,10 +390,16 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       if (f.specialCd > 0) return;
+      if (this.isBannedFor(f, 'special')) {
+        this.recordTel('banned_attempt');
+        this.spawnPopup(f.x, f.y - 100, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
+        return;
+      }
       if (f.isPlayer && f.grudge < 40) {
         this.say(f, SG.currentLang === 'tr' ? 'Öfkem yetmiyor! (>%40)' : 'Not mad enough! (>40%)', 1.5);
         return;
       }
+      this.recordTel('special');
 
       f.specialCd = 2.1;
       // Holding UP or jumping -> SHORYUKEN RISING UPPERCUT!
@@ -528,17 +566,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // PERFECT PARRY CHECK!
       if (canGuard && defender.parryWindow > 0) {
-        this.game.sfx.parry();
-        this.game.hitstop = 0.09;
-        this.game.screenFlash = 0.28;
-        this.game.flashColor = 'rgba(255, 225, 53, ';
-        defender.grudge = Math.min(100, defender.grudge + 12);
-        defender.superMeter = Math.min(100, defender.superMeter + 24);
-        attacker.hitstun = 0.55;
-        attacker.vx = -attacker.facing * 240;
-        this.spawnPopup(defender.x, defender.y - 95, 'PARRY!!', '#ffe135', 1.35, defender.floor);
-        this.spawnParticles(defender.x, defender.y - 50, '#ffe135', 16, defender.floor);
-        return;
+        if (this.isBannedFor(defender, 'parry')) {
+          this.recordTel('banned_attempt');
+          this.spawnPopup(defender.x, defender.y - 98, 'PARRY BANNED!', '#ef4444', 0.95, defender.floor);
+        } else {
+          this.recordTel('parry');
+          this.game.sfx.parry();
+          this.game.hitstop = 0.09;
+          this.game.screenFlash = 0.28;
+          this.game.flashColor = 'rgba(255, 225, 53, ';
+          defender.grudge = Math.min(100, defender.grudge + 12);
+          defender.superMeter = Math.min(100, defender.superMeter + 24);
+          attacker.hitstun = 0.55;
+          attacker.vx = -attacker.facing * 240;
+          this.spawnPopup(defender.x, defender.y - 95, 'PARRY!!', '#ffe135', 1.35, defender.floor);
+          this.spawnParticles(defender.x, defender.y - 50, '#ffe135', 16, defender.floor);
+          return;
+        }
       }
 
       // Guard / Block check (Sweeps & ground shockwaves hit low unless crouching block!)
@@ -579,6 +623,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       defender.hp = Math.max(0, defender.hp - dmg);
       defender.flashTimer = 0.14;
+      this.recordTel('hit');
       attacker.grudge = Math.min(100, attacker.grudge + 3.5);
       attacker.superMeter = Math.min(100, attacker.superMeter + (blocked ? 6 : 16));
       defender.superMeter = Math.min(100, defender.superMeter + 10);
@@ -591,6 +636,12 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       if (defender.hp <= 0) {
         defender.ko = true;
+        if (this.attractMode) {
+          if (typeof this.game.restartAttractDemo === 'function') {
+            this.game.restartAttractDemo();
+          }
+          return;
+        }
         this.game.hitstop = 0.18;
         this.shake = 18;
         this.game.screenFlash = 0.45;
@@ -624,9 +675,40 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (ped.x < 120 || ped.x > STAGE_W - 120) ped.dir *= -1;
       }
 
-      this.updateFighter(this.p1, this.p2, dt);
-      if (this.is2P) this.updateFighter(this.p2, this.p1, dt);
-      else this.updateAiRival(this.p2, this.p1, dt);
+      if (this.attractMode) {
+        this.updateAiRival(this.p1, this.p2, dt);
+        this.updateAiRival(this.p2, this.p1, dt);
+      } else {
+        this.updateFighter(this.p1, this.p2, dt);
+        if (this.is2P) this.updateFighter(this.p2, this.p1, dt);
+        else this.updateAiRival(this.p2, this.p1, dt);
+      }
+
+      if (this.matchTimeLimit > 0 && this.roundTime >= this.matchTimeLimit) {
+        if (this.attractMode) {
+          if (typeof this.game.restartAttractDemo === 'function') {
+            this.game.restartAttractDemo();
+          }
+          return;
+        }
+        if (!this.game.pendingOutcome && !this.game.gameOver) {
+          const p1Pct = this.p1.maxHp > 0 ? this.p1.hp / this.p1.maxHp : 0;
+          const p2Pct = this.p2.maxHp > 0 ? this.p2.hp / this.p2.maxHp : 0;
+          let outcome = 'draw';
+          let sub = SG.currentLang === 'tr' ? 'BERABERE!' : 'DRAW!';
+          if (p1Pct > p2Pct + 0.001) {
+            outcome = this.is2P ? 'p1_win' : 'victory';
+            sub = `${this.p1.name} WINS!`;
+          } else if (p2Pct > p1Pct + 0.001) {
+            outcome = this.is2P ? 'p2_win' : 'defeat';
+            sub = `${this.p2.name} WINS!`;
+          }
+          this.game.sfx.koFanfare();
+          this.game.showBanner('TIME UP!', sub, 2.0);
+          this.game.scheduleEndDay(outcome, 1.0);
+          return;
+        }
+      }
 
       // Check Split-Screen <-> Merged Street Fighter Arena transition (with hysteresis!)
       const sameFloor = this.p1.floor === this.p2.floor;
@@ -679,6 +761,12 @@ window.StreetGrudge = window.StreetGrudge || {};
           // Active Hydrant Geyser launches nearby grounded fighters into an Air Juggle!
           for (const f of [this.p1, this.p2]) {
             if (!f.ko && f.floor === pr.floor && f.y > -24 && (f.geyserCd || 0) <= 0 && Math.abs(f.x - pr.x) < 34) {
+              if (this.isBannedFor(f, 'hydrant')) {
+                f.geyserCd = 1.9;
+                this.recordTel('banned_attempt');
+                this.spawnPopup(f.x, -92, 'HYDRANT BANNED!', '#ef4444', 0.95, f.floor);
+                continue;
+              }
               f.geyserCd = 1.9;
               f.vy = -650;
               f.grudge = Math.min(100, f.grudge + 10);

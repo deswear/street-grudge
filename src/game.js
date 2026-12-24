@@ -92,6 +92,18 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.pendingOutcome = null;
       this.pendingOutcomeTimer = 0;
 
+      // Cloud9 Booth Kiosk Mode state (Pick/Ban, Attract Demo, Daily Leaderboard, Telemetry)
+      this.boothState = SG.Booth ? SG.Booth.createBoothState() : null;
+      this.draftSession = null;
+      this.activeDraft = null;
+      this.matchTelemetry = null;
+      this.lastTelemetrySummary = null;
+      this.idleSec = 0;
+      this.inAttractMode = false;
+      this.boothScoreSaved = false;
+      this.prevGamepadButtons = new Map();
+      this.loadDailyBoothLeaderboard();
+
       this.applyTrustedPreferences();
       this.resize();
       this.renderFighterPicker();
@@ -99,6 +111,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.selectMode(this.mode);
       this.syncAudioButtons();
       this.syncLanguageUI();
+      this.renderBoothLeaderboard();
       this.initPreviewScene();
 
       this.lastTime = performance.now();
@@ -125,7 +138,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       try {
         const settings = SEC.readSettings(SEC.getSafeStorage());
         if (settings.lang === 'tr' || settings.lang === 'en') SG.currentLang = settings.lang;
-        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown' || settings.mode === 'arcade') {
+        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown' || settings.mode === 'arcade' || settings.mode === 'booth') {
           this.mode = settings.mode;
         }
         if (settings.fighter >= 0 && settings.fighter < SG.PLAYABLE_ROSTER.length) this.selectedFighterIdx = settings.fighter;
@@ -199,6 +212,18 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       window.addEventListener('keydown', (e) => {
         this.sfx.unlock();
+        if (this.inAttractMode) {
+          e.preventDefault();
+          this.exitAttractDemo();
+          return;
+        }
+        this.idleSec = 0;
+        if (this.draftSession && !this.draftSession.locked) {
+          if (this.handleDraftKey(e.code)) {
+            e.preventDefault();
+            return;
+          }
+        }
         const scrollKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code);
         if (this.running && !this.paused && !this.gameOver && (scrollKey || e.code === 'Enter')) {
           e.preventDefault();
@@ -234,6 +259,11 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.canvas.addEventListener('mousedown', (e) => {
         this.sfx.unlock();
+        if (this.inAttractMode) {
+          this.exitAttractDemo();
+          return;
+        }
+        this.idleSec = 0;
         if (!this.running || this.gameOver || this.paused) return;
         if (this.mode === 'sf1p' || this.mode === 'arcade') {
           if (e.button === 0) this.sideEngine.handleKeyDown('KeyJ');
@@ -251,6 +281,22 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (btnModeArcade) btnModeArcade.addEventListener('click', () => this.selectMode('arcade', true));
       document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p', true));
       document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown', true));
+      const btnModeBooth = document.getElementById('btnModeBooth');
+      if (btnModeBooth) btnModeBooth.addEventListener('click', () => this.selectMode('booth', true));
+      const btnDraftLock = document.getElementById('btnDraftLock');
+      if (btnDraftLock) btnDraftLock.addEventListener('click', () => this.lockBoothDraft());
+      const btnSaveBoothScore = document.getElementById('btnSaveBoothScore');
+      if (btnSaveBoothScore) btnSaveBoothScore.addEventListener('click', () => this.saveBoothScore());
+      const initialsInput = document.getElementById('boothInitialsInput');
+      if (initialsInput) {
+        initialsInput.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.code === 'Enter') {
+            e.preventDefault();
+            this.saveBoothScore();
+          }
+        });
+      }
 
       document.getElementById('btnStartGame').addEventListener('click', () => {
         this.sfx.unlock();
@@ -267,10 +313,17 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnBackTitle').addEventListener('click', () => {
         document.getElementById('endModal').classList.add('hidden');
         document.getElementById('hud').classList.add('hidden');
+        const draftModal = document.getElementById('draftModal');
+        if (draftModal) draftModal.classList.add('hidden');
+        const attractBanner = document.getElementById('attractBanner');
+        if (attractBanner) attractBanner.classList.add('hidden');
         document.getElementById('startModal').classList.remove('hidden');
         this.running = false;
         this.gameOver = false;
         this.paused = false;
+        this.inAttractMode = false;
+        this.draftSession = null;
+        this.idleSec = 0;
         this.arcadeCanAdvance = false;
         this.lastOutcome = null;
         this.pendingOutcome = null;
@@ -281,6 +334,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.sideEngine.active = false;
         this.releaseHeldKeys();
         this.syncTouchControls();
+        this.renderBoothLeaderboard();
         document.getElementById('hiScoreStart').textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
         const pauseModal = document.getElementById('pauseModal');
         if (pauseModal) pauseModal.classList.add('hidden');
@@ -316,7 +370,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     dispatchGameAction(code) {
       if (!this.running || this.gameOver || this.paused) return;
-      if (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade') {
+      if (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth') {
         this.sideEngine.handleKeyDown(code);
         return;
       }
@@ -378,7 +432,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     syncTouchControls() {
-      const on = !!(this.running && !this.gameOver && this.mode !== 'sf2p');
+      const on = !!(this.running && !this.gameOver && !this.inAttractMode && this.mode !== 'sf2p' && this.mode !== 'booth');
       const touch = document.getElementById('touchControls');
       const hud = document.getElementById('hud');
       if (touch) touch.classList.toggle('active', on);
@@ -401,11 +455,14 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     selectMode(m, persist) {
       this.mode = m;
+      this.idleSec = 0;
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       const btnArcade = document.getElementById('btnModeArcade');
       if (btnArcade) btnArcade.classList.toggle('mode-active', m === 'arcade');
       document.getElementById('btnModeSF2P').classList.toggle('mode-active', m === 'sf2p');
       document.getElementById('btnModeTopDown').classList.toggle('mode-active', m === 'topdown');
+      const btnBooth = document.getElementById('btnModeBooth');
+      if (btnBooth) btnBooth.classList.toggle('mode-active', m === 'booth');
       this.updateControlsLegend();
       if (persist) this.persistSettings();
     }
@@ -440,7 +497,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       if (this.mode === 'sf1p' || this.mode === 'arcade') {
         t('controlsSf1p').forEach(([k, d]) => addItem(k, d));
-      } else if (this.mode === 'sf2p') {
+      } else if (this.mode === 'sf2p' || this.mode === 'booth') {
         addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
         addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
       } else {
@@ -527,6 +584,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (modeArcade) modeArcade.textContent = t('modeArcade');
       if (mode2p) mode2p.textContent = t('modeSf2pBtn');
       if (modeTop) modeTop.textContent = t('modeTopBtn');
+      const modeBooth = document.getElementById('btnModeBooth');
+      if (modeBooth) modeBooth.textContent = t('modeBooth');
+      const draftTitle = document.getElementById('draftTitle');
+      if (draftTitle) draftTitle.textContent = t('draftTitle');
+      const draftSub = document.getElementById('draftSub');
+      if (draftSub) draftSub.textContent = t('draftSub');
+      const draftLock = document.getElementById('btnDraftLock');
+      if (draftLock) draftLock.textContent = t('draftLockBtn');
+      const attractBanner = document.getElementById('attractBanner');
+      if (attractBanner) attractBanner.textContent = t('attractBanner');
+      const lbTitle = document.getElementById('boothLeaderboardTitle');
+      if (lbTitle) lbTitle.textContent = t('boothLeaderboardTitle');
+      const saveBtn = document.getElementById('btnSaveBoothScore');
+      if (saveBtn) saveBtn.textContent = t('boothSaveBtn');
       const restartHud = document.getElementById('btnRestartHud');
       if (restartHud) restartHud.textContent = t('pauseRestart');
       const backTitle = document.getElementById('btnBackTitle');
@@ -547,9 +618,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       } else {
         document.getElementById('btnPlayAgain').textContent = t('playAgainBtn');
       }
-      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade')) {
+      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth')) {
         this.updateSideHUD();
       }
+      this.renderBoothLeaderboard();
       this.updateControlsLegend();
     }
 
@@ -689,9 +761,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.arcadeStage = 1;
       this.arcadeClearedStages = 0;
       this.arcadeCanAdvance = false;
+      this.inAttractMode = false;
+      this.idleSec = 0;
+      this.boothScoreSaved = false;
+      this.lastTelemetrySummary = null;
+      const attractBanner = document.getElementById('attractBanner');
+      if (attractBanner) attractBanner.classList.add('hidden');
       this.prepareRoundOverlay();
 
       const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+
+      if (this.mode === 'booth' && SG.Booth) {
+        this.openBoothDraft();
+        return;
+      }
 
       if (this.mode === 'arcade') {
         this.arcadeLadder = SG.buildArcadeLadder();
@@ -1288,7 +1371,19 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       const totalArcade = SG.ARCADE_TOTAL_STAGES || 6;
       const isArcade = this.mode === 'arcade';
-      const isSide = this.mode === 'sf1p' || this.mode === 'sf2p';
+      const isBooth = this.mode === 'booth';
+      const isSide = this.mode === 'sf1p' || this.mode === 'sf2p' || isBooth;
+
+      if (isBooth && SG.Booth && this.matchTelemetry) {
+        const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
+        const reason = this.sideEngine && this.sideEngine.roundTime >= SG.Booth.BOOTH_MATCH_DURATION_SEC ? 'timeup' : 'ko';
+        this.lastTelemetrySummary = SG.Booth.finalizeTelemetry(this.matchTelemetry, {
+          winner: winnerNum,
+          reason,
+          durationSec: this.sideEngine ? this.sideEngine.roundTime : 0
+        });
+        this.matchTelemetry = null;
+      }
 
       if (isArcade) {
         if (outcome === 'victory') {
@@ -1329,7 +1424,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const modal = document.getElementById('endModal');
       const kos = isArcade
         ? this.arcadeClearedStages
-        : (isSide ? (outcome === 'forgot' || outcome === 'defeat' ? 0 : 1) : this.rivals.filter((r) => r.ko).length);
+        : (isSide ? (outcome === 'forgot' || outcome === 'defeat' || outcome === 'draw' ? 0 : 1) : this.rivals.filter((r) => r.ko).length);
       const total = isArcade ? totalArcade : (isSide ? 1 : this.rivals.length);
       document.getElementById('statScore').textContent = this.score.toLocaleString();
       document.getElementById('statKos').textContent = `${kos} / ${total}`;
@@ -1343,6 +1438,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       this.syncEndModalTexts(outcome);
+      this.syncBoothEndSection(outcome);
       modal.classList.remove('hidden');
     }
 
@@ -1370,6 +1466,13 @@ window.StreetGrudge = window.StreetGrudge || {};
         title.style.color = '#ef4444'; title.textContent = t('defeatTitle');
         quote.textContent = t('defeatQuote');
         playAgainBtn.textContent = isArcade ? t('arcadeRetryBtn') : t('playAgainBtn');
+      } else if (outcome === 'draw') {
+        badge.style.background = '#64748b';
+        badge.textContent = 'BOOTH TIME UP';
+        title.style.color = '#475569';
+        title.textContent = t('boothDrawTitle');
+        quote.textContent = t('boothDrawQuote');
+        playAgainBtn.textContent = t('playAgainBtn');
       } else if (outcome === 'p1_win' || outcome === 'p2_win') {
         badge.style.background = outcome === 'p1_win' ? '#f59e0b' : '#0284c7';
         badge.textContent = 'STREET FIGHTER K.O.!';
@@ -1417,10 +1520,28 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
       }
 
+      if (this.draftSession && !this.draftSession.locked && SG.Booth) {
+        SG.Booth.tickDraft(this.draftSession, dt);
+        const timerEl = document.getElementById('draftTimer');
+        if (timerEl) timerEl.textContent = `${this.draftSession.remainingSec.toFixed(1)}s`;
+        if (this.draftSession.locked) {
+          this.launchBoothMatch();
+        }
+        return;
+      }
+
+      this.pollGamepads();
+
       if (!this.running || this.gameOver) {
         this.updateTrafficAndPedestrians(dt);
         this.cam.x = 1480 + Math.sin(performance.now() * 0.00025) * 320;
         this.cam.y = 1040 + Math.cos(performance.now() * 0.0002) * 220;
+        if (!this.running && !this.gameOver && !this.inAttractMode && SG.Booth) {
+          this.idleSec += dt;
+          if (SG.Booth.shouldStartAttractMode(this.idleSec, this.running, Boolean(this.draftSession))) {
+            this.startAttractDemo();
+          }
+        }
         return;
       }
 
@@ -1436,7 +1557,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.dayMinutes += dt * 1.8;
 
-      if (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade') {
+      if (this.inAttractMode || this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth') {
         this.sideEngine.update(dt);
         this.updateSideHUD();
         return;
@@ -2021,9 +2142,14 @@ window.StreetGrudge = window.StreetGrudge || {};
         zoneBadge.style.borderColor = this.sideEngine.merged ? '#ef4444' : '#ffe135';
       }
 
-      const hrs = Math.floor(this.dayMinutes / 60) % 24;
-      const mins = Math.floor(this.dayMinutes % 60);
-      document.getElementById('clockText').textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+      if (this.mode === 'booth' && this.sideEngine.matchTimeLimit > 0) {
+        const rem = Math.max(0, Math.ceil(this.sideEngine.matchTimeLimit - this.sideEngine.roundTime));
+        document.getElementById('clockText').textContent = `${String(rem).padStart(2, '0')}s`;
+      } else {
+        const hrs = Math.floor(this.dayMinutes / 60) % 24;
+        const mins = Math.floor(this.dayMinutes % 60);
+        document.getElementById('clockText').textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+      }
 
       // Right panel: P2 / AI Rival
       document.getElementById('rivalName').textContent = p2.name;
@@ -2032,14 +2158,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('rivalHealthTrail').style.width = `${hp2}%`;
       document.getElementById('rivalHpText').textContent = `${Math.ceil(p2.hp)}/${p2.maxHp}`;
       document.getElementById('rivalStateTag').textContent = flNames[p2.floor];
-      if (this.mode === 'sf2p') {
+      if (this.mode === 'sf2p' || this.mode === 'booth') {
         const p2Sup = p2.superMeter >= 100 ? '⚡ULTRA [U]!' : `SUP ${Math.floor(p2.superMeter)}%`;
         document.getElementById('rivalZoneHint').textContent = `${p2Sup} • ${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       } else {
         document.getElementById('rivalZoneHint').textContent = `${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       }
       document.getElementById('rivalGrudgeFill').style.width = `${p2.grudge}%`;
-      document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
+      if (this.mode === 'booth' && this.activeDraft && this.activeDraft.bannedForPlayer) {
+        const b1 = String(this.activeDraft.bannedForPlayer[1] || '-').toUpperCase();
+        const b2 = String(this.activeDraft.bannedForPlayer[2] || '-').toUpperCase();
+        document.getElementById('grudgeReasonHud').textContent = `BAN • P1:${b1} | P2:${b2}`;
+      } else {
+        document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
+      }
 
       const comboBox = document.getElementById('comboBox');
       if (this.comboCount >= 2) {
@@ -2159,12 +2291,359 @@ window.StreetGrudge = window.StreetGrudge || {};
       const dt = Math.max(0, Math.min(0.05, (ts - this.lastTime) / 1000));
       this.lastTime = ts;
       this.update(dt);
-      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade')) {
+      if (this.running && (this.inAttractMode || this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth')) {
         this.sideEngine.render(this.renderer.ctx, this.viewW, this.viewH);
       } else {
         this.renderer.render(this);
       }
       requestAnimationFrame((nextTs) => this.loop(nextTs));
+    }
+
+    /* =======================================================================
+       BOOTH KIOSK MODE: 10s PICK/BAN, ATTRACT DEMO, LEADERBOARD & GAMEPAD
+       ======================================================================= */
+    loadDailyBoothLeaderboard() {
+      if (!SG.Booth || !this.boothState) return [];
+      const day = SG.Booth.normalizeDateKey();
+      const loaded = SG.Booth.readDailyLeaderboard(SEC.getSafeStorage(), day);
+      this.boothState.dailyLeaderboards[day] = loaded;
+      return loaded;
+    }
+
+    renderLeaderboardRows(container, entries) {
+      if (!container) return;
+      const frag = document.createDocumentFragment();
+      entries.slice(0, 10).forEach((entry, idx) => {
+        const row = document.createElement('div');
+        row.className = 'booth-lb-row';
+
+        const rank = document.createElement('span');
+        rank.className = 'booth-lb-rank';
+        rank.textContent = `#${idx + 1}`;
+
+        const name = document.createElement('span');
+        name.className = 'booth-lb-name';
+        name.textContent = entry.initials;
+
+        const streak = document.createElement('span');
+        streak.className = 'booth-lb-streak';
+        streak.textContent = `x${entry.streak}`;
+
+        const score = document.createElement('span');
+        score.textContent = `${Number(entry.score || 0).toLocaleString()}`;
+
+        const ko = document.createElement('span');
+        ko.className = 'booth-lb-ko';
+        ko.textContent = `${entry.fastestKoSec}s`;
+
+        row.append(rank, name, streak, score, ko);
+        frag.appendChild(row);
+      });
+      container.replaceChildren(frag);
+    }
+
+    renderBoothLeaderboard() {
+      const panel = document.getElementById('boothLeaderboardPanel');
+      const rows = document.getElementById('boothLeaderboardRows');
+      if (!panel || !rows || !SG.Booth || !this.boothState) return;
+      const day = SG.Booth.normalizeDateKey();
+      const entries = this.boothState.dailyLeaderboards[day] || [];
+      if (entries.length === 0) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      this.renderLeaderboardRows(rows, entries);
+    }
+
+    openBoothDraft() {
+      this.running = false;
+      this.activeDraft = null;
+      this.draftSession = SG.Booth.createDraftSession({
+        durationSec: SG.Booth.DRAFT_DEFAULT_DURATION_SEC,
+        mode: 'sf2p',
+        seed: `${Date.now()}-${(this.boothState && this.boothState.matchesPlayed) || 0}`
+      });
+      const hud = document.getElementById('hud');
+      if (hud) hud.classList.add('hidden');
+      const modal = document.getElementById('draftModal');
+      if (modal) modal.classList.remove('hidden');
+      this.renderDraftModal();
+    }
+
+    renderDraftModal() {
+      if (!this.draftSession || !SG.Booth) return;
+      const timerEl = document.getElementById('draftTimer');
+      if (timerEl) timerEl.textContent = `${this.draftSession.remainingSec.toFixed(1)}s`;
+      const p1Pool = document.getElementById('draftP1Pool');
+      const p2Pool = document.getElementById('draftP2Pool');
+      const status = document.getElementById('draftStatus');
+
+      const buildPool = (container, actor, keyLabels) => {
+        if (!container) return;
+        const frag = document.createDocumentFragment();
+        SG.Booth.BAN_POOL.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          const pickedByThis = this.draftSession.bansByActor[actor] === item.id;
+          const otherActor = actor === 1 ? 2 : 1;
+          const pickedByOther = this.draftSession.bansByActor[otherActor] === item.id;
+          btn.className = `draft-btn font-pixel${pickedByThis ? (actor === 1 ? ' draft-picked-p1' : ' draft-picked-p2') : ''}`;
+          btn.disabled = this.draftSession.locked || pickedByOther;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = SG.currentLang === 'tr' ? item.labelTr : item.labelEn;
+          const keySpan = document.createElement('span');
+          keySpan.className = 'keycap';
+          keySpan.textContent = keyLabels[idx];
+
+          btn.append(nameSpan, keySpan);
+          btn.addEventListener('click', () => {
+            if (!this.draftSession || this.draftSession.locked) return;
+            SG.Booth.applyBan(this.draftSession, actor, item.id);
+            if (this.draftSession.locked) {
+              this.launchBoothMatch();
+            } else {
+              this.renderDraftModal();
+            }
+          });
+          frag.appendChild(btn);
+        });
+        container.replaceChildren(frag);
+      };
+
+      buildPool(p1Pool, 1, ['1', '2', '3', '4', '5']);
+      buildPool(p2Pool, 2, ['6', '7', '8', '9', '0']);
+
+      if (status) {
+        const b1 = this.draftSession.bansByActor[1] ? this.draftSession.bansByActor[1].toUpperCase() : '...';
+        const b2 = this.draftSession.bansByActor[2] ? this.draftSession.bansByActor[2].toUpperCase() : '...';
+        status.textContent = `P1 bans for P2: ${b1}  |  P2 bans for P1: ${b2}`;
+      }
+    }
+
+    handleDraftKey(code) {
+      if (!this.draftSession || this.draftSession.locked || !SG.Booth) return false;
+      const p1Keys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
+      const p2Keys = ['Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
+      const i1 = p1Keys.indexOf(code);
+      if (i1 !== -1) {
+        SG.Booth.applyBan(this.draftSession, 1, SG.Booth.BAN_POOL[i1].id);
+        if (this.draftSession.locked) this.launchBoothMatch();
+        else this.renderDraftModal();
+        return true;
+      }
+      const i2 = p2Keys.indexOf(code);
+      if (i2 !== -1) {
+        SG.Booth.applyBan(this.draftSession, 2, SG.Booth.BAN_POOL[i2].id);
+        if (this.draftSession.locked) this.launchBoothMatch();
+        else this.renderDraftModal();
+        return true;
+      }
+      if (code === 'Enter' || code === 'Space') {
+        this.lockBoothDraft();
+        return true;
+      }
+      return false;
+    }
+
+    lockBoothDraft() {
+      if (!this.draftSession || !SG.Booth) return;
+      SG.Booth.resolveDraft(this.draftSession);
+      this.launchBoothMatch();
+    }
+
+    launchBoothMatch() {
+      const resolved = this.draftSession ? this.draftSession.resolved : null;
+      this.draftSession = null;
+      this.activeDraft = resolved;
+      const draftModal = document.getElementById('draftModal');
+      if (draftModal) draftModal.classList.add('hidden');
+      const hud = document.getElementById('hud');
+      if (hud) hud.classList.remove('hidden');
+
+      this.running = true;
+      const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+      const p2Tpl = SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length];
+      this.matchTelemetry = SG.Booth.createMatchTelemetry({
+        mode: 'booth',
+        p1Fighter: p1Tpl.id,
+        p2Fighter: p2Tpl.id,
+        bans: resolved ? resolved.allBanned : []
+      });
+
+      this.sideEngine.start(true, p1Tpl, p2Tpl, {
+        draft: resolved,
+        matchTimeLimit: SG.Booth.BOOTH_MATCH_DURATION_SEC,
+        attractMode: false,
+        telemetry: this.matchTelemetry
+      });
+      this.syncTouchControls();
+      const checklist = document.getElementById('rivalChecklist');
+      if (checklist) checklist.classList.add('hidden');
+      const b1 = resolved ? String(resolved.bannedForPlayer[1]).toUpperCase() : '-';
+      const b2 = resolved ? String(resolved.bannedForPlayer[2]).toUpperCase() : '-';
+      this.showBanner(
+        `BOOTH MATCH — ${SG.Booth.BOOTH_MATCH_DURATION_SEC}s!`,
+        `P1 NO ${b1} • P2 NO ${b2}`,
+        2.6
+      );
+      this.sfx.challenger();
+    }
+
+    syncBoothEndSection(outcome) {
+      const sec = document.getElementById('boothEndSection');
+      if (!sec) return;
+      if (this.mode !== 'booth' || !SG.Booth || !this.boothState) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      const kingBadge = document.getElementById('boothKingBadge');
+      const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
+      const nextStreak = winnerNum > 0
+        ? (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak + 1 : 1)
+        : this.boothState.kingStreak;
+      if (kingBadge) {
+        kingBadge.textContent = winnerNum > 0
+          ? `${t('boothKingLabel')}: P${winnerNum} • STREAK x${nextStreak}`
+          : `${t('boothKingLabel')}: ${this.boothState.kingPlayer ? `P${this.boothState.kingPlayer} x${this.boothState.kingStreak}` : '-'}`;
+      }
+      const saveRow = sec.querySelector('.booth-save-row');
+      if (saveRow) saveRow.classList.toggle('hidden', winnerNum === 0 || this.boothScoreSaved);
+      const input = document.getElementById('boothInitialsInput');
+      if (input && winnerNum > 0 && !this.boothScoreSaved) {
+        input.value = this.boothState.kingInitials && this.boothState.kingPlayer === winnerNum
+          ? this.boothState.kingInitials
+          : `P${winnerNum}`;
+      }
+      const day = SG.Booth.normalizeDateKey();
+      this.renderLeaderboardRows(
+        document.getElementById('boothEndLeaderboard'),
+        this.boothState.dailyLeaderboards[day] || []
+      );
+      const telEl = document.getElementById('boothTelemetryLine');
+      if (telEl && this.lastTelemetrySummary) {
+        const s = this.lastTelemetrySummary;
+        telEl.textContent = `TEL • ${s.durationSec}s • HITS:${s.hits} • PARRY:${s.parries} • SPEC:${s.specials} • BAN-TRY:${s.bannedAttempts}`;
+      }
+    }
+
+    saveBoothScore() {
+      if (this.boothScoreSaved || !SG.Booth || !this.boothState) return;
+      const winnerNum = this.lastOutcome === 'p1_win' ? 1 : (this.lastOutcome === 'p2_win' ? 2 : 0);
+      if (winnerNum === 0) return;
+      const input = document.getElementById('boothInitialsInput');
+      const initials = SG.Booth.sanitizeInitials(input ? input.value : '', `P${winnerNum}`);
+      const day = SG.Booth.normalizeDateKey();
+      const koSec = this.lastTelemetrySummary ? this.lastTelemetrySummary.durationSec : SG.Booth.BOOTH_MATCH_DURATION_SEC;
+      const res = SG.Booth.recordBoothMatch(this.boothState, {
+        winnerPlayerNum: winnerNum,
+        winnerInitials: initials,
+        score: this.score,
+        koSec,
+        dateKey: day
+      });
+      SG.Booth.writeDailyLeaderboard(SEC.getSafeStorage(), day, res.leaderboard);
+      this.boothScoreSaved = true;
+      this.syncBoothEndSection(this.lastOutcome);
+      this.renderBoothLeaderboard();
+    }
+
+    startAttractDemo() {
+      if (this.running || this.draftSession || !SG.PLAYABLE_ROSTER || SG.PLAYABLE_ROSTER.length < 2) return;
+      this.inAttractMode = true;
+      this.running = true;
+      document.getElementById('startModal').classList.add('hidden');
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      const banner = document.getElementById('attractBanner');
+      if (banner) banner.classList.remove('hidden');
+      this.launchAttractPair();
+      this.syncTouchControls();
+    }
+
+    launchAttractPair() {
+      const i1 = Math.floor(Math.random() * SG.PLAYABLE_ROSTER.length);
+      const i2 = (i1 + 1 + Math.floor(Math.random() * (SG.PLAYABLE_ROSTER.length - 1))) % SG.PLAYABLE_ROSTER.length;
+      this.sideEngine.start(false, SG.PLAYABLE_ROSTER[i1], SG.PLAYABLE_ROSTER[i2], {
+        matchTimeLimit: 25,
+        attractMode: true
+      });
+    }
+
+    restartAttractDemo() {
+      if (!this.inAttractMode) return;
+      this.launchAttractPair();
+    }
+
+    exitAttractDemo() {
+      this.inAttractMode = false;
+      this.running = false;
+      this.idleSec = 0;
+      this.sideEngine.active = false;
+      this.sideEngine.attractMode = false;
+      const banner = document.getElementById('attractBanner');
+      if (banner) banner.classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('startModal').classList.remove('hidden');
+      this.renderBoothLeaderboard();
+      this.syncTouchControls();
+    }
+
+    pollGamepads() {
+      if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
+      let pads = [];
+      try {
+        pads = navigator.getGamepads() || [];
+      } catch (_) {
+        return;
+      }
+      const mapPad = (pad, idx) => {
+        if (!pad || !pad.buttons) return;
+        const prev = this.prevGamepadButtons.get(idx) || [];
+        const pressedNow = (b) => Boolean(pad.buttons[b] && pad.buttons[b].pressed);
+        const edge = (b) => pressedNow(b) && !prev[b];
+
+        const anyPressed = pad.buttons.some((btn) => btn && btn.pressed);
+        if (anyPressed) {
+          this.idleSec = 0;
+          if (this.inAttractMode) {
+            this.exitAttractDemo();
+            this.prevGamepadButtons.set(idx, pad.buttons.map((btn) => Boolean(btn && btn.pressed)));
+            return;
+          }
+        }
+
+        if (this.running && !this.gameOver && !this.paused) {
+          const is2P = this.mode === 'sf2p' || this.mode === 'booth';
+          const ax = (pad.axes && typeof pad.axes[0] === 'number') ? pad.axes[0] : 0;
+          const ay = (pad.axes && typeof pad.axes[1] === 'number') ? pad.axes[1] : 0;
+          if (idx === 0) {
+            this.keys['KeyA'] = ax < -0.35 || pressedNow(14);
+            this.keys['KeyD'] = ax > 0.35 || pressedNow(15);
+            this.keys['KeyS'] = ay > 0.45 || pressedNow(13);
+            this.keys[is2P ? 'KeyH' : 'KeyL'] = pressedNow(4);
+            if (edge(12) || edge(3)) this.dispatchGameAction('KeyW');
+            if (edge(0)) this.dispatchGameAction(is2P ? 'KeyF' : 'KeyJ');
+            if (edge(1)) this.dispatchGameAction(is2P ? 'KeyG' : 'KeyK');
+            if (edge(2)) this.dispatchGameAction(is2P ? 'KeyT' : 'KeyU');
+            if (edge(5)) this.dispatchGameAction('Space');
+          } else if (idx === 1 && is2P) {
+            this.keys['ArrowLeft'] = ax < -0.35 || pressedNow(14);
+            this.keys['ArrowRight'] = ax > 0.35 || pressedNow(15);
+            this.keys['ArrowDown'] = ay > 0.45 || pressedNow(13);
+            this.keys['KeyL'] = pressedNow(4);
+            if (edge(12) || edge(3)) this.dispatchGameAction('ArrowUp');
+            if (edge(0)) this.dispatchGameAction('KeyJ');
+            if (edge(1)) this.dispatchGameAction('KeyK');
+            if (edge(2)) this.dispatchGameAction('KeyU');
+            if (edge(5)) this.dispatchGameAction('Enter');
+          }
+        }
+        this.prevGamepadButtons.set(idx, pad.buttons.map((btn) => Boolean(btn && btn.pressed)));
+      };
+      if (pads[0]) mapPad(pads[0], 0);
+      if (pads[1]) mapPad(pads[1], 1);
     }
   }
 
