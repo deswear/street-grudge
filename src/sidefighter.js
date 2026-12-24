@@ -212,25 +212,42 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     buildStage() {
-      // Stairs (Floor 0 <-> 1) and Elevators (Floor 1 <-> 2) spread across the 5000px city!
+      // Topographically spaced bays framing the Floor 1 duel (x=2500):
+      // - Metro side-entrances (Floor 0 <-> 1) along the sidewalk
+      // - Steel Fire-Escape / Rooftop Stairways (Floor 1 <-> 2, internal kind: 'elevator')
       this.connectors = [
-        { x: 680,  from: 0, to: 1, kind: 'metro',    label: 'METRO MERDİVENİ' },
-        { x: 1580, from: 0, to: 1, kind: 'metro',    label: 'METRO MERDİVENİ' },
-        { x: 2500, from: 0, to: 1, kind: 'metro',    label: 'MERKEZ METRO' },
-        { x: 3420, from: 0, to: 1, kind: 'metro',    label: 'UPTOWN METRO' },
-        { x: 4320, from: 0, to: 1, kind: 'metro',    label: 'DOĞU METRO' },
+        { x: 880,  from: 0, to: 1, kind: 'metro',    label: 'METRO YAN GİRİŞİ' },
+        { x: 1600, from: 0, to: 1, kind: 'metro',    label: 'METRO YAN GİRİŞİ' },
+        { x: 2290, from: 0, to: 1, kind: 'metro',    label: 'MERKEZ METRO' },
+        { x: 3300, from: 0, to: 1, kind: 'metro',    label: 'UPTOWN METRO' },
+        { x: 4240, from: 0, to: 1, kind: 'metro',    label: 'DOĞU METRO' },
 
-        { x: 1120, from: 1, to: 2, kind: 'elevator', label: 'ASANSÖR (KAT 2)' },
-        { x: 2060, from: 1, to: 2, kind: 'elevator', label: 'KÜTÜPHANE ASANSÖRÜ' },
-        { x: 2960, from: 1, to: 2, kind: 'elevator', label: 'APEX ASANSÖR' },
-        { x: 3920, from: 1, to: 2, kind: 'elevator', label: 'PLAZA ASANSÖRÜ' }
+        { x: 1360, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' },
+        { x: 2050, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' },
+        { x: 2760, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' },
+        { x: 3760, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' },
+        { x: 4480, from: 1, to: 2, kind: 'elevator', label: 'ÇATI MERDİVENİ (KAT 2)' }
       ];
 
-      // Street props across floors (hydrants, trash cans, espresso stands)
+      // Street props across floors with guaranteed >= 105px clearance from connectors & espresso carts
+      const espressoF1 = [1840, 3180];
+      const hasClearanceF1 = (px) => {
+        for (const c of this.connectors) {
+          if ((c.from === 1 || c.to === 1) && Math.abs(px - c.x) < 105) return false;
+        }
+        for (const ex of espressoF1) {
+          if (Math.abs(px - ex) < 105) return false;
+        }
+        return true;
+      };
       this.props = [];
       for (let x = 520; x < STAGE_W - 400; x += 480) {
-        this.props.push({ type: 'hydrant', x, floor: 1, broken: false, sprayTimer: 0 });
-        this.props.push({ type: 'trash', x: x + 230, floor: 1, broken: false });
+        if (hasClearanceF1(x)) {
+          this.props.push({ type: 'hydrant', x, floor: 1, broken: false, sprayTimer: 0 });
+        }
+        if (hasClearanceF1(x + 230)) {
+          this.props.push({ type: 'trash', x: x + 230, floor: 1, broken: false });
+        }
       }
       // Espresso refill kiosks on every floor!
       this.props.push({ type: 'espresso', x: 1840, floor: 1, cd: 0 });
@@ -1544,13 +1561,13 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      // Always-visible diegetic Metro stairwell & glass Elevator portals in multi-floor modes (hidden in Booth mode)
+      // Always-visible diegetic side-entry Metro & steel Fire-Escape stairs in multi-floor modes (hidden in Booth mode)
       if (!this.boothMode) {
         const showPrompt = !this.merged || Math.abs(this.p1.x - this.p2.x) > 420;
         for (const c of this.connectors) {
           if (c.from !== floor && c.to !== floor) continue;
           const cx = vx + vw / 2 + (c.x - camX) + sx;
-          if (cx < vx - 90 || cx > vx + vw + 90) continue;
+          if (cx < vx - 110 || cx > vx + vw + 110) continue;
           const goUp = floor === c.from;
           const isMetro = c.kind === 'metro';
           const p1Near = this.p1 && this.p1.floor === floor && Math.abs(this.p1.x - c.x) < 96;
@@ -1559,60 +1576,141 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.save();
 
           if (isMetro) {
-            // Diegetic sidewalk stairwell opening + matte wrought-iron rail + cyan-rimmed M roundel
-            ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = '#1e1c20';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(cx - 36, groundScreenY);
-            ctx.lineTo(cx + 36, groundScreenY);
-            ctx.lineTo(cx + 28, groundScreenY + 24);
-            ctx.lineTo(cx - 28, groundScreenY + 24);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+            // Side-entry Metro stairwell seated along the sidewalk strip (never cuts into asphalt road)
+            const w = 82;
+            const leftX = cx - w / 2;
+            const rightX = cx + w / 2;
+            const baseY = groundScreenY - 4;
+            const postX = leftX;
+            const signY = baseY - 78;
 
-            // Descending step lines
-            ctx.strokeStyle = '#334155';
-            ctx.lineWidth = 1.5;
-            for (let s = 1; s <= 3; s++) {
-              const sy = groundScreenY + s * 6;
-              const hw = 34 - s * 2;
+            if (floor === 1) {
+              // Dark stairwell enclosure behind balustrade descending left-to-right into cyan underground glow
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 2.5;
               ctx.beginPath();
-              ctx.moveTo(cx - hw, sy);
-              ctx.lineTo(cx + hw, sy);
+              ctx.moveTo(leftX + 4, baseY);
+              ctx.lineTo(rightX, baseY);
+              ctx.lineTo(rightX, baseY - 30);
+              ctx.lineTo(leftX + 4, baseY - 6);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+
+              // Soft cyan glow from underground tunnel
+              const subGlow = ctx.createLinearGradient(leftX, baseY - 4, rightX, baseY - 22);
+              subGlow.addColorStop(0, 'rgba(56, 189, 248, 0.04)');
+              subGlow.addColorStop(1, 'rgba(56, 189, 248, 0.28)');
+              ctx.fillStyle = subGlow;
+              ctx.fillRect(leftX + 10, baseY - 26, w - 12, 24);
+
+              // Diagonal descending concrete steps
+              ctx.strokeStyle = '#64748b';
+              ctx.lineWidth = 2;
+              for (let s = 0; s < 5; s++) {
+                const stX = leftX + 12 + s * 13;
+                const stY = baseY - 4 - s * 4.2;
+                ctx.beginPath();
+                ctx.moveTo(stX, stY);
+                ctx.lineTo(stX + 11, stY);
+                ctx.stroke();
+              }
+
+              // Sloped glass & iron canopy hood protecting side stairs
+              ctx.fillStyle = 'rgba(30, 41, 59, 0.88)';
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(leftX + 2, baseY - 58);
+              ctx.lineTo(rightX + 4, baseY - 46);
+              ctx.lineTo(rightX + 4, baseY - 38);
+              ctx.lineTo(leftX + 2, baseY - 50);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              // Canopy trim & right support post
+              ctx.strokeStyle = near ? '#7dd3fc' : '#38bdf8';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(leftX + 3, baseY - 54);
+              ctx.lineTo(rightX + 3, baseY - 42);
+              ctx.stroke();
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(rightX, baseY);
+              ctx.lineTo(rightX, baseY - 40);
+              ctx.stroke();
+
+              // Matte wrought-iron balustrade railing along sidewalk edge
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(leftX + 8, baseY - 22);
+              ctx.lineTo(rightX, baseY - 34);
+              ctx.stroke();
+              ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
+              ctx.lineWidth = 1.6;
+              for (let bx = leftX + 14; bx < rightX; bx += 12) {
+                const topY = baseY - 22 - ((bx - (leftX + 8)) / (w - 8)) * 12;
+                ctx.beginPath();
+                ctx.moveTo(bx, baseY);
+                ctx.lineTo(bx, topY);
+                ctx.stroke();
+              }
+            } else {
+              // Floor 0 platform exit staircase climbing left-to-right up toward street light
+              ctx.fillStyle = '#1e293b';
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(leftX, baseY);
+              ctx.lineTo(rightX, baseY);
+              ctx.lineTo(rightX, baseY - 78);
+              ctx.lineTo(leftX + 8, baseY - 12);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+
+              // Warm daylight spill from street exit above
+              const exitGlow = ctx.createLinearGradient(rightX, baseY - 78, leftX, baseY);
+              exitGlow.addColorStop(0, 'rgba(254, 243, 199, 0.34)');
+              exitGlow.addColorStop(1, 'rgba(254, 243, 199, 0.02)');
+              ctx.fillStyle = exitGlow;
+              ctx.fillRect(rightX - 36, baseY - 76, 34, 62);
+
+              // Ascending concrete steps
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 2;
+              for (let s = 0; s < 6; s++) {
+                const stX = leftX + 10 + s * 11;
+                const stY = baseY - 8 - s * 10;
+                ctx.beginPath();
+                ctx.moveTo(stX, stY);
+                ctx.lineTo(stX + 12, stY);
+                ctx.stroke();
+              }
+              // Handrail
+              ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(leftX + 6, baseY - 24);
+              ctx.lineTo(rightX, baseY - 86);
               ctx.stroke();
             }
 
-            // Left & right iron guardrails
-            ctx.strokeStyle = '#1e1c20';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(cx - 34, groundScreenY);
-            ctx.lineTo(cx - 34, groundScreenY - 18);
-            ctx.lineTo(cx + 34, groundScreenY - 18);
-            ctx.lineTo(cx + 34, groundScreenY);
-            ctx.stroke();
-            ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(cx - 34, groundScreenY - 18);
-            ctx.lineTo(cx + 34, groundScreenY - 18);
-            ctx.stroke();
-
-            // M sign post & dark-slate roundel
-            const postX = cx - 36;
-            const signY = groundScreenY - 76;
+            // Entrance post & dark-slate cyan-rimmed M roundel
             ctx.strokeStyle = '#1e1c20';
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.moveTo(postX, groundScreenY);
+            ctx.moveTo(postX, baseY);
             ctx.lineTo(postX, signY + 11);
             ctx.stroke();
             ctx.strokeStyle = '#475569';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(postX, groundScreenY);
+            ctx.moveTo(postX, baseY);
             ctx.lineTo(postX, signY + 11);
             ctx.stroke();
 
@@ -1620,75 +1718,185 @@ window.StreetGrudge = window.StreetGrudge || {};
             ctx.strokeStyle = '#1e1c20';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.arc(postX, signY, 12.5, 0, Math.PI * 2);
+            ctx.arc(postX, signY, 12, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
             ctx.strokeStyle = near ? '#7dd3fc' : '#38bdf8';
             ctx.lineWidth = 1.8;
             ctx.beginPath();
-            ctx.arc(postX, signY, 10.2, 0, Math.PI * 2);
+            ctx.arc(postX, signY, 9.8, 0, Math.PI * 2);
             ctx.stroke();
             ctx.fillStyle = '#f8fafc';
-            ctx.font = '900 12px "Trebuchet MS", "Segoe UI", sans-serif';
+            ctx.font = '900 11.5px "Trebuchet MS", "Segoe UI", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('M', postX, signY + 0.5);
-          } else {
-            // Wall-flush brushed-slate glass elevator frame with sliding split doors
-            const fw = 52, fh = 92;
-            const fx = cx - fw / 2, fy = groundScreenY - fh;
-            const gap = near ? 6 : 0;
-            // Warm interior spill visible when doors slide open
-            ctx.fillStyle = near ? 'rgba(254, 243, 199, 0.36)' : 'rgba(15, 23, 42, 0.85)';
-            ctx.strokeStyle = '#1e1c20';
-            ctx.lineWidth = 2.5;
-            ctx.fillRect(fx, fy, fw, fh);
-            ctx.strokeRect(fx, fy, fw, fh);
 
-            // Outer frame surround
-            ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(fx + 2, fy + 2, fw - 4, fh - 4);
-
-            // Split glass-tinted sliding doors
-            const doorW = (fw - 10) / 2 - gap;
-            const doorTop = fy + 20;
-            const doorH = fh - 22;
-            if (doorW > 2) {
-              ctx.fillStyle = '#334155';
-              ctx.strokeStyle = '#1e1c20';
-              ctx.lineWidth = 1.8;
-              ctx.fillRect(fx + 5, doorTop, doorW, doorH);
-              ctx.strokeRect(fx + 5, doorTop, doorW, doorH);
-              ctx.fillRect(cx + gap, doorTop, doorW, doorH);
-              ctx.strokeRect(cx + gap, doorTop, doorW, doorH);
-              // Subtle diagonal glass highlight
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-              ctx.lineWidth = 1.5;
-              ctx.beginPath();
-              ctx.moveTo(fx + 8, doorTop + 14);
-              ctx.lineTo(fx + 5 + doorW - 2, doorTop + 4);
-              ctx.moveTo(cx + gap + 3, doorTop + 14);
-              ctx.lineTo(cx + gap + doorW - 2, doorTop + 4);
-              ctx.stroke();
+            // Compact exit plate on Floor 0
+            if (floor === 0) {
+              ctx.fillStyle = '#0f172a';
+              ctx.fillRect(rightX - 30, baseY - 94, 30, 13);
+              ctx.fillStyle = '#fde047';
+              ctx.font = 'bold 9.5px "Trebuchet MS", "Segoe UI", sans-serif';
+              ctx.fillText('▲ 1', rightX - 15, baseY - 87);
             }
+          } else {
+            // Steel Fire-Escape / Rooftop Stairway (replaces unrealistic storefront elevator box)
+            const baseY = floor === 1 ? groundScreenY - 8 : groundScreenY - 4;
+            if (floor === 1) {
+              const span = 40;
+              const rxL = cx - span / 2;
+              const rxR = cx + span / 2;
+              const topY = baseY - 210;
+              const midY = baseY - 104;
+              const ladderBotY = near ? baseY : baseY - 34;
 
-            // Compact top transom floor indicator plate
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(fx + 6, fy + 5, fw - 12, 12);
-            ctx.fillStyle = '#fde047';
-            ctx.font = 'bold 9.5px "Trebuchet MS", "Segoe UI", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(goUp ? '▲ 2' : '▼ 1', cx, fy + 11.5);
+              // Concrete sidewalk footing pads
+              ctx.fillStyle = '#475569';
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 2;
+              ctx.fillRect(rxL - 6, baseY - 4, 12, 6);
+              ctx.strokeRect(rxL - 6, baseY - 4, 12, 6);
+              ctx.fillRect(rxR - 6, baseY - 4, 12, 6);
+              ctx.strokeRect(rxR - 6, baseY - 4, 12, 6);
+
+              // Twin vertical dark-iron support stanchions
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.moveTo(rxL, baseY);
+              ctx.lineTo(rxL, topY);
+              ctx.moveTo(rxR, baseY);
+              ctx.lineTo(rxR, topY);
+              ctx.stroke();
+              ctx.strokeStyle = near ? '#94a3b8' : '#334155';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(rxL, baseY);
+              ctx.lineTo(rxL, topY);
+              ctx.moveTo(rxR, baseY);
+              ctx.lineTo(rxR, topY);
+              ctx.stroke();
+
+              // Diagonal zig-zag steel stairs from mid landing up to Floor 2 roofline
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 6;
+              ctx.beginPath();
+              ctx.moveTo(rxL - 6, midY);
+              ctx.lineTo(rxR + 6, topY + 26);
+              ctx.stroke();
+              ctx.strokeStyle = '#475569';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.moveTo(rxL - 6, midY);
+              ctx.lineTo(rxR + 6, topY + 26);
+              ctx.stroke();
+              // Treads along zig-zag flight
+              ctx.strokeStyle = '#94a3b8';
+              ctx.lineWidth = 1.6;
+              for (let s = 1; s <= 6; s++) {
+                const frac = s / 7;
+                const tx = (rxL - 4) + (span + 8) * frac;
+                const ty = midY - (midY - (topY + 26)) * frac;
+                ctx.beginPath();
+                ctx.moveTo(tx - 5, ty);
+                ctx.lineTo(tx + 5, ty);
+                ctx.stroke();
+              }
+
+              // Mid-level iron balcony landing & railing
+              ctx.fillStyle = '#1e293b';
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 2.5;
+              ctx.fillRect(rxL - 10, midY - 4, span + 20, 8);
+              ctx.strokeRect(rxL - 10, midY - 4, span + 20, 8);
+              ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
+              ctx.lineWidth = 1.8;
+              ctx.strokeRect(rxL - 10, midY - 26, span + 20, 22);
+              for (let bx = rxL - 2; bx <= rxR + 2; bx += 9) {
+                ctx.beginPath();
+                ctx.moveTo(bx, midY - 26);
+                ctx.lineTo(bx, midY - 4);
+                ctx.stroke();
+              }
+
+              // Retractable lower drop-ladder (lowers to sidewalk when a fighter approaches)
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 4;
+              ctx.beginPath();
+              ctx.moveTo(rxL + 8, midY + 4);
+              ctx.lineTo(rxL + 8, ladderBotY);
+              ctx.moveTo(rxR - 8, midY + 4);
+              ctx.lineTo(rxR - 8, ladderBotY);
+              ctx.stroke();
+              ctx.strokeStyle = near ? '#fde047' : '#64748b';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(rxL + 8, midY + 4);
+              ctx.lineTo(rxL + 8, ladderBotY);
+              ctx.moveTo(rxR - 8, midY + 4);
+              ctx.lineTo(rxR - 8, ladderBotY);
+              ctx.stroke();
+              for (let ry = midY + 14; ry < ladderBotY - 2; ry += 12) {
+                ctx.beginPath();
+                ctx.moveTo(rxL + 8, ry);
+                ctx.lineTo(rxR - 8, ry);
+                ctx.stroke();
+              }
+
+              // Compact amber ▲ 2 sign plate on balcony rail
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 2;
+              ctx.fillRect(cx - 17, midY - 23, 34, 15);
+              ctx.strokeRect(cx - 17, midY - 23, 34, 15);
+              ctx.fillStyle = '#fde047';
+              ctx.font = 'bold 9.5px "Trebuchet MS", "Segoe UI", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('▲ 2', cx, midY - 15.5);
+            } else {
+              // Floor 2 rooftop stairwell guardrail + descending steel steps
+              const fw = 64;
+              const fx = cx - fw / 2;
+              ctx.fillStyle = '#0f172a';
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 2.5;
+              ctx.fillRect(fx, baseY - 24, fw, 26);
+              ctx.strokeRect(fx, baseY - 24, fw, 26);
+              ctx.strokeStyle = '#64748b';
+              ctx.lineWidth = 1.8;
+              for (let s = 0; s < 4; s++) {
+                ctx.beginPath();
+                ctx.moveTo(fx + 6 + s * 12, baseY - 20 + s * 5);
+                ctx.lineTo(fx + 22 + s * 12, baseY - 20 + s * 5);
+                ctx.stroke();
+              }
+              ctx.strokeStyle = near ? '#38bdf8' : '#94a3b8';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(fx, baseY - 40, fw, 16);
+              ctx.fillStyle = '#0f172a';
+              ctx.fillRect(cx - 17, baseY - 58, 34, 15);
+              ctx.strokeRect(cx - 17, baseY - 58, 34, 15);
+              ctx.fillStyle = '#fde047';
+              ctx.font = 'bold 9.5px "Trebuchet MS", "Segoe UI", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('▼ 1', cx, baseY - 50.5);
+            }
           }
 
           if (near && showPrompt) {
             const arrow = goUp ? '▲' : '▼';
+            const stairLabel = SG.currentLang === 'tr'
+              ? (goUp ? 'ÇATI MERDİVENİ' : 'CADDE MERDİVENİ')
+              : (goUp ? 'ROOF STAIRS' : 'STREET STAIRS');
             const label = isMetro
               ? `${keyHint} METRO ${arrow}`
-              : `${keyHint} ${SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'} ${arrow}`;
-            const pw = 104, ph = 20, py = isMetro ? groundScreenY - 48 : groundScreenY - 118;
+              : `${keyHint} ${stairLabel} ${arrow}`;
+            const pw = isMetro ? 104 : 138;
+            const ph = 20;
+            const py = isMetro ? groundScreenY - 102 : (floor === 1 ? groundScreenY - 148 : groundScreenY - 82);
             ctx.fillStyle = 'rgba(11, 18, 32, 0.92)';
             ctx.strokeStyle = isMetro ? 'rgba(56, 189, 248, 0.78)' : 'rgba(253, 224, 71, 0.78)';
             ctx.lineWidth = 1.25;

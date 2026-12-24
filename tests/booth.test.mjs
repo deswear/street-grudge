@@ -729,13 +729,30 @@ test('SideFighterEngine.computeRigPose drives 3-phase punch windup, active snap 
   assert.ok(upper.punchAngle < -0.5, `expected upward uppercut angle < -0.5, got ${upper.punchAngle}`);
 });
 
-test('Multi-floor connectors draw architectural Metro/Elevator doors in sf1p and stay hidden in Booth', () => {
+test('Multi-floor connectors draw side-entry Metro and steel Fire-Escape stairs with zero prop overlap', () => {
   const { engine } = createSideEngineHarness();
+  engine.buildStage();
   const src = fs.readFileSync(path.join(ROOT, 'src', 'sidefighter.js'), 'utf8');
   assert.match(src, /if \(!this\.boothMode\)\s*\{\s*const showPrompt = !this\.merged \|\| Math\.abs\(this\.p1\.x - this\.p2\.x\) > 420;/);
   assert.match(src, /ctx\.fillText\('M', postX, signY \+ 0\.5\)/);
-  assert.match(src, /goUp \? '▲ 2' : '▼ 1'/);
-  assert.equal(typeof engine.renderSideViewport, 'function');
+  assert.match(src, /ctx\.fillText\('▲ 2', cx, midY - 15\.5\)/);
+  assert.match(src, /ctx\.fillText\('▼ 1', cx, baseY - 50\.5\)/);
+  assert.match(src, /ROOF STAIRS/);
+  assert.doesNotMatch(src, /ELEVATOR/);
+
+  // Guarantee zero Floor-1 hydrant/trash prop overlaps any Floor-1 connector
+  const f1Connectors = engine.connectors.filter((c) => c.from === 1 || c.to === 1);
+  const f1StreetProps = engine.props.filter((p) => p.floor === 1 && (p.type === 'hydrant' || p.type === 'trash'));
+  assert.ok(f1Connectors.length >= 8);
+  assert.ok(f1StreetProps.length >= 4);
+  for (const pr of f1StreetProps) {
+    for (const c of f1Connectors) {
+      assert.ok(
+        Math.abs(pr.x - c.x) >= 105,
+        `Floor-1 prop ${pr.type} at x=${pr.x} overlaps connector ${c.kind} at x=${c.x}`
+      );
+    }
+  }
 });
 
 test('AI_SHOWCASE.md documents JetBrains WebStorm/Junie workflow without live-playtest contradiction', () => {
