@@ -767,12 +767,13 @@ test('AI_SHOWCASE.md documents JetBrains WebStorm/Junie workflow without live-pl
   assert.doesNotMatch(showcase, /No live browser kiosk session/i);
 });
 
-test('PR #42 action sprite manifest covers all 5 poses for Zeynep & Selin and all 10 PNGs exist', () => {
+test('PR #44 action sprite manifest covers all 5 poses for all 6 fighters (30 PNGs) and aliases', () => {
   const sandbox = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'src', 'config.js'), 'utf8'), sandbox);
   const SG = sandbox.window.StreetGrudge;
   const actions = ['punch', 'kick', 'block', 'hit', 'ko'];
-  for (const id of ['zeynep', 'selin']) {
+  const fighters = ['kerem', 'demir', 'kadir', 'boss_tarik', 'zeynep', 'selin'];
+  for (const id of fighters) {
     const map = SG.FIGHTER_ACTION_SPRITE_MAP[id];
     assert.ok(map, `missing action sprite map for ${id}`);
     for (const action of actions) {
@@ -782,8 +783,32 @@ test('PR #42 action sprite manifest covers all 5 poses for Zeynep & Selin and al
       assert.ok(fs.existsSync(path.join(ROOT, cleanRel)), `missing asset on disk: ${cleanRel}`);
     }
   }
+  // Verify alias lookup maps cleanly onto Image instances when Image exists
+  const aliasSrcs = [];
+  sandbox.Image = function MockImage() {
+    this._ready = false;
+    this.naturalWidth = 256;
+    Object.defineProperty(this, 'src', {
+      set(v) { aliasSrcs.push(v); this._src = v; if (typeof this.onload === 'function') this.onload(); },
+      get() { return this._src; }
+    });
+  };
+  for (const [alias, expectedStem] of [
+    ['ryo', 'fighter_kerem_punch.png'],
+    ['brutus', 'fighter_demir_punch.png'],
+    ['kenji', 'fighter_kadir_punch.png'],
+    ['dorado', 'fighter_kadir_punch.png'],
+    ['chun', 'fighter_zeynep_punch.png'],
+    ['bison', 'fighter_selin_punch.png'],
+    ['tarik', 'fighter_tarik_punch.png']
+  ]) {
+    const img = SG.getFighterActionSprite(alias, 'punch');
+    assert.ok(img && img.src.includes(expectedStem), `alias ${alias} should resolve to ${expectedStem}`);
+  }
+
   const sideSrc = fs.readFileSync(path.join(ROOT, 'src', 'sidefighter.js'), 'utf8');
   assert.doesNotMatch(sideSrc, /SHORYU/i);
+  assert.match(sideSrc, /isPunchLikeAttack[\s\S]*uppercut[\s\S]*receipts/);
 });
 
 test('PR #42 Rage Break starts at 25% grudge, triggers 6s burst at 100%, boosts damage, and resets to 25%', () => {

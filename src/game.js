@@ -128,7 +128,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         SG.getStageBg(2);
       }
       if (typeof SG.getFighterActionSprite === 'function') {
-        ['zeynep', 'selin'].forEach((id) => {
+        ['kerem', 'demir', 'zeynep', 'kadir', 'selin', 'boss_tarik'].forEach((id) => {
           ['punch', 'kick', 'block', 'hit', 'ko'].forEach((act) => SG.getFighterActionSprite(id, act));
         });
       } else if (typeof SG.getFighterPunchSprite === 'function') {
@@ -221,7 +221,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=15';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=16';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');

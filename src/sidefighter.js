@@ -462,7 +462,7 @@ window.StreetGrudge = window.StreetGrudge || {};
             floor: f.floor,
             r: 26,
             color: '#ffe135',
-            dmg: Math.round(18 * f.powerMult),
+            dmg: Math.round(13 * f.powerMult),
             life: 1.1,
             heavy: true
           });
@@ -2184,10 +2184,14 @@ window.StreetGrudge = window.StreetGrudge || {};
         const dedicatedKickSprite = isKickMove ? getAction('kick') : null;
         const hitSprite = (f.hitstun || 0) > 0 ? getAction('hit') : null;
         const blockSprite = f.blocking ? getAction('block') : null;
-        const dedicatedPunchSprite = (f.attackType === 'punch' && typeof SG.getFighterPunchSprite === 'function')
+        const isPunchLikeAttack = f.attackTimer > 0 && (
+          f.attackType === 'punch' || f.attackType === 'uppercut' || f.attackType === 'fireball'
+          || f.attackType === 'super' || f.attackType === 'lightning_blitz' || f.attackType === 'receipts'
+        );
+        const dedicatedPunchSprite = (isPunchLikeAttack && typeof SG.getFighterPunchSprite === 'function')
           ? SG.getFighterPunchSprite(f.id)
           : null;
-        const punchSprite = (pose.punchPhase === 'active' && dedicatedPunchSprite)
+        const punchSprite = (dedicatedPunchSprite && (pose.punchPhase === 'active' || f.attackType === 'receipts' || f.attackType === 'lightning_blitz'))
           ? dedicatedPunchSprite
           : null;
         const overrideSprite = hitSprite || blockSprite || dedicatedKickSprite || punchSprite;
