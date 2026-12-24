@@ -517,3 +517,31 @@ test('SideFighterEngine.computeRigPose drives alternating walk stride, planted i
   const kickPose = computeRigPose({ y: 0, moveVelX: 0, facing: 1, attackType: 'kick', attackTimer: 0.14, attackDuration: 0.28 }, 0);
   assert.ok(kickPose.frontAngle < -0.5, `expected raised front leg on kick, got ${kickPose.frontAngle}`);
 });
+
+test('Booth P2 runs drop-in AI until a P2 key is pressed and jumps instead of switching floors', () => {
+  const { engine } = createSideEngineHarness();
+  const tpl1 = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 112, speed: 260, specialKind: 'cyclone' };
+  const tpl2 = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 118, speed: 250, specialKind: 'lightning_blitz' };
+  engine.start(true, tpl1, tpl2, { mode: 'booth', matchTimeLimit: 75, seed: 'C9PRO' });
+
+  assert.equal(engine.p2HumanJoined, false);
+  const startP2X = engine.p2.x;
+  for (let i = 0; i < 15; i++) engine.update(0.05);
+  assert.ok(engine.p2.x < startP2X, `expected AI P2 to move left toward P1 (${engine.p2.x} < ${startP2X})`);
+
+  // Pressing ArrowLeft drops P2 into human control seamlessly
+  engine.handleKeyDown('ArrowLeft');
+  assert.equal(engine.p2HumanJoined, true);
+
+  // Standing directly on a floor connector in Booth mode must jump instead of switching floors
+  const connector = engine.connectors.find((c) => c.from === 1 || c.to === 1);
+  assert.ok(connector, 'expected at least one floor-1 connector');
+  engine.p1.floor = 1;
+  engine.p1.x = connector.x;
+  engine.p1.y = 0;
+  engine.p1.vy = 0;
+  engine.p1.floorSwitchCd = 0;
+  engine.tryUseConnectorOrJump(engine.p1);
+  assert.equal(engine.p1.floor, 1);
+  assert.ok(engine.p1.vy < 0, `expected jump impulse vy < 0, got ${engine.p1.vy}`);
+});

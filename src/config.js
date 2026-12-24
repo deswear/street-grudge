@@ -18,23 +18,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=5',
-    ryo: 'assets/fighter_kerem.png?v=5',
-    demir: 'assets/fighter_demir.png?v=5',
-    brutus: 'assets/fighter_demir.png?v=5',
-    zeynep: 'assets/fighter_zeynep.png?v=5',
-    chun: 'assets/fighter_zeynep.png?v=5',
-    kadir: 'assets/fighter_kadir.png?v=5',
-    kenji: 'assets/fighter_kadir.png?v=5',
-    dorado: 'assets/fighter_kadir.png?v=5',
-    selin: 'assets/fighter_selin.png?v=5',
-    bison: 'assets/fighter_selin.png?v=5',
-    boss_tarik: 'assets/fighter_tarik.png?v=5'
+    kerem: 'assets/fighter_kerem.png?v=6',
+    ryo: 'assets/fighter_kerem.png?v=6',
+    demir: 'assets/fighter_demir.png?v=6',
+    brutus: 'assets/fighter_demir.png?v=6',
+    zeynep: 'assets/fighter_zeynep.png?v=6',
+    chun: 'assets/fighter_zeynep.png?v=6',
+    kadir: 'assets/fighter_kadir.png?v=6',
+    kenji: 'assets/fighter_kadir.png?v=6',
+    dorado: 'assets/fighter_kadir.png?v=6',
+    selin: 'assets/fighter_selin.png?v=6',
+    bison: 'assets/fighter_selin.png?v=6',
+    boss_tarik: 'assets/fighter_tarik.png?v=6'
   });
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=5';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=6';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -49,9 +49,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=5',
-    1: 'assets/stage_street.jpg?v=5',
-    2: 'assets/stage_skybridge.jpg?v=5'
+    0: 'assets/stage_subway.jpg?v=6',
+    1: 'assets/stage_street.jpg?v=6',
+    2: 'assets/stage_skybridge.jpg?v=6'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -70,9 +70,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=5',
-    trash: 'assets/prop_trash.png?v=5',
-    espresso: 'assets/prop_espresso.png?v=5'
+    hydrant: 'assets/prop_hydrant.png?v=6',
+    trash: 'assets/prop_trash.png?v=6',
+    espresso: 'assets/prop_espresso.png?v=6'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
