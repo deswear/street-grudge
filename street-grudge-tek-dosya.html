@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TeB7ORCs7KNGC/zGzSv4AJd45+CT6kDdrgWOFwSSW+E='; style-src 'self' 'sha256-RNwVkBOB0E5NUPpKA00/QecxCKeU/FC+OoxkRCr0dXc='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hIIeQaiLhF6EbiIo0LjJ+fiuX0wKDbJp8DWiI/XrAtI='; style-src 'self' 'sha256-T8rPy8HBQGgo5pNzCYK9V8dCVq34sH4e+yGKhfZgydg='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -1110,6 +1110,27 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.booth-card-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.booth-card-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid #38bdf8;
+  border-radius: 6px;
+  background: #0f172a;
+}
+.booth-card-download {
+  padding: 9px 12px;
+  background: #38bdf8;
+  color: #0f172a;
+  font-size: 13px;
+}
+
 .draft-card {
   max-width: 660px;
   text-align: left;
@@ -1205,6 +1226,146 @@ button:focus-visible {
   letter-spacing: 0.08em;
   white-space: nowrap;
   pointer-events: none;
+}
+
+body.booth-active.booth-clean #btnDebugAi,
+body.booth-active.booth-clean #btnPause,
+body.booth-active.booth-clean #btnRestartHud,
+body.booth-active.booth-clean #btnLang,
+body.booth-active.booth-clean .minimap-col {
+  display: none !important;
+}
+
+body.booth-active .hud-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+body.booth-active .fighter-panel {
+  padding: 6px;
+  border: 1px solid #38bdf8;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.94);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+}
+
+body.booth-active .fighter-name,
+body.booth-active .score-text {
+  color: #ffffff;
+}
+
+body.booth-active .bar-overlay-text.dark,
+body.booth-active .bar-overlay-text.light {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+body.booth-active #rivalZoneHint {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+body.booth-active .center-badge-col {
+  width: 84px;
+  min-width: 84px;
+  gap: 5px;
+}
+
+body.booth-active .ko-badge {
+  width: 80px;
+  height: 58px;
+  transform: none;
+  background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
+  border-color: #38bdf8;
+}
+
+body.booth-active .ko-badge-title {
+  color: #0f172a;
+}
+
+body.booth-active .ko-badge-clock {
+  font-size: 12px;
+  color: #0f172a;
+}
+
+body.booth-active .zone-badge {
+  max-width: 84px;
+  margin-top: 0;
+  padding: 3px 4px;
+  overflow: hidden;
+  background: #0f172a;
+  color: #ffffff !important;
+  border-color: #38bdf8 !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active-ban-strip {
+  margin-top: 6px;
+  padding: 5px 10px;
+  border: 1px solid #38bdf8;
+  border-radius: 5px;
+  background: #0f172a;
+  color: #ffffff;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.45);
+}
+
+body.booth-active #draftModal .modal-card {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px #38bdf8, 6px 6px 0 #020617;
+}
+
+body.booth-active #draftModal .draft-head,
+body.booth-active #draftModal .draft-col-head,
+body.booth-active #draftModal .draft-status {
+  border-color: rgba(56, 189, 248, 0.7);
+}
+
+body.booth-active #draftModal .draft-title,
+body.booth-active #draftModal .draft-timer,
+body.booth-active #draftModal .draft-sub,
+body.booth-active #draftModal .draft-status {
+  color: #ffffff;
+}
+
+body.booth-active #draftModal .draft-title,
+body.booth-active #draftModal .draft-timer,
+body.booth-active #draftModal .draft-col-head.p2 {
+  color: #38bdf8;
+}
+
+body.booth-active #draftModal .draft-col-head.p1 {
+  color: #ffffff;
+}
+
+body.booth-active #draftModal .draft-btn {
+  border-color: #38bdf8;
+  background: #1e293b;
+  color: #ffffff;
+}
+
+body.booth-active #draftModal .draft-btn.draft-picked-p1 {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+body.booth-active #draftModal .draft-btn.draft-picked-p2 {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.booth-active #btnDraftLock {
+  background: #38bdf8;
+  color: #0f172a;
+  text-shadow: none;
 }
 
 @media (max-width: 760px) {
@@ -1308,6 +1469,7 @@ button:focus-visible {
         </div>
 
       </div>
+      <div id="activeBanStrip" class="hidden active-ban-strip font-pixel"></div>
     </div>
 
     <!-- CENTER DYNAMIC EVENT BANNER -->
@@ -1454,6 +1616,10 @@ button:focus-visible {
         </div>
         <div id="boothEndLeaderboard" class="booth-lb-rows font-pixel"></div>
         <div id="boothTelemetryLine" class="booth-telemetry-line font-pixel"></div>
+        <div class="booth-card-preview">
+          <canvas id="boothVictoryCanvas" width="760" height="460" aria-label="Booth victory card preview"></canvas>
+          <button id="btnDownloadBoothCard" class="booth-card-download comic-border-sm font-arcade">DOWNLOAD VICTORY CARD (PNG)</button>
+        </div>
       </section>
 
       <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">YENİ KİN BAŞLAT [R]</button>
@@ -1671,7 +1837,7 @@ button:focus-visible {
   }
 
   function readLaunchQuery(search) {
-    const result = { lang: null };
+    const result = { mode: null, lang: null, debug: false, seed: null };
     if (typeof search !== 'string' || search.length > MAX_QUERY_LENGTH) return result;
     const raw = search.charAt(0) === '?' ? search.slice(1) : search;
     let params;
@@ -1680,8 +1846,13 @@ button:focus-visible {
     } catch (_) {
       return result;
     }
+    const mode = params.get('mode');
+    if (mode === 'booth') result.mode = mode;
     const lang = params.get('lang');
     if (lang === 'tr' || lang === 'en') result.lang = lang;
+    result.debug = result.mode === 'booth' && params.get('debug') === '1';
+    const seed = params.get('seed');
+    if (typeof seed === 'string' && /^[A-Za-z0-9._~-]{1,64}$/.test(seed)) result.seed = seed;
     return result;
   }
 
@@ -1769,6 +1940,13 @@ button:focus-visible {
   const LEADERBOARD_KEY_PREFIX = 'street_grudge_booth_lb_';
   const LEADERBOARD_MAX_ENTRIES = 10;
   const LEADERBOARD_MAX_BYTES = 16384;
+  const BAN_META_STORAGE_KEY = 'street_grudge_booth_ban_meta_v1';
+  const BAN_META_MAX_COUNT = 1000000;
+  const QR_VERSION = 6;
+  const QR_SIZE = 17 + QR_VERSION * 4;
+  const QR_DATA_CODEWORDS = 136;
+  const QR_ECC_CODEWORDS_PER_BLOCK = 18;
+  const QR_MAX_BYTES = 134;
 
   const BAN_POOL = Object.freeze([
     Object.freeze({ id: 'special', labelTr: 'Özel Hareket', labelEn: 'Special Move' }),
@@ -1790,6 +1968,24 @@ button:focus-visible {
       h = Math.imul(h, 16777619);
     }
     return h >>> 0;
+  }
+
+  function createSeededRandom(seed) {
+    let state = hashSeed(seed) || 0x6d2b79f5;
+    return function seededRandom() {
+      state = (state + 0x6d2b79f5) | 0;
+      let value = state;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getBoothSpawnPositions(seed, stageWidth = 5000) {
+    const width = clampNumber(stageWidth, 5000, 1000, 50000);
+    const spread = 160 + Math.floor(createSeededRandom(seed)() * 10);
+    const center = width / 2;
+    return { p1X: center - spread, p2X: center + spread, floor: 1 };
   }
 
   function pickFallbackBan(seed, offset, excludedId) {
@@ -2140,10 +2336,421 @@ button:focus-visible {
     };
   }
 
+  function createEmptyBanMeta() {
+    return Object.fromEntries(BAN_POOL.map((ban) => [ban.id, { wins: 0, matches: 0 }]));
+  }
+
+  function normalizeBanMeta(raw) {
+    const meta = createEmptyBanMeta();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return meta;
+    for (const ban of BAN_POOL) {
+      const entry = raw[ban.id];
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const matches = Math.trunc(clampNumber(entry.matches, 0, 0, BAN_META_MAX_COUNT));
+      const wins = Math.min(matches, Math.trunc(clampNumber(entry.wins, 0, 0, BAN_META_MAX_COUNT)));
+      meta[ban.id] = { wins, matches };
+    }
+    return meta;
+  }
+
+  function readBanMeta(storage) {
+    if (!Security) return createEmptyBanMeta();
+    try {
+      const raw = Security.safeGetItem(storage, BAN_META_STORAGE_KEY, null);
+      if (raw == null || raw === '') return createEmptyBanMeta();
+      const parsed = Security.safeJsonParse(String(raw), null, 4096);
+      return normalizeBanMeta(parsed);
+    } catch (_) {
+      return createEmptyBanMeta();
+    }
+  }
+
+  function writeBanMeta(storage, value) {
+    if (!Security) return false;
+    try {
+      return Security.safeSetItem(storage, BAN_META_STORAGE_KEY, JSON.stringify(normalizeBanMeta(value)));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function recordBanMetaResult(storage, bansByActor, winnerPlayerNum) {
+    const meta = readBanMeta(storage);
+    const winner = winnerPlayerNum === 1 || winnerPlayerNum === 2 ? winnerPlayerNum : 0;
+    if (bansByActor && typeof bansByActor === 'object') {
+      for (const actor of [1, 2]) {
+        const banId = typeof bansByActor[actor] === 'string' ? bansByActor[actor].toLowerCase() : '';
+        if (!VALID_BAN_IDS.has(banId)) continue;
+        const entry = meta[banId];
+        entry.matches = Math.min(BAN_META_MAX_COUNT, entry.matches + 1);
+        if (winner === actor) entry.wins = Math.min(entry.matches, entry.wins + 1);
+      }
+    }
+    writeBanMeta(storage, meta);
+    return meta;
+  }
+
+  function getBanMetaPercent(meta, banId) {
+    const cleanId = typeof banId === 'string' ? banId.toLowerCase() : '';
+    if (!VALID_BAN_IDS.has(cleanId) || !meta || typeof meta !== 'object') return null;
+    const entry = normalizeBanMeta(meta)[cleanId];
+    return entry.matches > 0 ? Math.round((entry.wins / entry.matches) * 100) : null;
+  }
+
+  function formatVictoryClock(seconds) {
+    const clean = clampNumber(seconds, 0, 0, 3600);
+    const whole = Math.floor(clean);
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+  }
+
+  function createBoothVictorySummary({
+    winnerPlayerNum = 0,
+    durationSec = 0,
+    reason = 'ko',
+    bans = []
+  } = {}) {
+    const seconds = Math.round(clampNumber(durationSec, 0, 0, BOOTH_MATCH_DURATION_SEC) * 10) / 10;
+    if (reason === 'timeup' || winnerPlayerNum === 0) {
+      const player = winnerPlayerNum === 1 ? 'P1' : 'P2';
+      return `${player} forgot why they were mad at ${formatVictoryClock(seconds)}`;
+    }
+    const firstBan = Array.isArray(bans)
+      ? bans.find((ban) => VALID_BAN_IDS.has(String(ban).toLowerCase()))
+      : null;
+    if (firstBan) return `K.O. with NO ${String(firstBan).toUpperCase()} in ${seconds.toFixed(1)}s`;
+    return `P${winnerPlayerNum} settled the grudge in ${seconds.toFixed(1)}s`;
+  }
+
+  function utf8Bytes(value) {
+    const text = String(value == null ? '' : value);
+    if (typeof TextEncoder !== 'undefined') return Array.from(new TextEncoder().encode(text));
+    const encoded = unescape(encodeURIComponent(text));
+    const bytes = [];
+    for (let i = 0; i < encoded.length; i += 1) bytes.push(encoded.charCodeAt(i));
+    return bytes;
+  }
+
+  function createBoothReplayUrl(seed, baseUrl = '') {
+    const rawSeed = String(seed == null ? '' : seed);
+    const safeSeed = /^[A-Za-z0-9._~-]{1,64}$/.test(rawSeed)
+      ? rawSeed
+      : `booth-${hashSeed(rawSeed).toString(36)}`;
+    const query = `?mode=booth&lang=en&seed=${safeSeed}`;
+    const candidate = String(baseUrl == null ? '' : baseUrl).split(/[?#]/, 1)[0];
+    const safeBase = /^https?:\/\/[A-Za-z0-9._~:%/-]+$/.test(candidate) ? candidate : '';
+    const absolute = `${safeBase}${query}`;
+    return utf8Bytes(absolute).length <= QR_MAX_BYTES ? absolute : query;
+  }
+
+  function qrGaloisTables() {
+    const exp = new Uint8Array(512);
+    const log = new Int16Array(256);
+    log.fill(-1);
+    let value = 1;
+    for (let i = 0; i < 255; i += 1) {
+      exp[i] = value;
+      log[value] = i;
+      value <<= 1;
+      if (value & 0x100) value ^= 0x11d;
+    }
+    for (let i = 255; i < exp.length; i += 1) exp[i] = exp[i - 255];
+    return { exp, log };
+  }
+
+  const QR_GF = qrGaloisTables();
+
+  function qrGfMultiply(left, right) {
+    if (left === 0 || right === 0) return 0;
+    return QR_GF.exp[QR_GF.log[left] + QR_GF.log[right]];
+  }
+
+  function qrReedSolomonGenerator(degree) {
+    let polynomial = [1];
+    for (let i = 0; i < degree; i += 1) {
+      const next = new Array(polynomial.length + 1).fill(0);
+      for (let j = 0; j < polynomial.length; j += 1) {
+        next[j] ^= polynomial[j];
+        next[j + 1] ^= qrGfMultiply(polynomial[j], QR_GF.exp[i]);
+      }
+      polynomial = next;
+    }
+    return polynomial;
+  }
+
+  function qrReedSolomonRemainder(data, degree) {
+    const generator = qrReedSolomonGenerator(degree);
+    const remainder = data.concat(new Array(degree).fill(0));
+    for (let i = 0; i < data.length; i += 1) {
+      const factor = remainder[i];
+      if (factor === 0) continue;
+      for (let j = 0; j < generator.length; j += 1) {
+        remainder[i + j] ^= qrGfMultiply(generator[j], factor);
+      }
+    }
+    return remainder.slice(data.length);
+  }
+
+  function appendQrBits(bits, value, count) {
+    for (let i = count - 1; i >= 0; i -= 1) bits.push((value >>> i) & 1);
+  }
+
+  function encodeQrDataCodewords(bytes) {
+    const bits = [];
+    appendQrBits(bits, 0x4, 4);
+    appendQrBits(bits, bytes.length, 8);
+    for (const byte of bytes) appendQrBits(bits, byte, 8);
+    const capacityBits = QR_DATA_CODEWORDS * 8;
+    for (let i = 0; i < Math.min(4, capacityBits - bits.length); i += 1) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let value = 0;
+      for (let j = 0; j < 8; j += 1) value = (value << 1) | bits[i + j];
+      data.push(value);
+    }
+    let pad = 0;
+    while (data.length < QR_DATA_CODEWORDS) {
+      data.push(pad % 2 === 0 ? 0xec : 0x11);
+      pad += 1;
+    }
+    return data;
+  }
+
+  function createQrCodewords(bytes) {
+    const data = encodeQrDataCodewords(bytes);
+    const blockSize = QR_DATA_CODEWORDS / 2;
+    const blocks = [data.slice(0, blockSize), data.slice(blockSize)];
+    const ecc = blocks.map((block) => qrReedSolomonRemainder(block, QR_ECC_CODEWORDS_PER_BLOCK));
+    const codewords = [];
+    for (let i = 0; i < blockSize; i += 1) {
+      codewords.push(blocks[0][i], blocks[1][i]);
+    }
+    for (let i = 0; i < QR_ECC_CODEWORDS_PER_BLOCK; i += 1) {
+      codewords.push(ecc[0][i], ecc[1][i]);
+    }
+    return codewords;
+  }
+
+  function drawQrFinder(matrix, centerX, centerY) {
+    for (let dy = -4; dy <= 4; dy += 1) {
+      for (let dx = -4; dx <= 4; dx += 1) {
+        const x = centerX + dx;
+        const y = centerY + dy;
+        if (x < 0 || y < 0 || x >= QR_SIZE || y >= QR_SIZE) continue;
+        const distance = Math.max(Math.abs(dx), Math.abs(dy));
+        matrix[y][x] = distance !== 2 && distance !== 4 ? 1 : 0;
+      }
+    }
+  }
+
+  function drawQrAlignment(matrix, centerX, centerY) {
+    for (let dy = -2; dy <= 2; dy += 1) {
+      for (let dx = -2; dx <= 2; dx += 1) {
+        const distance = Math.max(Math.abs(dx), Math.abs(dy));
+        matrix[centerY + dy][centerX + dx] = distance !== 1 ? 1 : 0;
+      }
+    }
+  }
+
+  function drawQrFormat(matrix, mask) {
+    const data = (1 << 3) | mask;
+    let remainder = data;
+    for (let i = 0; i < 10; i += 1) {
+      remainder = (remainder << 1) ^ (((remainder >>> 9) & 1) * 0x537);
+    }
+    const format = ((data << 10) | remainder) ^ 0x5412;
+    const bit = (index) => (format >>> index) & 1;
+    for (let i = 0; i <= 5; i += 1) matrix[i][8] = bit(i);
+    matrix[7][8] = bit(6);
+    matrix[8][8] = bit(7);
+    matrix[8][7] = bit(8);
+    for (let i = 9; i < 15; i += 1) matrix[8][14 - i] = bit(i);
+    for (let i = 0; i < 8; i += 1) matrix[8][QR_SIZE - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i += 1) matrix[QR_SIZE - 15 + i][8] = bit(i);
+    matrix[QR_SIZE - 8][8] = 1;
+  }
+
+  function qrMaskApplies(mask, row, col) {
+    switch (mask) {
+      case 0: return (row + col) % 2 === 0;
+      case 1: return row % 2 === 0;
+      case 2: return col % 3 === 0;
+      case 3: return (row + col) % 3 === 0;
+      case 4: return (Math.floor(row / 2) + Math.floor(col / 3)) % 2 === 0;
+      case 5: return ((row * col) % 2) + ((row * col) % 3) === 0;
+      case 6: return (((row * col) % 2) + ((row * col) % 3)) % 2 === 0;
+      default: return (((row + col) % 2) + ((row * col) % 3)) % 2 === 0;
+    }
+  }
+
+  function placeQrData(matrix, bits, mask) {
+    let bitIndex = 0;
+    for (let right = QR_SIZE - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      const upward = ((right + 1) & 2) === 0;
+      for (let vert = 0; vert < QR_SIZE; vert += 1) {
+        const row = upward ? QR_SIZE - 1 - vert : vert;
+        for (let offset = 0; offset < 2; offset += 1) {
+          const col = right - offset;
+          if (matrix[row][col] !== null) continue;
+          let value = bitIndex < bits.length ? bits[bitIndex] : 0;
+          bitIndex += 1;
+          if (qrMaskApplies(mask, row, col)) value ^= 1;
+          matrix[row][col] = value;
+        }
+      }
+    }
+  }
+
+  function qrMatrixPenalty(matrix) {
+    let penalty = 0;
+    const lines = matrix.map((row) => row.slice());
+    for (let col = 0; col < QR_SIZE; col += 1) lines.push(matrix.map((row) => row[col]));
+    for (const line of lines) {
+      let runColor = line[0];
+      let runLength = 1;
+      for (let i = 1; i <= line.length; i += 1) {
+        if (i < line.length && line[i] === runColor) {
+          runLength += 1;
+        } else {
+          if (runLength >= 5) penalty += 3 + runLength - 5;
+          runColor = line[i];
+          runLength = 1;
+        }
+      }
+      for (let i = 0; i <= line.length - 7; i += 1) {
+        if (line[i] === 1 && line[i + 1] === 0 && line[i + 2] === 1 && line[i + 3] === 1 && line[i + 4] === 1 && line[i + 5] === 0 && line[i + 6] === 1) {
+          const before = i >= 4 && line.slice(i - 4, i).every((cell) => cell === 0);
+          const after = i + 11 <= line.length && line.slice(i + 7, i + 11).every((cell) => cell === 0);
+          if (before || after) penalty += 40;
+        }
+      }
+    }
+    for (let row = 0; row < QR_SIZE - 1; row += 1) {
+      for (let col = 0; col < QR_SIZE - 1; col += 1) {
+        const cell = matrix[row][col];
+        if (cell === matrix[row][col + 1] && cell === matrix[row + 1][col] && cell === matrix[row + 1][col + 1]) penalty += 3;
+      }
+    }
+    let dark = 0;
+    for (const row of matrix) for (const cell of row) dark += cell;
+    penalty += Math.floor(Math.abs((dark * 100 / (QR_SIZE * QR_SIZE)) - 50) / 5) * 10;
+    return penalty;
+  }
+
+  function generateQrMatrix(text) {
+    const bytes = utf8Bytes(text);
+    if (bytes.length > QR_MAX_BYTES) {
+      throw new RangeError(`QR version 6-L capacity is ${QR_MAX_BYTES} UTF-8 bytes`);
+    }
+    const codewords = createQrCodewords(bytes);
+    const bits = [];
+    for (const byte of codewords) appendQrBits(bits, byte, 8);
+    const base = Array.from({ length: QR_SIZE }, () => new Array(QR_SIZE).fill(null));
+    drawQrFinder(base, 3, 3);
+    drawQrFinder(base, QR_SIZE - 4, 3);
+    drawQrFinder(base, 3, QR_SIZE - 4);
+    for (let i = 8; i < QR_SIZE - 8; i += 1) {
+      if (base[6][i] === null) base[6][i] = i % 2 === 0 ? 1 : 0;
+      if (base[i][6] === null) base[i][6] = i % 2 === 0 ? 1 : 0;
+    }
+    drawQrAlignment(base, QR_SIZE - 7, QR_SIZE - 7);
+    drawQrFormat(base, 0);
+
+    let bestMatrix = null;
+    let bestPenalty = Infinity;
+    for (let mask = 0; mask < 8; mask += 1) {
+      const candidate = base.map((row) => row.slice());
+      placeQrData(candidate, bits, mask);
+      drawQrFormat(candidate, mask);
+      const penalty = qrMatrixPenalty(candidate);
+      if (penalty < bestPenalty) {
+        bestPenalty = penalty;
+        bestMatrix = candidate;
+      }
+    }
+    return bestMatrix;
+  }
+
+  function renderBoothVictoryCard(canvas, card = {}) {
+    if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError('A Canvas element is required');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D context is unavailable');
+    const width = 760;
+    const height = 460;
+    canvas.width = width;
+    canvas.height = height;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, width - 16, height - 16);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 22px "Courier New", monospace';
+    ctx.fillText('STREET GRUDGE • BOOTH K.O.', 30, 44, 490);
+
+    const initials = sanitizeInitials(card.winnerInitials, 'DRW');
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 58px Impact, "Arial Black", sans-serif';
+    ctx.fillText(initials, 32, 118, 440);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 16px "Courier New", monospace';
+    ctx.fillText(`WINNER-STAYS x${Math.trunc(clampNumber(card.streak, 0, 0, 9999))}`, 34, 154, 460);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 17px "Courier New", monospace';
+    ctx.fillText(`SCORE  ${Math.trunc(clampNumber(card.score, 0, 0, 999999999)).toLocaleString('en-US')}`, 34, 190, 460);
+
+    const bans = Array.isArray(card.bans) ? card.bans.slice(0, 4) : [];
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 13px "Courier New", monospace';
+    ctx.fillText('ACTIVE BANS • BAN META', 34, 225, 460);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px "Courier New", monospace';
+    bans.forEach((ban, index) => {
+      const id = typeof ban === 'string' ? ban : (ban && ban.id);
+      if (!VALID_BAN_IDS.has(String(id || '').toLowerCase())) return;
+      const percent = ban && typeof ban === 'object' && Number.isFinite(ban.metaPercent)
+        ? `${Math.round(clampNumber(ban.metaPercent, 0, 0, 100))}%`
+        : 'N/A';
+      ctx.fillText(`NO ${String(id).toUpperCase()} • ${percent} META`, 34, 249 + index * 19, 460);
+    });
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 14px "Courier New", monospace';
+    const summary = String(card.summary || 'The grudge is settled.').slice(0, 120);
+    ctx.fillText(summary, 34, 354, 460);
+
+    const replayUrl = String(card.replayUrl || '?mode=booth&lang=en&seed=booth');
+    const matrix = generateQrMatrix(replayUrl);
+    const moduleSize = 4;
+    const quiet = 4;
+    const qrPixels = (QR_SIZE + quiet * 2) * moduleSize;
+    const qrX = width - qrPixels - 30;
+    const qrY = 194;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(qrX, qrY, qrPixels, qrPixels);
+    ctx.fillStyle = '#0f172a';
+    for (let row = 0; row < QR_SIZE; row += 1) {
+      for (let col = 0; col < QR_SIZE; col += 1) {
+        if (matrix[row][col] === 1) {
+          ctx.fillRect(qrX + (col + quiet) * moduleSize, qrY + (row + quiet) * moduleSize, moduleSize, moduleSize);
+        }
+      }
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 13px "Courier New", monospace';
+    ctx.fillText('SCAN TO REPLAY', qrX, qrY - 12, qrPixels);
+    return { width, height, initials, qrMatrix: matrix, replayUrl };
+  }
+
   const Booth = Object.freeze({
     BOOTH_MATCH_DURATION_SEC,
     ATTRACT_IDLE_SEC,
     DRAFT_DEFAULT_DURATION_SEC,
+    BAN_META_STORAGE_KEY,
+    QR_MAX_BYTES,
+    createSeededRandom,
+    getBoothSpawnPositions,
     LEADERBOARD_MAX_ENTRIES,
     BAN_POOL,
     createDraftSession,
@@ -2161,7 +2768,17 @@ button:focus-visible {
     shouldStartAttractMode,
     createMatchTelemetry,
     recordTelemetryEvent,
-    finalizeTelemetry
+    finalizeTelemetry,
+    createEmptyBanMeta,
+    normalizeBanMeta,
+    readBanMeta,
+    writeBanMeta,
+    recordBanMetaResult,
+    getBanMetaPercent,
+    createBoothVictorySummary,
+    createBoothReplayUrl,
+    generateQrMatrix,
+    renderBoothVictoryCard
   });
 
   if (typeof root !== 'undefined' && root) {
@@ -4083,6 +4700,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     render(game) {
       const ctx = this.ctx;
+      this.boothMode = game.mode === 'booth';
       const vw = game.viewW;
       const vh = game.viewH;
       ctx.clearRect(0, 0, vw, vh);
@@ -4099,7 +4717,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.drawComicSpeedlines(ctx, vw, vh, game.speedlineTimer);
       }
 
-      if (game.running && game.player) {
+      if (game.running && game.player && !(this.boothMode && !game.boothDebug)) {
         this.drawMinimap(game);
       }
 
@@ -4195,8 +4813,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.drawPickups(ctx, game.pickups);
       this.drawSoundRings(ctx, game.soundRings);
       this.drawAfterimages(ctx, game.afterimages);
-      this.drawPedestrians(ctx, game.pedestrians);
-      this.drawCars(ctx, game.cars, isEvening);
+      if (game.mode !== 'booth') {
+        this.drawPedestrians(ctx, game.pedestrians);
+        this.drawCars(ctx, game.cars, isEvening);
+      }
 
       for (const r of game.rivals) this.drawFighter(ctx, r, game.showAiDebug);
       if (game.mallCop && !game.mallCop.ko) this.drawFighter(ctx, game.mallCop, game.showAiDebug);
@@ -4651,7 +5271,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      if (!f.ko && f.grudge >= 70 && (f.isPlayer || f.aiState === SG.AI_STATES.COMBAT)) {
+      if (!this.boothMode && !f.ko && f.grudge >= 70 && (f.isPlayer || f.aiState === SG.AI_STATES.COMBAT)) {
         const pulse = 1 + Math.sin(performance.now() * 0.015) * 0.12;
         ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56, 189, 248, 0.78)' : 'rgba(239, 68, 68, 0.75)';
         ctx.lineWidth = 3;
@@ -5182,6 +5802,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   const STAGE_W = 5000;
   const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
+  const BOOTH_DAMAGE_SCALE = 0.5;
 
   class SideFighterEngine {
     constructor(game) {
@@ -5218,8 +5839,10 @@ window.StreetGrudge = window.StreetGrudge || {};
     start(is2P, p1Template, p2Template, options = {}) {
       this.active = true;
       this.is2P = is2P;
-      this.merged = false;
-      this.mergedEver = false;
+      const boothMode = options.mode === 'booth' || this.game.mode === 'booth';
+      this.boothMode = boothMode;
+      this.merged = boothMode;
+      this.mergedEver = boothMode;
       this.mergeFlash = 0;
       this.shake = 0;
       this.roundTime = 0;
@@ -5234,11 +5857,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.popups = [];
 
       // Floor 0 = Metro (Subway), Floor 1 = Sokak (Street), Floor 2 = Ofis/Üst Geçit (Skybridge)
-      const p1StartFloor = Math.random() < 0.7 ? 1 : (Math.random() < 0.5 ? 0 : 2);
-      const p2StartFloor = Math.random() < 0.55 ? 1 : (p1StartFloor === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1);
+      const boothSpawns = boothMode && SG.Booth && typeof SG.Booth.getBoothSpawnPositions === 'function'
+        ? SG.Booth.getBoothSpawnPositions(options.seed, STAGE_W)
+        : null;
+      const p1StartFloor = boothMode ? 1 : (Math.random() < 0.7 ? 1 : (Math.random() < 0.5 ? 0 : 2));
+      const p2StartFloor = boothMode ? 1 : (Math.random() < 0.55 ? 1 : (p1StartFloor === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1));
 
-      const p1StartX = 280 + Math.random() * 480;
-      const p2StartX = STAGE_W - (280 + Math.random() * 480);
+      const p1StartX = boothSpawns ? boothSpawns.p1X : (boothMode ? STAGE_W / 2 - 160 : 280 + Math.random() * 480);
+      const p2StartX = boothSpawns ? boothSpawns.p2X : (boothMode ? STAGE_W / 2 + 160 : STAGE_W - (280 + Math.random() * 480));
 
       this.p1 = this.createSideFighter(p1Template, 1, p1StartX, p1StartFloor, 1);
       this.p2 = this.createSideFighter(p2Template, is2P ? 2 : 0, p2StartX, p2StartFloor, -1);
@@ -5249,21 +5875,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.buildStage();
 
-      const floorNames = this.getFloorNames();
-      this.say(
-        this.p1,
-        SG.currentLang === 'tr'
-          ? `SAĞA DOĞRU GİDİYORUM! (${floorNames[this.p1.floor]})`
-          : `HEADING RIGHT! (${floorNames[this.p1.floor]})`,
-        3.0
-      );
-      this.say(
-        this.p2,
-        SG.currentLang === 'tr'
-          ? `SOLA DOĞRU GELİYORUM! (${floorNames[this.p2.floor]})`
-          : `HEADING LEFT! (${floorNames[this.p2.floor]})`,
-        3.0
-      );
+      if (!boothMode) {
+        const floorNames = this.getFloorNames();
+        this.say(
+          this.p1,
+          SG.currentLang === 'tr'
+            ? `SAĞA DOĞRU GİDİYORUM! (${floorNames[this.p1.floor]})`
+            : `HEADING RIGHT! (${floorNames[this.p1.floor]})`,
+          3.0
+        );
+        this.say(
+          this.p2,
+          SG.currentLang === 'tr'
+            ? `SOLA DOĞRU GELİYORUM! (${floorNames[this.p2.floor]})`
+            : `HEADING LEFT! (${floorNames[this.p2.floor]})`,
+          3.0
+        );
+      }
     }
 
     getFloorNames() {
@@ -5474,7 +6102,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.ko || f.hitstun > 0 || f.knockdown > 0 || f.dashTimer > 0 || f.dashCd > 0) return;
       if (this.isBannedFor(f, 'dash')) {
         this.recordTel('banned_attempt');
-        this.spawnPopup(f.x, f.y - 96, 'DASH BANNED!', '#ef4444', 1.0, f.floor);
+        this.spawnPopup(f.x, f.y - 128, 'DASH BANNED!', '#ef4444', 1.0, f.floor);
         return;
       }
       f.dashDir = f.facing;
@@ -5517,7 +6145,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.superMeter >= 100) {
         if (this.isBannedFor(f, 'super')) {
           this.recordTel('banned_attempt');
-          this.spawnPopup(f.x, f.y - 104, 'SUPER BANNED!', '#ef4444', 1.05, f.floor);
+          this.spawnPopup(f.x, f.y - 128, 'SUPER BANNED!', '#ef4444', 1.05, f.floor);
           return;
         }
         this.recordTel('special');
@@ -5556,7 +6184,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.specialCd > 0) return;
       if (this.isBannedFor(f, 'special')) {
         this.recordTel('banned_attempt');
-        this.spawnPopup(f.x, f.y - 100, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
+        this.spawnPopup(f.x, f.y - 128, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
         return;
       }
       if (f.isPlayer && f.grudge < 40) {
@@ -5683,6 +6311,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     shout(shouter, target) {
+      if (this.boothMode || this.game.mode === 'booth') return;
       if (shouter.ko || shouter.shoutCd > 0) return;
       shouter.shoutCd = 2.6;
       const lines = SG.t('playerShoutLines');
@@ -5724,7 +6353,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const mult = attacker.powerMult * (attacker.grudge >= 70 ? 1.35 : (attacker.grudge < 35 ? 0.75 : 1.0));
       const baseTable = { punch: 10, uppercut: 22, shockwave: 24, cyclone: 20 };
       const rawBase = baseTable[type] || 16;
-      let dmg = customDmg !== null ? customDmg : Math.round(rawBase * mult);
+      const baseDamage = customDmg !== null ? customDmg : Math.round(rawBase * mult);
+      let dmg = Math.max(1, Math.round(baseDamage * (this.boothMode ? BOOTH_DAMAGE_SCALE : 1)));
 
       const canGuard = defender.blocking && defender.hitstun <= 0 && defender.knockdown <= 0;
 
@@ -5732,7 +6362,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (canGuard && defender.parryWindow > 0) {
         if (this.isBannedFor(defender, 'parry')) {
           this.recordTel('banned_attempt');
-          this.spawnPopup(defender.x, defender.y - 98, 'PARRY BANNED!', '#ef4444', 0.95, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 128, 'PARRY BANNED!', '#ef4444', 0.95, defender.floor);
         } else {
           this.recordTel('parry');
           this.game.sfx.parry();
@@ -6306,7 +6936,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       // Draw linear Side-View Radar Map in the bottom-right Minimap box!
-      this.drawLinearMinimap();
+      if (!(this.boothMode && !this.game.boothDebug)) this.drawLinearMinimap();
     }
 
     drawScreenTag(ctx, x, y, text, bg, fg) {
@@ -6390,29 +7020,31 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.restore();
         } else if (floor === 1) {
           // Sleek low-profile cel-shaded cars cruising on the foreground asphalt lane!
-          for (const car of this.bgCars) {
-            const cx = vx + vw / 2 + (car.x - camX) + sx;
-            if (cx < vx - 130 || cx > vx + vw + 130) continue;
-            ctx.save();
-            ctx.fillStyle = 'rgba(0,0,0,0.28)';
-            ctx.beginPath(); ctx.ellipse(cx, groundScreenY + 86, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(cx - 50, groundScreenY + 56, 100, 26, 8);
-            else ctx.rect(cx - 50, groundScreenY + 56, 100, 26);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#bae6fd';
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(cx - 26, groundScreenY + 42, 52, 18, 6);
-            else ctx.rect(cx - 26, groundScreenY + 42, 52, 18);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#111';
-            ctx.beginPath(); ctx.arc(cx - 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.arc(cx + 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fef08a';
-            ctx.fillRect(cx + 44, groundScreenY + 63, 7, 8);
-            ctx.fillStyle = '#ef4444';
-            ctx.fillRect(cx - 51, groundScreenY + 63, 5, 8);
-            ctx.restore();
+          if (!this.boothMode) {
+            for (const car of this.bgCars) {
+              const cx = vx + vw / 2 + (car.x - camX) + sx;
+              if (cx < vx - 130 || cx > vx + vw + 130) continue;
+              ctx.save();
+              ctx.fillStyle = 'rgba(0,0,0,0.28)';
+              ctx.beginPath(); ctx.ellipse(cx, groundScreenY + 86, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(cx - 50, groundScreenY + 56, 100, 26, 8);
+              else ctx.rect(cx - 50, groundScreenY + 56, 100, 26);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#bae6fd';
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(cx - 26, groundScreenY + 42, 52, 18, 6);
+              else ctx.rect(cx - 26, groundScreenY + 42, 52, 18);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#111';
+              ctx.beginPath(); ctx.arc(cx - 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.arc(cx + 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#fef08a';
+              ctx.fillRect(cx + 44, groundScreenY + 63, 7, 8);
+              ctx.fillStyle = '#ef4444';
+              ctx.fillRect(cx - 51, groundScreenY + 63, 5, 8);
+              ctx.restore();
+            }
           }
         }
       } else if (floor === 0) {
@@ -6585,16 +7217,18 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
 
         // Background Street Cars zooming behind the sidewalk!
-        for (const car of this.bgCars) {
-          const cx = vx + vw / 2 + (car.x - camX) + sx;
-          if (cx < vx - 120 || cx > vx + vw + 120) continue;
-          ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
-          ctx.fillRect(cx - 46, groundScreenY - 46, 92, 34); ctx.strokeRect(cx - 46, groundScreenY - 46, 92, 34);
-          ctx.fillStyle = '#bae6fd';
-          ctx.fillRect(cx - 26, groundScreenY - 64, 52, 20); ctx.strokeRect(cx - 26, groundScreenY - 64, 52, 20);
-          ctx.fillStyle = '#111';
-          ctx.beginPath(); ctx.arc(cx - 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(cx + 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
+        if (!this.boothMode) {
+          for (const car of this.bgCars) {
+            const cx = vx + vw / 2 + (car.x - camX) + sx;
+            if (cx < vx - 120 || cx > vx + vw + 120) continue;
+            ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
+            ctx.fillRect(cx - 46, groundScreenY - 46, 92, 34); ctx.strokeRect(cx - 46, groundScreenY - 46, 92, 34);
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(cx - 26, groundScreenY - 64, 52, 20); ctx.strokeRect(cx - 26, groundScreenY - 64, 52, 20);
+            ctx.fillStyle = '#111';
+            ctx.beginPath(); ctx.arc(cx - 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
+          }
         }
 
         // Perspective Sidewalk Tiles + Asphalt Road with Dashed Lane!
@@ -6650,17 +7284,19 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       // Draw Floor Pedestrians
-      for (const ped of this.peds) {
-        if (ped.floor !== floor) continue;
-        const px = vx + vw / 2 + (ped.x - camX) + sx;
-        if (px < vx - 40 || px > vx + vw + 40) continue;
-        ctx.fillStyle = ped.color;
-        ctx.strokeStyle = '#111';
-        ctx.lineWidth = 2;
-        ctx.fillRect(px - 10, groundScreenY - 46, 20, 28);
-        ctx.strokeRect(px - 10, groundScreenY - 46, 20, 28);
-        ctx.fillStyle = '#f5cfa0';
-        ctx.beginPath(); ctx.arc(px, groundScreenY - 56, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (!this.boothMode) {
+        for (const ped of this.peds) {
+          if (ped.floor !== floor) continue;
+          const px = vx + vw / 2 + (ped.x - camX) + sx;
+          if (px < vx - 40 || px > vx + vw + 40) continue;
+          ctx.fillStyle = ped.color;
+          ctx.strokeStyle = '#111';
+          ctx.lineWidth = 2;
+          ctx.fillRect(px - 10, groundScreenY - 46, 20, 28);
+          ctx.strokeRect(px - 10, groundScreenY - 46, 20, 28);
+          ctx.fillStyle = '#f5cfa0';
+          ctx.beginPath(); ctx.arc(px, groundScreenY - 56, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
       }
 
       // Draw Props on this floor (Painted RGBA Sprites with Procedural Fallback!)
@@ -6814,8 +7450,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         ctx.scale(f.facing, 1);
 
-        // Rage Flame Aura when Grudge >= 70%
-        if (f.grudge >= 70) {
+        // Rage Flame Aura when Grudge >= 70% (hidden in Booth mode for cleaner art)
+        if (!this.boothMode && f.grudge >= 70) {
           const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
           ctx.save();
           ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
@@ -6925,8 +7561,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const hitWhite = f.flashTimer > 0;
       const stride = Math.sin(f.walkCycle) * 14;
 
-      // Fuming Rage Flame Aura when Grudge >= 70%
-      if (f.grudge >= 70) {
+      // Fuming Rage Flame Aura when Grudge >= 70% (hidden in Booth mode for cleaner art)
+      if (!this.boothMode && f.grudge >= 70) {
         ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.65)' : 'rgba(239,68,68,0.65)';
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -7037,7 +7673,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.restore();
 
       // Speech bubble (unflipped!)
-      if (f.speechTimer > 0 && f.speech) {
+      if (!this.boothMode && f.speechTimer > 0 && f.speech) {
         ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
         const tw = ctx.measureText(f.speech).width;
         const bw = tw + 18, bh = 24;
@@ -7156,6 +7792,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.paused = false;
       this.touchPointers = new Map();
       this.showAiDebug = false;
+      this.boothDebug = false;
+      this.boothSeed = null;
+      this.boothMatchSeed = null;
 
       this.player = null;
       this.mallCop = null;
@@ -7204,6 +7843,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.activeDraft = null;
       this.matchTelemetry = null;
       this.lastTelemetrySummary = null;
+      this.lastBanMetaSummary = null;
       this.idleSec = 0;
       this.inAttractMode = false;
       this.boothScoreSaved = false;
@@ -7254,7 +7894,14 @@ window.StreetGrudge = window.StreetGrudge || {};
           ? location.search
           : '';
         const launch = SEC.readLaunchQuery(search);
-        if (launch.lang) SG.currentLang = launch.lang;
+        if (launch.mode === 'booth') {
+          this.mode = 'booth';
+          this.boothDebug = launch.debug;
+          this.boothSeed = launch.seed;
+          SG.currentLang = launch.lang || 'en';
+        } else if (launch.lang) {
+          SG.currentLang = launch.lang;
+        }
       } catch (_) {
         /* Corrupt storage or a hostile query string must not stop the game from booting. */
       }
@@ -7393,8 +8040,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (btnDraftLock) btnDraftLock.addEventListener('click', () => this.lockBoothDraft());
       const btnSaveBoothScore = document.getElementById('btnSaveBoothScore');
       if (btnSaveBoothScore) btnSaveBoothScore.addEventListener('click', () => this.saveBoothScore());
+      const btnDownloadBoothCard = document.getElementById('btnDownloadBoothCard');
+      if (btnDownloadBoothCard) btnDownloadBoothCard.addEventListener('click', () => this.downloadBoothVictoryCard());
       const initialsInput = document.getElementById('boothInitialsInput');
       if (initialsInput) {
+        initialsInput.addEventListener('input', () => this.renderBoothVictoryPreview(this.lastOutcome));
         initialsInput.addEventListener('keydown', (e) => {
           e.stopPropagation();
           if (e.code === 'Enter') {
@@ -7562,6 +8212,10 @@ window.StreetGrudge = window.StreetGrudge || {};
     selectMode(m, persist) {
       this.mode = m;
       this.idleSec = 0;
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle('booth-active', m === 'booth');
+        document.body.classList.toggle('booth-clean', m === 'booth' && !this.boothDebug);
+      }
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       const btnArcade = document.getElementById('btnModeArcade');
       if (btnArcade) btnArcade.classList.toggle('mode-active', m === 'arcade');
@@ -7604,8 +8258,19 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.mode === 'sf1p' || this.mode === 'arcade') {
         t('controlsSf1p').forEach(([k, d]) => addItem(k, d));
       } else if (this.mode === 'sf2p' || this.mode === 'booth') {
-        addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
-        addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
+        if (this.mode === 'booth') {
+          const p1 = SG.currentLang === 'tr'
+            ? [['WASD / SPACE', 'Hareket / Dash'], ['F/G', 'Saldırı'], ['T', 'Özel'], ['H', 'Blok / Parry']]
+            : [['WASD / SPACE', 'Move / Dash'], ['F/G', 'Attack'], ['T', 'Special'], ['H', 'Block / Parry']];
+          const p2 = SG.currentLang === 'tr'
+            ? [['OKLAR / ENTER', 'Hareket / Dash'], ['J/K', 'Saldırı'], ['U', 'Özel'], ['L', 'Blok / Parry']]
+            : [['ARROWS / ENTER', 'Move / Dash'], ['J/K', 'Attack'], ['U', 'Special'], ['L', 'Block / Parry']];
+          addPlayerRow('#38bdf8', t('p1Controls'), p1);
+          addPlayerRow('#ffffff', t('p2Controls'), p2);
+        } else {
+          addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
+          addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
+        }
       } else {
         t('controlsTop').forEach(([k, d]) => addItem(k, d));
       }
@@ -8488,6 +9153,13 @@ window.StreetGrudge = window.StreetGrudge || {};
           reason,
           durationSec: this.sideEngine ? this.sideEngine.roundTime : 0
         });
+        if (this.activeDraft && this.activeDraft.bansByActor) {
+          this.lastBanMetaSummary = SG.Booth.recordBanMetaResult(
+            SEC.getSafeStorage(),
+            this.activeDraft.bansByActor,
+            winnerNum
+          );
+        }
         this.matchTelemetry = null;
       }
 
@@ -9271,13 +9943,18 @@ window.StreetGrudge = window.StreetGrudge || {};
         document.getElementById('rivalZoneHint').textContent = `${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       }
       document.getElementById('rivalGrudgeFill').style.width = `${p2.grudge}%`;
+      const banStrip = document.getElementById('activeBanStrip');
       if (this.mode === 'booth' && this.activeDraft && this.activeDraft.bannedForPlayer) {
         const b1 = String(this.activeDraft.bannedForPlayer[1] || '-').toUpperCase();
         const b2 = String(this.activeDraft.bannedForPlayer[2] || '-').toUpperCase();
-        document.getElementById('grudgeReasonHud').textContent = `BAN • P1:${b1} | P2:${b2}`;
+        if (banStrip) {
+          banStrip.textContent = `BAN • P1:${b1} | P2:${b2}`;
+          banStrip.classList.remove('hidden');
+        }
       } else {
-        document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
+        if (banStrip) banStrip.classList.add('hidden');
       }
+      document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
 
       const comboBox = document.getElementById('comboBox');
       if (this.comboCount >= 2) {
@@ -9468,7 +10145,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.draftSession = SG.Booth.createDraftSession({
         durationSec: SG.Booth.DRAFT_DEFAULT_DURATION_SEC,
         mode: 'sf2p',
-        seed: `${Date.now()}-${(this.boothState && this.boothState.matchesPlayed) || 0}`
+        seed: this.boothSeed || `${Date.now()}-${(this.boothState && this.boothState.matchesPlayed) || 0}`
       });
       const hud = document.getElementById('hud');
       if (hud) hud.classList.add('hidden');
@@ -9560,6 +10237,10 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     launchBoothMatch() {
       const resolved = this.draftSession ? this.draftSession.resolved : null;
+      this.boothMatchSeed = this.draftSession ? this.draftSession.seed : (this.boothSeed || 'booth');
+      this.boothScoreSaved = false;
+      this.lastBanMetaSummary = null;
+      this.lastTelemetrySummary = null;
       this.draftSession = null;
       this.activeDraft = resolved;
       const draftModal = document.getElementById('draftModal');
@@ -9568,8 +10249,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (hud) hud.classList.remove('hidden');
 
       this.running = true;
-      const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
-      const p2Tpl = SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length];
+      const p1Tpl = SG.PLAYABLE_ROSTER.find((fighter) => fighter.id === 'zeynep') || SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+      const p2Tpl = SG.PLAYABLE_ROSTER.find((fighter) => fighter.id === 'selin') || SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length];
       this.matchTelemetry = SG.Booth.createMatchTelemetry({
         mode: 'booth',
         p1Fighter: p1Tpl.id,
@@ -9578,6 +10259,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       });
 
       this.sideEngine.start(true, p1Tpl, p2Tpl, {
+        mode: 'booth',
+        seed: this.boothMatchSeed,
         draft: resolved,
         matchTimeLimit: SG.Booth.BOOTH_MATCH_DURATION_SEC,
         attractMode: false,
@@ -9607,7 +10290,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       const kingBadge = document.getElementById('boothKingBadge');
       const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
       const nextStreak = winnerNum > 0
-        ? (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak + 1 : 1)
+        ? (this.boothScoreSaved
+          ? (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak : 1)
+          : (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak + 1 : 1))
         : this.boothState.kingStreak;
       if (kingBadge) {
         kingBadge.textContent = winnerNum > 0
@@ -9618,9 +10303,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (saveRow) saveRow.classList.toggle('hidden', winnerNum === 0 || this.boothScoreSaved);
       const input = document.getElementById('boothInitialsInput');
       if (input && winnerNum > 0 && !this.boothScoreSaved) {
+        const winnerFighter = winnerNum === 1 ? this.sideEngine.p1 : this.sideEngine.p2;
         input.value = this.boothState.kingInitials && this.boothState.kingPlayer === winnerNum
           ? this.boothState.kingInitials
-          : `P${winnerNum}`;
+          : SG.Booth.sanitizeInitials(winnerFighter ? winnerFighter.short : '', `P${winnerNum}`);
       }
       const day = SG.Booth.normalizeDateKey();
       this.renderLeaderboardRows(
@@ -9631,6 +10317,62 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (telEl && this.lastTelemetrySummary) {
         const s = this.lastTelemetrySummary;
         telEl.textContent = `TEL • ${s.durationSec}s • HITS:${s.hits} • PARRY:${s.parries} • SPEC:${s.specials} • BAN-TRY:${s.bannedAttempts}`;
+      }
+      this.renderBoothVictoryPreview(outcome, nextStreak);
+    }
+
+    renderBoothVictoryPreview(outcome, streak) {
+      if (this.mode !== 'booth' || !SG.Booth || !this.sideEngine) return null;
+      const canvas = document.getElementById('boothVictoryCanvas');
+      if (!canvas) return null;
+      const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
+      const winnerFighter = winnerNum === 1 ? this.sideEngine.p1 : this.sideEngine.p2;
+      const fallbackInitials = winnerNum > 0 && winnerFighter ? winnerFighter.short : 'DRW';
+      const initialsInput = document.getElementById('boothInitialsInput');
+      const initials = winnerNum > 0
+        ? SG.Booth.sanitizeInitials(initialsInput ? initialsInput.value : '', fallbackInitials)
+        : 'DRW';
+      const bans = this.activeDraft && Array.isArray(this.activeDraft.allBanned)
+        ? this.activeDraft.allBanned.slice(0, 2)
+        : [];
+      const storage = SEC.getSafeStorage();
+      const meta = SG.Booth.readBanMeta(storage);
+      const cardBans = bans.map((id) => ({ id, metaPercent: SG.Booth.getBanMetaPercent(meta, id) }));
+      const durationSec = this.lastTelemetrySummary ? this.lastTelemetrySummary.durationSec : 0;
+      const reason = this.lastTelemetrySummary ? this.lastTelemetrySummary.reason : 'ko';
+      const summary = SG.Booth.createBoothVictorySummary({
+        winnerPlayerNum: winnerNum,
+        durationSec,
+        reason,
+        bans
+      });
+      const pageUrl = typeof window !== 'undefined' && window.location && typeof window.location.href === 'string'
+        ? window.location.href.split(/[?#]/, 1)[0]
+        : '';
+      const replayUrl = SG.Booth.createBoothReplayUrl(this.boothMatchSeed || 'booth', pageUrl);
+      return SG.Booth.renderBoothVictoryCard(canvas, {
+        winnerInitials: initials,
+        streak,
+        score: this.score,
+        bans: cardBans,
+        summary,
+        replayUrl
+      });
+    }
+
+    downloadBoothVictoryCard() {
+      if (this.mode !== 'booth') return false;
+      const canvas = document.getElementById('boothVictoryCanvas');
+      if (!canvas || typeof canvas.toDataURL !== 'function') return false;
+      try {
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        const input = document.getElementById('boothInitialsInput');
+        link.download = `street-grudge-${SG.Booth.sanitizeInitials(input ? input.value : '', 'DRW')}-victory.png`;
+        link.click();
+        return true;
+      } catch (_) {
+        return false;
       }
     }
 

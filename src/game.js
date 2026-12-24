@@ -50,6 +50,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.paused = false;
       this.touchPointers = new Map();
       this.showAiDebug = false;
+      this.boothDebug = false;
+      this.boothSeed = null;
+      this.boothMatchSeed = null;
 
       this.player = null;
       this.mallCop = null;
@@ -98,6 +101,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.activeDraft = null;
       this.matchTelemetry = null;
       this.lastTelemetrySummary = null;
+      this.lastBanMetaSummary = null;
       this.idleSec = 0;
       this.inAttractMode = false;
       this.boothScoreSaved = false;
@@ -148,7 +152,14 @@ window.StreetGrudge = window.StreetGrudge || {};
           ? location.search
           : '';
         const launch = SEC.readLaunchQuery(search);
-        if (launch.lang) SG.currentLang = launch.lang;
+        if (launch.mode === 'booth') {
+          this.mode = 'booth';
+          this.boothDebug = launch.debug;
+          this.boothSeed = launch.seed;
+          SG.currentLang = launch.lang || 'en';
+        } else if (launch.lang) {
+          SG.currentLang = launch.lang;
+        }
       } catch (_) {
         /* Corrupt storage or a hostile query string must not stop the game from booting. */
       }
@@ -287,8 +298,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (btnDraftLock) btnDraftLock.addEventListener('click', () => this.lockBoothDraft());
       const btnSaveBoothScore = document.getElementById('btnSaveBoothScore');
       if (btnSaveBoothScore) btnSaveBoothScore.addEventListener('click', () => this.saveBoothScore());
+      const btnDownloadBoothCard = document.getElementById('btnDownloadBoothCard');
+      if (btnDownloadBoothCard) btnDownloadBoothCard.addEventListener('click', () => this.downloadBoothVictoryCard());
       const initialsInput = document.getElementById('boothInitialsInput');
       if (initialsInput) {
+        initialsInput.addEventListener('input', () => this.renderBoothVictoryPreview(this.lastOutcome));
         initialsInput.addEventListener('keydown', (e) => {
           e.stopPropagation();
           if (e.code === 'Enter') {
@@ -456,6 +470,10 @@ window.StreetGrudge = window.StreetGrudge || {};
     selectMode(m, persist) {
       this.mode = m;
       this.idleSec = 0;
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle('booth-active', m === 'booth');
+        document.body.classList.toggle('booth-clean', m === 'booth' && !this.boothDebug);
+      }
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       const btnArcade = document.getElementById('btnModeArcade');
       if (btnArcade) btnArcade.classList.toggle('mode-active', m === 'arcade');
@@ -498,8 +516,19 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.mode === 'sf1p' || this.mode === 'arcade') {
         t('controlsSf1p').forEach(([k, d]) => addItem(k, d));
       } else if (this.mode === 'sf2p' || this.mode === 'booth') {
-        addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
-        addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
+        if (this.mode === 'booth') {
+          const p1 = SG.currentLang === 'tr'
+            ? [['WASD / SPACE', 'Hareket / Dash'], ['F/G', 'Saldırı'], ['T', 'Özel'], ['H', 'Blok / Parry']]
+            : [['WASD / SPACE', 'Move / Dash'], ['F/G', 'Attack'], ['T', 'Special'], ['H', 'Block / Parry']];
+          const p2 = SG.currentLang === 'tr'
+            ? [['OKLAR / ENTER', 'Hareket / Dash'], ['J/K', 'Saldırı'], ['U', 'Özel'], ['L', 'Blok / Parry']]
+            : [['ARROWS / ENTER', 'Move / Dash'], ['J/K', 'Attack'], ['U', 'Special'], ['L', 'Block / Parry']];
+          addPlayerRow('#38bdf8', t('p1Controls'), p1);
+          addPlayerRow('#ffffff', t('p2Controls'), p2);
+        } else {
+          addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
+          addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
+        }
       } else {
         t('controlsTop').forEach(([k, d]) => addItem(k, d));
       }
@@ -1382,6 +1411,13 @@ window.StreetGrudge = window.StreetGrudge || {};
           reason,
           durationSec: this.sideEngine ? this.sideEngine.roundTime : 0
         });
+        if (this.activeDraft && this.activeDraft.bansByActor) {
+          this.lastBanMetaSummary = SG.Booth.recordBanMetaResult(
+            SEC.getSafeStorage(),
+            this.activeDraft.bansByActor,
+            winnerNum
+          );
+        }
         this.matchTelemetry = null;
       }
 
@@ -2165,13 +2201,18 @@ window.StreetGrudge = window.StreetGrudge || {};
         document.getElementById('rivalZoneHint').textContent = `${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       }
       document.getElementById('rivalGrudgeFill').style.width = `${p2.grudge}%`;
+      const banStrip = document.getElementById('activeBanStrip');
       if (this.mode === 'booth' && this.activeDraft && this.activeDraft.bannedForPlayer) {
         const b1 = String(this.activeDraft.bannedForPlayer[1] || '-').toUpperCase();
         const b2 = String(this.activeDraft.bannedForPlayer[2] || '-').toUpperCase();
-        document.getElementById('grudgeReasonHud').textContent = `BAN • P1:${b1} | P2:${b2}`;
+        if (banStrip) {
+          banStrip.textContent = `BAN • P1:${b1} | P2:${b2}`;
+          banStrip.classList.remove('hidden');
+        }
       } else {
-        document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
+        if (banStrip) banStrip.classList.add('hidden');
       }
+      document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
 
       const comboBox = document.getElementById('comboBox');
       if (this.comboCount >= 2) {
@@ -2362,7 +2403,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.draftSession = SG.Booth.createDraftSession({
         durationSec: SG.Booth.DRAFT_DEFAULT_DURATION_SEC,
         mode: 'sf2p',
-        seed: `${Date.now()}-${(this.boothState && this.boothState.matchesPlayed) || 0}`
+        seed: this.boothSeed || `${Date.now()}-${(this.boothState && this.boothState.matchesPlayed) || 0}`
       });
       const hud = document.getElementById('hud');
       if (hud) hud.classList.add('hidden');
@@ -2454,6 +2495,10 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     launchBoothMatch() {
       const resolved = this.draftSession ? this.draftSession.resolved : null;
+      this.boothMatchSeed = this.draftSession ? this.draftSession.seed : (this.boothSeed || 'booth');
+      this.boothScoreSaved = false;
+      this.lastBanMetaSummary = null;
+      this.lastTelemetrySummary = null;
       this.draftSession = null;
       this.activeDraft = resolved;
       const draftModal = document.getElementById('draftModal');
@@ -2462,8 +2507,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (hud) hud.classList.remove('hidden');
 
       this.running = true;
-      const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
-      const p2Tpl = SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length];
+      const p1Tpl = SG.PLAYABLE_ROSTER.find((fighter) => fighter.id === 'zeynep') || SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+      const p2Tpl = SG.PLAYABLE_ROSTER.find((fighter) => fighter.id === 'selin') || SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length];
       this.matchTelemetry = SG.Booth.createMatchTelemetry({
         mode: 'booth',
         p1Fighter: p1Tpl.id,
@@ -2472,6 +2517,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       });
 
       this.sideEngine.start(true, p1Tpl, p2Tpl, {
+        mode: 'booth',
+        seed: this.boothMatchSeed,
         draft: resolved,
         matchTimeLimit: SG.Booth.BOOTH_MATCH_DURATION_SEC,
         attractMode: false,
@@ -2501,7 +2548,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       const kingBadge = document.getElementById('boothKingBadge');
       const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
       const nextStreak = winnerNum > 0
-        ? (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak + 1 : 1)
+        ? (this.boothScoreSaved
+          ? (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak : 1)
+          : (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak + 1 : 1))
         : this.boothState.kingStreak;
       if (kingBadge) {
         kingBadge.textContent = winnerNum > 0
@@ -2512,9 +2561,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (saveRow) saveRow.classList.toggle('hidden', winnerNum === 0 || this.boothScoreSaved);
       const input = document.getElementById('boothInitialsInput');
       if (input && winnerNum > 0 && !this.boothScoreSaved) {
+        const winnerFighter = winnerNum === 1 ? this.sideEngine.p1 : this.sideEngine.p2;
         input.value = this.boothState.kingInitials && this.boothState.kingPlayer === winnerNum
           ? this.boothState.kingInitials
-          : `P${winnerNum}`;
+          : SG.Booth.sanitizeInitials(winnerFighter ? winnerFighter.short : '', `P${winnerNum}`);
       }
       const day = SG.Booth.normalizeDateKey();
       this.renderLeaderboardRows(
@@ -2525,6 +2575,62 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (telEl && this.lastTelemetrySummary) {
         const s = this.lastTelemetrySummary;
         telEl.textContent = `TEL • ${s.durationSec}s • HITS:${s.hits} • PARRY:${s.parries} • SPEC:${s.specials} • BAN-TRY:${s.bannedAttempts}`;
+      }
+      this.renderBoothVictoryPreview(outcome, nextStreak);
+    }
+
+    renderBoothVictoryPreview(outcome, streak) {
+      if (this.mode !== 'booth' || !SG.Booth || !this.sideEngine) return null;
+      const canvas = document.getElementById('boothVictoryCanvas');
+      if (!canvas) return null;
+      const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
+      const winnerFighter = winnerNum === 1 ? this.sideEngine.p1 : this.sideEngine.p2;
+      const fallbackInitials = winnerNum > 0 && winnerFighter ? winnerFighter.short : 'DRW';
+      const initialsInput = document.getElementById('boothInitialsInput');
+      const initials = winnerNum > 0
+        ? SG.Booth.sanitizeInitials(initialsInput ? initialsInput.value : '', fallbackInitials)
+        : 'DRW';
+      const bans = this.activeDraft && Array.isArray(this.activeDraft.allBanned)
+        ? this.activeDraft.allBanned.slice(0, 2)
+        : [];
+      const storage = SEC.getSafeStorage();
+      const meta = SG.Booth.readBanMeta(storage);
+      const cardBans = bans.map((id) => ({ id, metaPercent: SG.Booth.getBanMetaPercent(meta, id) }));
+      const durationSec = this.lastTelemetrySummary ? this.lastTelemetrySummary.durationSec : 0;
+      const reason = this.lastTelemetrySummary ? this.lastTelemetrySummary.reason : 'ko';
+      const summary = SG.Booth.createBoothVictorySummary({
+        winnerPlayerNum: winnerNum,
+        durationSec,
+        reason,
+        bans
+      });
+      const pageUrl = typeof window !== 'undefined' && window.location && typeof window.location.href === 'string'
+        ? window.location.href.split(/[?#]/, 1)[0]
+        : '';
+      const replayUrl = SG.Booth.createBoothReplayUrl(this.boothMatchSeed || 'booth', pageUrl);
+      return SG.Booth.renderBoothVictoryCard(canvas, {
+        winnerInitials: initials,
+        streak,
+        score: this.score,
+        bans: cardBans,
+        summary,
+        replayUrl
+      });
+    }
+
+    downloadBoothVictoryCard() {
+      if (this.mode !== 'booth') return false;
+      const canvas = document.getElementById('boothVictoryCanvas');
+      if (!canvas || typeof canvas.toDataURL !== 'function') return false;
+      try {
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        const input = document.getElementById('boothInitialsInput');
+        link.download = `street-grudge-${SG.Booth.sanitizeInitials(input ? input.value : '', 'DRW')}-victory.png`;
+        link.click();
+        return true;
+      } catch (_) {
+        return false;
       }
     }
 

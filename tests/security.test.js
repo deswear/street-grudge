@@ -198,15 +198,24 @@ test('launcher scripts use safe quoting and HTTPS shortcut', () => {
   assert.doesNotMatch(urlFile, /[A-Za-z]:\\/);
 });
 
-test('Security.readLaunchQuery accepts only tr/en and ignores hostile query strings', () => {
-  assert.deepEqual(Security.readLaunchQuery(''), { lang: null });
-  assert.deepEqual(Security.readLaunchQuery('?lang=en'), { lang: 'en' });
-  assert.deepEqual(Security.readLaunchQuery('lang=tr&mode=sf2p'), { lang: 'tr' });
-  assert.deepEqual(Security.readLaunchQuery('?lang=<script>alert(1)</script>'), { lang: null });
-  assert.deepEqual(Security.readLaunchQuery('?lang=EN'), { lang: null });
-  assert.deepEqual(Security.readLaunchQuery('?lang=en&lang=tr'), { lang: 'en' });
-  assert.deepEqual(Security.readLaunchQuery('?lang=en' + '&x='.repeat(200)), { lang: null });
-  assert.deepEqual(Security.readLaunchQuery(null), { lang: null });
+test('Security.readLaunchQuery parses Booth mode, language, debug, and a bounded replay seed', () => {
+  const empty = { mode: null, lang: null, debug: false, seed: null };
+  assert.deepEqual(Security.readLaunchQuery(''), empty);
+  assert.deepEqual(Security.readLaunchQuery('?lang=en'), { ...empty, lang: 'en' });
+  assert.deepEqual(Security.readLaunchQuery('lang=tr&mode=sf2p'), { ...empty, lang: 'tr' });
+  assert.deepEqual(Security.readLaunchQuery('?mode=booth&lang=en&debug=1&seed=finals-42'), {
+    mode: 'booth', lang: 'en', debug: true, seed: 'finals-42'
+  });
+  assert.deepEqual(Security.readLaunchQuery('?mode=booth&seed=%3Cscript%3E'), {
+    mode: 'booth', lang: null, debug: false, seed: null
+  });
+  assert.deepEqual(Security.readLaunchQuery('?lang=<script>alert(1)</script>'), empty);
+  assert.deepEqual(Security.readLaunchQuery('?lang=EN&mode=BOOTH&debug=true'), empty);
+  assert.deepEqual(Security.readLaunchQuery('?lang=en&lang=tr&mode=booth&debug=0'), {
+    mode: 'booth', lang: 'en', debug: false, seed: null
+  });
+  assert.deepEqual(Security.readLaunchQuery('?lang=en' + '&x='.repeat(200)), empty);
+  assert.deepEqual(Security.readLaunchQuery(null), empty);
 });
 
 test('Security.readSettings rejects corrupt, oversized, and polluted saves', () => {

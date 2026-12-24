@@ -16,6 +16,13 @@
   const LEADERBOARD_KEY_PREFIX = 'street_grudge_booth_lb_';
   const LEADERBOARD_MAX_ENTRIES = 10;
   const LEADERBOARD_MAX_BYTES = 16384;
+  const BAN_META_STORAGE_KEY = 'street_grudge_booth_ban_meta_v1';
+  const BAN_META_MAX_COUNT = 1000000;
+  const QR_VERSION = 6;
+  const QR_SIZE = 17 + QR_VERSION * 4;
+  const QR_DATA_CODEWORDS = 136;
+  const QR_ECC_CODEWORDS_PER_BLOCK = 18;
+  const QR_MAX_BYTES = 134;
 
   const BAN_POOL = Object.freeze([
     Object.freeze({ id: 'special', labelTr: 'Özel Hareket', labelEn: 'Special Move' }),
@@ -37,6 +44,24 @@
       h = Math.imul(h, 16777619);
     }
     return h >>> 0;
+  }
+
+  function createSeededRandom(seed) {
+    let state = hashSeed(seed) || 0x6d2b79f5;
+    return function seededRandom() {
+      state = (state + 0x6d2b79f5) | 0;
+      let value = state;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getBoothSpawnPositions(seed, stageWidth = 5000) {
+    const width = clampNumber(stageWidth, 5000, 1000, 50000);
+    const spread = 160 + Math.floor(createSeededRandom(seed)() * 10);
+    const center = width / 2;
+    return { p1X: center - spread, p2X: center + spread, floor: 1 };
   }
 
   function pickFallbackBan(seed, offset, excludedId) {
@@ -387,10 +412,421 @@
     };
   }
 
+  function createEmptyBanMeta() {
+    return Object.fromEntries(BAN_POOL.map((ban) => [ban.id, { wins: 0, matches: 0 }]));
+  }
+
+  function normalizeBanMeta(raw) {
+    const meta = createEmptyBanMeta();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return meta;
+    for (const ban of BAN_POOL) {
+      const entry = raw[ban.id];
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const matches = Math.trunc(clampNumber(entry.matches, 0, 0, BAN_META_MAX_COUNT));
+      const wins = Math.min(matches, Math.trunc(clampNumber(entry.wins, 0, 0, BAN_META_MAX_COUNT)));
+      meta[ban.id] = { wins, matches };
+    }
+    return meta;
+  }
+
+  function readBanMeta(storage) {
+    if (!Security) return createEmptyBanMeta();
+    try {
+      const raw = Security.safeGetItem(storage, BAN_META_STORAGE_KEY, null);
+      if (raw == null || raw === '') return createEmptyBanMeta();
+      const parsed = Security.safeJsonParse(String(raw), null, 4096);
+      return normalizeBanMeta(parsed);
+    } catch (_) {
+      return createEmptyBanMeta();
+    }
+  }
+
+  function writeBanMeta(storage, value) {
+    if (!Security) return false;
+    try {
+      return Security.safeSetItem(storage, BAN_META_STORAGE_KEY, JSON.stringify(normalizeBanMeta(value)));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function recordBanMetaResult(storage, bansByActor, winnerPlayerNum) {
+    const meta = readBanMeta(storage);
+    const winner = winnerPlayerNum === 1 || winnerPlayerNum === 2 ? winnerPlayerNum : 0;
+    if (bansByActor && typeof bansByActor === 'object') {
+      for (const actor of [1, 2]) {
+        const banId = typeof bansByActor[actor] === 'string' ? bansByActor[actor].toLowerCase() : '';
+        if (!VALID_BAN_IDS.has(banId)) continue;
+        const entry = meta[banId];
+        entry.matches = Math.min(BAN_META_MAX_COUNT, entry.matches + 1);
+        if (winner === actor) entry.wins = Math.min(entry.matches, entry.wins + 1);
+      }
+    }
+    writeBanMeta(storage, meta);
+    return meta;
+  }
+
+  function getBanMetaPercent(meta, banId) {
+    const cleanId = typeof banId === 'string' ? banId.toLowerCase() : '';
+    if (!VALID_BAN_IDS.has(cleanId) || !meta || typeof meta !== 'object') return null;
+    const entry = normalizeBanMeta(meta)[cleanId];
+    return entry.matches > 0 ? Math.round((entry.wins / entry.matches) * 100) : null;
+  }
+
+  function formatVictoryClock(seconds) {
+    const clean = clampNumber(seconds, 0, 0, 3600);
+    const whole = Math.floor(clean);
+    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+  }
+
+  function createBoothVictorySummary({
+    winnerPlayerNum = 0,
+    durationSec = 0,
+    reason = 'ko',
+    bans = []
+  } = {}) {
+    const seconds = Math.round(clampNumber(durationSec, 0, 0, BOOTH_MATCH_DURATION_SEC) * 10) / 10;
+    if (reason === 'timeup' || winnerPlayerNum === 0) {
+      const player = winnerPlayerNum === 1 ? 'P1' : 'P2';
+      return `${player} forgot why they were mad at ${formatVictoryClock(seconds)}`;
+    }
+    const firstBan = Array.isArray(bans)
+      ? bans.find((ban) => VALID_BAN_IDS.has(String(ban).toLowerCase()))
+      : null;
+    if (firstBan) return `K.O. with NO ${String(firstBan).toUpperCase()} in ${seconds.toFixed(1)}s`;
+    return `P${winnerPlayerNum} settled the grudge in ${seconds.toFixed(1)}s`;
+  }
+
+  function utf8Bytes(value) {
+    const text = String(value == null ? '' : value);
+    if (typeof TextEncoder !== 'undefined') return Array.from(new TextEncoder().encode(text));
+    const encoded = unescape(encodeURIComponent(text));
+    const bytes = [];
+    for (let i = 0; i < encoded.length; i += 1) bytes.push(encoded.charCodeAt(i));
+    return bytes;
+  }
+
+  function createBoothReplayUrl(seed, baseUrl = '') {
+    const rawSeed = String(seed == null ? '' : seed);
+    const safeSeed = /^[A-Za-z0-9._~-]{1,64}$/.test(rawSeed)
+      ? rawSeed
+      : `booth-${hashSeed(rawSeed).toString(36)}`;
+    const query = `?mode=booth&lang=en&seed=${safeSeed}`;
+    const candidate = String(baseUrl == null ? '' : baseUrl).split(/[?#]/, 1)[0];
+    const safeBase = /^https?:\/\/[A-Za-z0-9._~:%/-]+$/.test(candidate) ? candidate : '';
+    const absolute = `${safeBase}${query}`;
+    return utf8Bytes(absolute).length <= QR_MAX_BYTES ? absolute : query;
+  }
+
+  function qrGaloisTables() {
+    const exp = new Uint8Array(512);
+    const log = new Int16Array(256);
+    log.fill(-1);
+    let value = 1;
+    for (let i = 0; i < 255; i += 1) {
+      exp[i] = value;
+      log[value] = i;
+      value <<= 1;
+      if (value & 0x100) value ^= 0x11d;
+    }
+    for (let i = 255; i < exp.length; i += 1) exp[i] = exp[i - 255];
+    return { exp, log };
+  }
+
+  const QR_GF = qrGaloisTables();
+
+  function qrGfMultiply(left, right) {
+    if (left === 0 || right === 0) return 0;
+    return QR_GF.exp[QR_GF.log[left] + QR_GF.log[right]];
+  }
+
+  function qrReedSolomonGenerator(degree) {
+    let polynomial = [1];
+    for (let i = 0; i < degree; i += 1) {
+      const next = new Array(polynomial.length + 1).fill(0);
+      for (let j = 0; j < polynomial.length; j += 1) {
+        next[j] ^= polynomial[j];
+        next[j + 1] ^= qrGfMultiply(polynomial[j], QR_GF.exp[i]);
+      }
+      polynomial = next;
+    }
+    return polynomial;
+  }
+
+  function qrReedSolomonRemainder(data, degree) {
+    const generator = qrReedSolomonGenerator(degree);
+    const remainder = data.concat(new Array(degree).fill(0));
+    for (let i = 0; i < data.length; i += 1) {
+      const factor = remainder[i];
+      if (factor === 0) continue;
+      for (let j = 0; j < generator.length; j += 1) {
+        remainder[i + j] ^= qrGfMultiply(generator[j], factor);
+      }
+    }
+    return remainder.slice(data.length);
+  }
+
+  function appendQrBits(bits, value, count) {
+    for (let i = count - 1; i >= 0; i -= 1) bits.push((value >>> i) & 1);
+  }
+
+  function encodeQrDataCodewords(bytes) {
+    const bits = [];
+    appendQrBits(bits, 0x4, 4);
+    appendQrBits(bits, bytes.length, 8);
+    for (const byte of bytes) appendQrBits(bits, byte, 8);
+    const capacityBits = QR_DATA_CODEWORDS * 8;
+    for (let i = 0; i < Math.min(4, capacityBits - bits.length); i += 1) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let value = 0;
+      for (let j = 0; j < 8; j += 1) value = (value << 1) | bits[i + j];
+      data.push(value);
+    }
+    let pad = 0;
+    while (data.length < QR_DATA_CODEWORDS) {
+      data.push(pad % 2 === 0 ? 0xec : 0x11);
+      pad += 1;
+    }
+    return data;
+  }
+
+  function createQrCodewords(bytes) {
+    const data = encodeQrDataCodewords(bytes);
+    const blockSize = QR_DATA_CODEWORDS / 2;
+    const blocks = [data.slice(0, blockSize), data.slice(blockSize)];
+    const ecc = blocks.map((block) => qrReedSolomonRemainder(block, QR_ECC_CODEWORDS_PER_BLOCK));
+    const codewords = [];
+    for (let i = 0; i < blockSize; i += 1) {
+      codewords.push(blocks[0][i], blocks[1][i]);
+    }
+    for (let i = 0; i < QR_ECC_CODEWORDS_PER_BLOCK; i += 1) {
+      codewords.push(ecc[0][i], ecc[1][i]);
+    }
+    return codewords;
+  }
+
+  function drawQrFinder(matrix, centerX, centerY) {
+    for (let dy = -4; dy <= 4; dy += 1) {
+      for (let dx = -4; dx <= 4; dx += 1) {
+        const x = centerX + dx;
+        const y = centerY + dy;
+        if (x < 0 || y < 0 || x >= QR_SIZE || y >= QR_SIZE) continue;
+        const distance = Math.max(Math.abs(dx), Math.abs(dy));
+        matrix[y][x] = distance !== 2 && distance !== 4 ? 1 : 0;
+      }
+    }
+  }
+
+  function drawQrAlignment(matrix, centerX, centerY) {
+    for (let dy = -2; dy <= 2; dy += 1) {
+      for (let dx = -2; dx <= 2; dx += 1) {
+        const distance = Math.max(Math.abs(dx), Math.abs(dy));
+        matrix[centerY + dy][centerX + dx] = distance !== 1 ? 1 : 0;
+      }
+    }
+  }
+
+  function drawQrFormat(matrix, mask) {
+    const data = (1 << 3) | mask;
+    let remainder = data;
+    for (let i = 0; i < 10; i += 1) {
+      remainder = (remainder << 1) ^ (((remainder >>> 9) & 1) * 0x537);
+    }
+    const format = ((data << 10) | remainder) ^ 0x5412;
+    const bit = (index) => (format >>> index) & 1;
+    for (let i = 0; i <= 5; i += 1) matrix[i][8] = bit(i);
+    matrix[7][8] = bit(6);
+    matrix[8][8] = bit(7);
+    matrix[8][7] = bit(8);
+    for (let i = 9; i < 15; i += 1) matrix[8][14 - i] = bit(i);
+    for (let i = 0; i < 8; i += 1) matrix[8][QR_SIZE - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i += 1) matrix[QR_SIZE - 15 + i][8] = bit(i);
+    matrix[QR_SIZE - 8][8] = 1;
+  }
+
+  function qrMaskApplies(mask, row, col) {
+    switch (mask) {
+      case 0: return (row + col) % 2 === 0;
+      case 1: return row % 2 === 0;
+      case 2: return col % 3 === 0;
+      case 3: return (row + col) % 3 === 0;
+      case 4: return (Math.floor(row / 2) + Math.floor(col / 3)) % 2 === 0;
+      case 5: return ((row * col) % 2) + ((row * col) % 3) === 0;
+      case 6: return (((row * col) % 2) + ((row * col) % 3)) % 2 === 0;
+      default: return (((row + col) % 2) + ((row * col) % 3)) % 2 === 0;
+    }
+  }
+
+  function placeQrData(matrix, bits, mask) {
+    let bitIndex = 0;
+    for (let right = QR_SIZE - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      const upward = ((right + 1) & 2) === 0;
+      for (let vert = 0; vert < QR_SIZE; vert += 1) {
+        const row = upward ? QR_SIZE - 1 - vert : vert;
+        for (let offset = 0; offset < 2; offset += 1) {
+          const col = right - offset;
+          if (matrix[row][col] !== null) continue;
+          let value = bitIndex < bits.length ? bits[bitIndex] : 0;
+          bitIndex += 1;
+          if (qrMaskApplies(mask, row, col)) value ^= 1;
+          matrix[row][col] = value;
+        }
+      }
+    }
+  }
+
+  function qrMatrixPenalty(matrix) {
+    let penalty = 0;
+    const lines = matrix.map((row) => row.slice());
+    for (let col = 0; col < QR_SIZE; col += 1) lines.push(matrix.map((row) => row[col]));
+    for (const line of lines) {
+      let runColor = line[0];
+      let runLength = 1;
+      for (let i = 1; i <= line.length; i += 1) {
+        if (i < line.length && line[i] === runColor) {
+          runLength += 1;
+        } else {
+          if (runLength >= 5) penalty += 3 + runLength - 5;
+          runColor = line[i];
+          runLength = 1;
+        }
+      }
+      for (let i = 0; i <= line.length - 7; i += 1) {
+        if (line[i] === 1 && line[i + 1] === 0 && line[i + 2] === 1 && line[i + 3] === 1 && line[i + 4] === 1 && line[i + 5] === 0 && line[i + 6] === 1) {
+          const before = i >= 4 && line.slice(i - 4, i).every((cell) => cell === 0);
+          const after = i + 11 <= line.length && line.slice(i + 7, i + 11).every((cell) => cell === 0);
+          if (before || after) penalty += 40;
+        }
+      }
+    }
+    for (let row = 0; row < QR_SIZE - 1; row += 1) {
+      for (let col = 0; col < QR_SIZE - 1; col += 1) {
+        const cell = matrix[row][col];
+        if (cell === matrix[row][col + 1] && cell === matrix[row + 1][col] && cell === matrix[row + 1][col + 1]) penalty += 3;
+      }
+    }
+    let dark = 0;
+    for (const row of matrix) for (const cell of row) dark += cell;
+    penalty += Math.floor(Math.abs((dark * 100 / (QR_SIZE * QR_SIZE)) - 50) / 5) * 10;
+    return penalty;
+  }
+
+  function generateQrMatrix(text) {
+    const bytes = utf8Bytes(text);
+    if (bytes.length > QR_MAX_BYTES) {
+      throw new RangeError(`QR version 6-L capacity is ${QR_MAX_BYTES} UTF-8 bytes`);
+    }
+    const codewords = createQrCodewords(bytes);
+    const bits = [];
+    for (const byte of codewords) appendQrBits(bits, byte, 8);
+    const base = Array.from({ length: QR_SIZE }, () => new Array(QR_SIZE).fill(null));
+    drawQrFinder(base, 3, 3);
+    drawQrFinder(base, QR_SIZE - 4, 3);
+    drawQrFinder(base, 3, QR_SIZE - 4);
+    for (let i = 8; i < QR_SIZE - 8; i += 1) {
+      if (base[6][i] === null) base[6][i] = i % 2 === 0 ? 1 : 0;
+      if (base[i][6] === null) base[i][6] = i % 2 === 0 ? 1 : 0;
+    }
+    drawQrAlignment(base, QR_SIZE - 7, QR_SIZE - 7);
+    drawQrFormat(base, 0);
+
+    let bestMatrix = null;
+    let bestPenalty = Infinity;
+    for (let mask = 0; mask < 8; mask += 1) {
+      const candidate = base.map((row) => row.slice());
+      placeQrData(candidate, bits, mask);
+      drawQrFormat(candidate, mask);
+      const penalty = qrMatrixPenalty(candidate);
+      if (penalty < bestPenalty) {
+        bestPenalty = penalty;
+        bestMatrix = candidate;
+      }
+    }
+    return bestMatrix;
+  }
+
+  function renderBoothVictoryCard(canvas, card = {}) {
+    if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError('A Canvas element is required');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas 2D context is unavailable');
+    const width = 760;
+    const height = 460;
+    canvas.width = width;
+    canvas.height = height;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, width - 16, height - 16);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 22px "Courier New", monospace';
+    ctx.fillText('STREET GRUDGE • BOOTH K.O.', 30, 44, 490);
+
+    const initials = sanitizeInitials(card.winnerInitials, 'DRW');
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 58px Impact, "Arial Black", sans-serif';
+    ctx.fillText(initials, 32, 118, 440);
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 16px "Courier New", monospace';
+    ctx.fillText(`WINNER-STAYS x${Math.trunc(clampNumber(card.streak, 0, 0, 9999))}`, 34, 154, 460);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 17px "Courier New", monospace';
+    ctx.fillText(`SCORE  ${Math.trunc(clampNumber(card.score, 0, 0, 999999999)).toLocaleString('en-US')}`, 34, 190, 460);
+
+    const bans = Array.isArray(card.bans) ? card.bans.slice(0, 4) : [];
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 13px "Courier New", monospace';
+    ctx.fillText('ACTIVE BANS • BAN META', 34, 225, 460);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px "Courier New", monospace';
+    bans.forEach((ban, index) => {
+      const id = typeof ban === 'string' ? ban : (ban && ban.id);
+      if (!VALID_BAN_IDS.has(String(id || '').toLowerCase())) return;
+      const percent = ban && typeof ban === 'object' && Number.isFinite(ban.metaPercent)
+        ? `${Math.round(clampNumber(ban.metaPercent, 0, 0, 100))}%`
+        : 'N/A';
+      ctx.fillText(`NO ${String(id).toUpperCase()} • ${percent} META`, 34, 249 + index * 19, 460);
+    });
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = 'bold 14px "Courier New", monospace';
+    const summary = String(card.summary || 'The grudge is settled.').slice(0, 120);
+    ctx.fillText(summary, 34, 354, 460);
+
+    const replayUrl = String(card.replayUrl || '?mode=booth&lang=en&seed=booth');
+    const matrix = generateQrMatrix(replayUrl);
+    const moduleSize = 4;
+    const quiet = 4;
+    const qrPixels = (QR_SIZE + quiet * 2) * moduleSize;
+    const qrX = width - qrPixels - 30;
+    const qrY = 194;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(qrX, qrY, qrPixels, qrPixels);
+    ctx.fillStyle = '#0f172a';
+    for (let row = 0; row < QR_SIZE; row += 1) {
+      for (let col = 0; col < QR_SIZE; col += 1) {
+        if (matrix[row][col] === 1) {
+          ctx.fillRect(qrX + (col + quiet) * moduleSize, qrY + (row + quiet) * moduleSize, moduleSize, moduleSize);
+        }
+      }
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 13px "Courier New", monospace';
+    ctx.fillText('SCAN TO REPLAY', qrX, qrY - 12, qrPixels);
+    return { width, height, initials, qrMatrix: matrix, replayUrl };
+  }
+
   const Booth = Object.freeze({
     BOOTH_MATCH_DURATION_SEC,
     ATTRACT_IDLE_SEC,
     DRAFT_DEFAULT_DURATION_SEC,
+    BAN_META_STORAGE_KEY,
+    QR_MAX_BYTES,
+    createSeededRandom,
+    getBoothSpawnPositions,
     LEADERBOARD_MAX_ENTRIES,
     BAN_POOL,
     createDraftSession,
@@ -408,7 +844,17 @@
     shouldStartAttractMode,
     createMatchTelemetry,
     recordTelemetryEvent,
-    finalizeTelemetry
+    finalizeTelemetry,
+    createEmptyBanMeta,
+    normalizeBanMeta,
+    readBanMeta,
+    writeBanMeta,
+    recordBanMetaResult,
+    getBanMetaPercent,
+    createBoothVictorySummary,
+    createBoothReplayUrl,
+    generateQrMatrix,
+    renderBoothVictoryCard
   });
 
   if (typeof root !== 'undefined' && root) {

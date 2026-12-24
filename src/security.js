@@ -175,7 +175,7 @@
   }
 
   function readLaunchQuery(search) {
-    const result = { lang: null };
+    const result = { mode: null, lang: null, debug: false, seed: null };
     if (typeof search !== 'string' || search.length > MAX_QUERY_LENGTH) return result;
     const raw = search.charAt(0) === '?' ? search.slice(1) : search;
     let params;
@@ -184,8 +184,13 @@
     } catch (_) {
       return result;
     }
+    const mode = params.get('mode');
+    if (mode === 'booth') result.mode = mode;
     const lang = params.get('lang');
     if (lang === 'tr' || lang === 'en') result.lang = lang;
+    result.debug = result.mode === 'booth' && params.get('debug') === '1';
+    const seed = params.get('seed');
+    if (typeof seed === 'string' && /^[A-Za-z0-9._~-]{1,64}$/.test(seed)) result.seed = seed;
     return result;
   }
 

@@ -12,6 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
 
 const Booth = require(path.join(ROOT, 'src', 'booth.js'));
+const { runBoothTelemetrySimulation } = require(path.join(ROOT, 'scripts', 'booth-telemetry-sim.js'));
 
 function createMemoryStorage() {
   const map = new Map();
@@ -76,6 +77,113 @@ test('sanitizeInitials strips XSS/special characters and clamps to 3 uppercase A
   assert.equal(Booth.sanitizeInitials('!@#'), 'AAA');
   assert.equal(Booth.sanitizeInitials('a-9 z'), 'A9Z');
   assert.equal(Booth.sanitizeInitials('', 'P2'), 'P2');
+});
+
+test('Ban Meta persists safe per-ability win rates through Security storage', () => {
+  const storage = createMemoryStorage();
+  const empty = Booth.readBanMeta(storage);
+  assert.equal(Booth.getBanMetaPercent(empty, 'dash'), null);
+
+  const after = Booth.recordBanMetaResult(storage, { 1: 'dash', 2: 'parry' }, 2);
+  assert.deepEqual(after.dash, { wins: 0, matches: 1 });
+  assert.deepEqual(after.parry, { wins: 1, matches: 1 });
+  assert.equal(Booth.getBanMetaPercent(after, 'parry'), 100);
+  assert.deepEqual(Booth.readBanMeta(storage), after);
+
+  storage.setItem(Booth.BAN_META_STORAGE_KEY, '{"__proto__":{"polluted":true},"dash":{"wins":9,"matches":1}}');
+  const sanitized = Booth.readBanMeta(storage);
+  assert.equal(Object.hasOwn(sanitized, '__proto__'), false);
+  assert.deepEqual(sanitized.dash, { wins: 1, matches: 1 });
+});
+
+test('zero-dependency QR matrix encodes replay URLs deterministically within QR version 6-L capacity', () => {
+  const replayUrl = Booth.createBoothReplayUrl('finals-42', 'https://deswear.github.io/street-grudge/');
+  assert.equal(replayUrl, 'https://deswear.github.io/street-grudge/?mode=booth&lang=en&seed=finals-42');
+  const matrix = Booth.generateQrMatrix(replayUrl);
+  assert.equal(matrix.length, 41);
+  assert.ok(matrix.every((row) => row.length === 41 && row.every((cell) => cell === 0 || cell === 1)));
+  assert.deepEqual(matrix[0].slice(0, 7), [1, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(matrix, Booth.generateQrMatrix(replayUrl));
+  assert.notDeepEqual(matrix, Booth.generateQrMatrix(`${replayUrl}-other`));
+  let firstFormat = 0;
+  let secondFormat = 0;
+  for (let i = 0; i < 6; i += 1) firstFormat |= matrix[i][8] << i;
+  firstFormat |= matrix[7][8] << 6;
+  firstFormat |= matrix[8][8] << 7;
+  firstFormat |= matrix[8][7] << 8;
+  for (let i = 9; i < 15; i += 1) firstFormat |= matrix[8][14 - i] << i;
+  for (let i = 0; i < 8; i += 1) secondFormat |= matrix[8][matrix.length - 1 - i] << i;
+  for (let i = 8; i < 15; i += 1) secondFormat |= matrix[matrix.length - 15 + i][8] << i;
+  assert.equal(firstFormat, secondFormat);
+  const rawFormat = firstFormat ^ 0x5412;
+  const formatData = rawFormat >>> 10;
+  let formatRemainder = formatData;
+  for (let i = 0; i < 10; i += 1) {
+    formatRemainder = (formatRemainder << 1) ^ (((formatRemainder >>> 9) & 1) * 0x537);
+  }
+  assert.equal(formatData >>> 3, 1);
+  assert.equal(rawFormat & 0x3ff, formatRemainder);
+  assert.throws(() => Booth.generateQrMatrix('x'.repeat(135)), /QR version 6-L capacity/);
+});
+
+test('Victory Card draws winner, streak, score, Ban Meta and QR onto a local canvas', () => {
+  const texts = [];
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext() {
+      return {
+        fillRect() {},
+        strokeRect() {},
+        fillText(text) { texts.push(String(text)); },
+        measureText(text) { return { width: String(text).length * 9 }; }
+      };
+    }
+  };
+  const result = Booth.renderBoothVictoryCard(canvas, {
+    winnerInitials: 'zeynep',
+    winnerName: 'ZEYNEP',
+    streak: 3,
+    score: 12500,
+    bans: [{ id: 'dash', metaPercent: 67 }, { id: 'parry', metaPercent: 42 }],
+    summary: 'K.O. with NO DASH in 28.4s',
+    replayUrl: '?mode=booth&lang=en&seed=card-01'
+  });
+
+  assert.equal(canvas.width, 760);
+  assert.equal(canvas.height, 460);
+  assert.equal(result.qrMatrix.length, 41);
+  assert.ok(texts.some((text) => text.includes('ZEY')));
+  assert.ok(texts.some((text) => text.includes('x3')));
+  assert.ok(texts.some((text) => text.includes('12,500')));
+  assert.ok(texts.some((text) => text.includes('NO DASH') && text.includes('67%')));
+  assert.ok(texts.some((text) => text.includes('K.O. with NO DASH')));
+  assert.ok(texts.some((text) => text.includes('SCAN')));
+});
+
+test('Victory summary chooses deterministic KO and time-up lines', () => {
+  assert.equal(
+    Booth.createBoothVictorySummary({ winnerPlayerNum: 1, durationSec: 28.4, reason: 'ko', bans: ['dash'] }),
+    'K.O. with NO DASH in 28.4s'
+  );
+  assert.equal(
+    Booth.createBoothVictorySummary({ winnerPlayerNum: 2, durationSec: 41, reason: 'timeup' }),
+    'P2 forgot why they were mad at 0:41'
+  );
+});
+
+test('30 deterministic AI-vs-AI Booth matches report duration, KO and ability ban telemetry', (t) => {
+  const first = runBoothTelemetrySimulation(30);
+  const second = runBoothTelemetrySimulation(30);
+  assert.deepEqual(first, second);
+  assert.equal(first.matches.length, 30);
+  assert.equal(first.summary.matchCount, 30);
+  assert.ok(first.summary.avgDurationSec > 0 && first.summary.avgDurationSec <= Booth.BOOTH_MATCH_DURATION_SEC);
+  assert.ok(first.summary.avgDurationSec > 5.67, 'Booth balance must improve on the measured 5.67s baseline duration');
+  assert.ok(first.summary.koRate >= 0 && first.summary.koRate <= 1);
+  assert.equal(Object.keys(first.summary.banWinRates).length, Booth.BAN_POOL.length);
+  assert.ok(first.matches.every((match) => match.hits >= 0 && match.durationSec > 0));
+  t.diagnostic(JSON.stringify(first.summary));
 });
 
 test('Winner-stays streak increments on consecutive wins and resets on challenger upset', () => {
@@ -221,8 +329,9 @@ function createSideEngineHarness() {
     vm.runInNewContext(code, sandbox, { filename: rel });
   }
 
-  const events = { outcomes: [], banners: [], popups: [] };
+  const events = { outcomes: [], banners: [], popups: [], popupPositions: [] };
   const game = {
+    mode: 'booth',
     viewW: 1280,
     viewH: 720,
     keys: Object.create(null),
@@ -266,6 +375,7 @@ function createSideEngineHarness() {
   const origSpawnPopup = engine.spawnPopup.bind(engine);
   engine.spawnPopup = (x, y, text, color, scale, floor) => {
     events.popups.push(text);
+    events.popupPositions.push({ x, y, text });
     return origSpawnPopup(x, y, text, color, scale, floor);
   };
 
@@ -287,6 +397,7 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.startDash(engine.p1);
   assert.equal(engine.p1.dashTimer, 0);
   assert.ok(events.popups.includes('DASH BANNED!'));
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'DASH BANNED!').y, engine.p1.y - 128);
   assert.equal(tel.bannedAttempts, 1);
 
   // Parry banned for P2 -> falls through to regular block/hit instead of parry
@@ -296,6 +407,7 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.p2.parryWindow = 0.2;
   engine.applyHit(engine.p1, engine.p2, 'punch', 12);
   assert.ok(events.popups.includes('PARRY BANNED!'));
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'PARRY BANNED!').y, engine.p2.y - 128);
   assert.equal(tel.parries, 0);
   assert.equal(tel.hits, 1);
   assert.equal(tel.bannedAttempts, 2);
@@ -310,12 +422,63 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.startSpecial(engine.p1);
   assert.equal(engine.p1.attackType, null);
   assert.ok(events.popups.includes('SPECIAL BANNED!'));
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'SPECIAL BANNED!').y, engine.p1.y - 128);
 
   engine.p2.superMeter = 100;
   engine.startSpecial(engine.p2);
   assert.equal(engine.p2.superMeter, 100);
   assert.ok(events.popups.includes('SUPER BANNED!'));
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'SUPER BANNED!').y, engine.p2.y - 128);
   assert.equal(tel2.bannedAttempts, 2);
+});
+
+test('Booth spawns ZEYNEP and SELIN together on the merged Main Street floor', () => {
+  const { engine } = createSideEngineHarness();
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+
+  engine.start(true, zeynep, selin, { mode: 'booth', seed: 'showcase-01' });
+  assert.equal(engine.p1.id, 'zeynep');
+  assert.equal(engine.p2.id, 'selin');
+  assert.equal(engine.p1.floor, 1);
+  assert.equal(engine.p2.floor, 1);
+  assert.ok(Math.abs(engine.p1.x - engine.p2.x) <= 340);
+  assert.equal(engine.merged, true);
+  assert.equal(engine.mergedEver, true);
+  assert.equal(engine.p1.speechTimer, 0);
+  assert.equal(engine.p2.speechTimer, 0);
+});
+
+test('Booth shout inputs do not create speech bubbles or sound cues', () => {
+  const { engine, game, events } = createSideEngineHarness();
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+
+  engine.start(true, zeynep, selin, { mode: 'booth', seed: 'shout-test' });
+  const before = engine.p1.grudge;
+  engine.shout(engine.p1, engine.p2);
+  assert.equal(engine.p1.speechTimer, 0);
+  assert.equal(engine.p1.grudge, before);
+  assert.deepEqual(events.outcomes, []);
+  assert.equal(game.mode, 'booth');
+});
+
+test('Booth balance scales incoming damage without changing non-Booth damage', () => {
+  const damageForMode = (mode) => {
+    const { engine, game } = createSideEngineHarness();
+    game.mode = mode;
+    const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+    const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+    engine.start(true, zeynep, selin, { mode, seed: `damage-${mode}` });
+    engine.p1.floor = 1;
+    engine.p2.floor = 1;
+    const before = engine.p2.hp;
+    engine.applyHit(engine.p1, engine.p2, 'punch', 20);
+    return before - engine.p2.hp;
+  };
+
+  assert.equal(damageForMode('booth'), 10);
+  assert.equal(damageForMode('sf2p'), 20);
 });
 
 test('SideFighterEngine resolves 75s booth time-up by HP percentage (p1_win, p2_win, draw)', () => {
