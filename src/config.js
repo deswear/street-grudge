@@ -18,33 +18,33 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=14',
-    ryo: 'assets/fighter_kerem.png?v=14',
-    demir: 'assets/fighter_demir.png?v=14',
-    brutus: 'assets/fighter_demir.png?v=14',
-    zeynep: 'assets/fighter_zeynep.png?v=14',
-    chun: 'assets/fighter_zeynep.png?v=14',
-    kadir: 'assets/fighter_kadir.png?v=14',
-    kenji: 'assets/fighter_kadir.png?v=14',
-    dorado: 'assets/fighter_kadir.png?v=14',
-    selin: 'assets/fighter_selin.png?v=14',
-    bison: 'assets/fighter_selin.png?v=14',
-    boss_tarik: 'assets/fighter_tarik.png?v=14'
+    kerem: 'assets/fighter_kerem.png?v=15',
+    ryo: 'assets/fighter_kerem.png?v=15',
+    demir: 'assets/fighter_demir.png?v=15',
+    brutus: 'assets/fighter_demir.png?v=15',
+    zeynep: 'assets/fighter_zeynep.png?v=15',
+    chun: 'assets/fighter_zeynep.png?v=15',
+    kadir: 'assets/fighter_kadir.png?v=15',
+    kenji: 'assets/fighter_kadir.png?v=15',
+    dorado: 'assets/fighter_kadir.png?v=15',
+    selin: 'assets/fighter_selin.png?v=15',
+    bison: 'assets/fighter_selin.png?v=15',
+    boss_tarik: 'assets/fighter_tarik.png?v=15'
   });
   SG.FIGHTER_ACTION_SPRITE_MAP = Object.freeze({
     zeynep: Object.freeze({
-      punch: 'assets/fighter_zeynep_punch.png?v=14',
-      kick: 'assets/fighter_zeynep_kick.png?v=14',
-      block: 'assets/fighter_zeynep_block.png?v=14',
-      hit: 'assets/fighter_zeynep_hit.png?v=14',
-      ko: 'assets/fighter_zeynep_ko.png?v=14'
+      punch: 'assets/fighter_zeynep_punch.png?v=15',
+      kick: 'assets/fighter_zeynep_kick.png?v=15',
+      block: 'assets/fighter_zeynep_block.png?v=15',
+      hit: 'assets/fighter_zeynep_hit.png?v=15',
+      ko: 'assets/fighter_zeynep_ko.png?v=15'
     }),
     selin: Object.freeze({
-      punch: 'assets/fighter_selin_punch.png?v=14',
-      kick: 'assets/fighter_selin_kick.png?v=14',
-      block: 'assets/fighter_selin_block.png?v=14',
-      hit: 'assets/fighter_selin_hit.png?v=14',
-      ko: 'assets/fighter_selin_ko.png?v=14'
+      punch: 'assets/fighter_selin_punch.png?v=15',
+      kick: 'assets/fighter_selin_kick.png?v=15',
+      block: 'assets/fighter_selin_block.png?v=15',
+      hit: 'assets/fighter_selin_hit.png?v=15',
+      ko: 'assets/fighter_selin_ko.png?v=15'
     })
   });
   SG.FIGHTER_ACTION_SPRITES = {};
@@ -68,10 +68,10 @@ window.StreetGrudge = window.StreetGrudge || {};
     return found && found._ready ? found : null;
   };
   SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
-    zeynep: 'assets/fighter_zeynep_punch.png?v=14',
-    chun: 'assets/fighter_zeynep_punch.png?v=14',
-    selin: 'assets/fighter_selin_punch.png?v=14',
-    bison: 'assets/fighter_selin_punch.png?v=14'
+    zeynep: 'assets/fighter_zeynep_punch.png?v=15',
+    chun: 'assets/fighter_zeynep_punch.png?v=15',
+    selin: 'assets/fighter_selin_punch.png?v=15',
+    bison: 'assets/fighter_selin_punch.png?v=15'
   });
   SG.FIGHTER_PUNCH_SPRITES = {};
   SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
@@ -81,7 +81,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=14';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=15';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -96,15 +96,68 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=14',
-    1: 'assets/stage_street.jpg?v=14',
-    2: 'assets/stage_skybridge.jpg?v=14'
+    0: 'assets/stage_subway.jpg?v=15',
+    1: 'assets/stage_street.jpg?v=15',
+    2: 'assets/stage_skybridge.jpg?v=15'
   });
   SG.ARENAS = Object.freeze([
     Object.freeze({ floor: 1, id: 'street', labelEn: 'MAIN STREET', labelTr: 'ANA CADDE' }),
     Object.freeze({ floor: 0, id: 'subway', labelEn: 'SUBWAY STATION', labelTr: 'METRO İSTASYONU' }),
     Object.freeze({ floor: 2, id: 'skybridge', labelEn: 'OFFICE SKYBRIDGE', labelTr: 'OFİS GÖKDELENİ' })
   ]);
+  SG.STORY_ACTS = Object.freeze([
+    Object.freeze({
+      floor: 1,
+      id: 'act1',
+      actEn: 'ACT I · MAIN STREET',
+      headlineEn: 'ONE PASS. TWO NEIGHBORS. 2019 WAS NEVER SETTLED.',
+      banterEn: Object.freeze([
+        'ZEYNEP: "You kept my 2019 transit pass for six years."',
+        'SELIN: "You still owe me an iced oat latte."'
+      ]),
+      actTr: 'PERDE I · ANA CADDE',
+      headlineTr: 'TEK KART. İKİ KOMŞU. 2019 HESABI HİÇ KAPANMADI.',
+      banterTr: Object.freeze([
+        'ZEYNEP: "2019 metro kartımı altı yıldır sende tutuyorsun."',
+        'SELİN: "Sen de hâlâ buzlu lattemi ısmarlamadın."'
+      ])
+    }),
+    Object.freeze({
+      floor: 0,
+      id: 'act2',
+      actEn: 'ACT II · SUBWAY STATION',
+      headlineEn: 'THE PASS CAUGHT THE EXPRESS. THEIR FRIENDSHIP DID NOT.',
+      banterEn: Object.freeze([
+        'SELIN: "Last express out - drop the grudge!"',
+        'ZEYNEP: "Not until the gate validates my pass."'
+      ]),
+      actTr: 'PERDE II · METRO İSTASYONU',
+      headlineTr: 'KART EKSPRESE YETİŞTİ. DOSTLUK YETİŞEMEDİ.',
+      banterTr: Object.freeze([
+        'SELİN: "Son ekspres kalkıyor - kini bırak!"',
+        'ZEYNEP: "Turnike kartımı okuyana kadar asla."'
+      ])
+    }),
+    Object.freeze({
+      floor: 2,
+      id: 'act3',
+      actEn: 'ACT III · OFFICE SKYBRIDGE',
+      headlineEn: 'CHIEF INSPECTOR TARIK FOUND 47 WARNINGS.',
+      banterEn: Object.freeze([
+        'TARIK: "Unresolved grudge, line 2019. 47 warnings."',
+        'ZEYNEP: "Stamp it APPROVED and step aside."'
+      ]),
+      actTr: 'PERDE III · OFİS GÖKDELENİ',
+      headlineTr: 'BAŞMÜFETTİŞ TARIK 47 UYARI BULDU.',
+      banterTr: Object.freeze([
+        'TARIK: "Çözülmemiş kin, satır 2019. 47 uyarı."',
+        'ZEYNEP: "ONAYLANDI mührünü bas ve çekil."'
+      ])
+    })
+  ]);
+  SG.getStoryAct = function getStoryAct(floor) {
+    return SG.STORY_ACTS.find((act) => act.floor === floor) || SG.STORY_ACTS[0];
+  };
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
     const src = SG.STAGE_BG_MAP[floor];
@@ -122,9 +175,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=14',
-    trash: 'assets/prop_trash.png?v=14',
-    espresso: 'assets/prop_espresso.png?v=14'
+    hydrant: 'assets/prop_hydrant.png?v=15',
+    trash: 'assets/prop_trash.png?v=15',
+    espresso: 'assets/prop_espresso.png?v=15'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -284,7 +337,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     specialKind: 'triple_flame',
     specialName: 'MÜHÜR DARBESİ!!',
     specialColor: '#fde047',
-    taunts: ['TUTANAK HAZIR!!', 'KALDIRIM İŞGALİ YASAK!', 'MÜHRÜ VURDUM!!']
+    taunts: ['TUTANAK HAZIR!!', 'KALDIRIM İŞGALİ YASAK!', 'MÜHRÜ VURDUM!!', 'UNRESOLVED GRUDGE, LINE 2019!', '47 WARNINGS DETECTED!']
   };
 
   // 6 Distinct AI Rival Fighters
@@ -599,6 +652,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       roundLabel: 'ROUND',
       finalRoundLabel: 'FINAL ROUND',
       rageBreakBanner: 'RAGE BREAK!!',
+      receiptsBanner: 'RECEIPTS!!',
+      hazardOutOfOrder: 'HAZARD OUT OF ORDER!',
+      expressBlast: 'EXPRESS BLAST!!',
+      airDraft: 'AIR DRAFT!!',
+      guardBreak: 'GUARD BREAK!!',
       boothDrawTitle: 'TIME UP — DRAW!',
       boothDrawQuote: 'Dead heat at the buzzer. Next challenger up!',
       distractionLines: [
@@ -781,6 +839,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       roundLabel: 'TUR',
       finalRoundLabel: 'FİNAL TURU',
       rageBreakBanner: 'ÖFKE PATLAMASI!!',
+      receiptsBanner: 'FİŞİ KESTİ!!',
+      hazardOutOfOrder: 'TEHLİKE DEVRE DIŞI!',
+      expressBlast: 'EKSPRES RÜZGARI!!',
+      airDraft: 'HAVA AKIMI!!',
+      guardBreak: 'BLOK KIRILDI!!',
       boothDrawTitle: 'SÜRE DOLDU — BERABERE!',
       boothDrawQuote: 'İki dövüşçü de eşit kaldı. Sıradaki meydan okuyan gelsin!',
       distractionLines: [
