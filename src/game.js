@@ -50,6 +50,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.paused = false;
       this.touchPointers = new Map();
       this.showAiDebug = false;
+      this.boothDebug = false;
+      this.boothSeed = null;
+      this.boothMatchSeed = null;
 
       this.player = null;
       this.mallCop = null;
@@ -148,7 +151,14 @@ window.StreetGrudge = window.StreetGrudge || {};
           ? location.search
           : '';
         const launch = SEC.readLaunchQuery(search);
-        if (launch.lang) SG.currentLang = launch.lang;
+        if (launch.mode === 'booth') {
+          this.mode = 'booth';
+          this.boothDebug = launch.debug;
+          this.boothSeed = launch.seed;
+          SG.currentLang = launch.lang || 'en';
+        } else if (launch.lang) {
+          SG.currentLang = launch.lang;
+        }
       } catch (_) {
         /* Corrupt storage or a hostile query string must not stop the game from booting. */
       }
@@ -456,6 +466,10 @@ window.StreetGrudge = window.StreetGrudge || {};
     selectMode(m, persist) {
       this.mode = m;
       this.idleSec = 0;
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle('booth-active', m === 'booth');
+        document.body.classList.toggle('booth-clean', m === 'booth' && !this.boothDebug);
+      }
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       const btnArcade = document.getElementById('btnModeArcade');
       if (btnArcade) btnArcade.classList.toggle('mode-active', m === 'arcade');
@@ -498,8 +512,19 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.mode === 'sf1p' || this.mode === 'arcade') {
         t('controlsSf1p').forEach(([k, d]) => addItem(k, d));
       } else if (this.mode === 'sf2p' || this.mode === 'booth') {
-        addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
-        addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
+        if (this.mode === 'booth') {
+          const p1 = SG.currentLang === 'tr'
+            ? [['WASD / SPACE', 'Hareket / Dash'], ['F/G', 'Saldırı'], ['T', 'Özel'], ['H', 'Blok / Parry']]
+            : [['WASD / SPACE', 'Move / Dash'], ['F/G', 'Attack'], ['T', 'Special'], ['H', 'Block / Parry']];
+          const p2 = SG.currentLang === 'tr'
+            ? [['OKLAR / ENTER', 'Hareket / Dash'], ['J/K', 'Saldırı'], ['U', 'Özel'], ['L', 'Blok / Parry']]
+            : [['ARROWS / ENTER', 'Move / Dash'], ['J/K', 'Attack'], ['U', 'Special'], ['L', 'Block / Parry']];
+          addPlayerRow('#38bdf8', t('p1Controls'), p1);
+          addPlayerRow('#ffffff', t('p2Controls'), p2);
+        } else {
+          addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
+          addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
+        }
       } else {
         t('controlsTop').forEach(([k, d]) => addItem(k, d));
       }
@@ -2362,7 +2387,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.draftSession = SG.Booth.createDraftSession({
         durationSec: SG.Booth.DRAFT_DEFAULT_DURATION_SEC,
         mode: 'sf2p',
-        seed: `${Date.now()}-${(this.boothState && this.boothState.matchesPlayed) || 0}`
+        seed: this.boothSeed || `${Date.now()}-${(this.boothState && this.boothState.matchesPlayed) || 0}`
       });
       const hud = document.getElementById('hud');
       if (hud) hud.classList.add('hidden');
@@ -2454,6 +2479,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     launchBoothMatch() {
       const resolved = this.draftSession ? this.draftSession.resolved : null;
+      this.boothMatchSeed = this.draftSession ? this.draftSession.seed : (this.boothSeed || 'booth');
       this.draftSession = null;
       this.activeDraft = resolved;
       const draftModal = document.getElementById('draftModal');
@@ -2462,8 +2488,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (hud) hud.classList.remove('hidden');
 
       this.running = true;
-      const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
-      const p2Tpl = SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length];
+      const p1Tpl = SG.PLAYABLE_ROSTER.find((fighter) => fighter.id === 'zeynep') || SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+      const p2Tpl = SG.PLAYABLE_ROSTER.find((fighter) => fighter.id === 'selin') || SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length];
       this.matchTelemetry = SG.Booth.createMatchTelemetry({
         mode: 'booth',
         p1Fighter: p1Tpl.id,
@@ -2472,6 +2498,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       });
 
       this.sideEngine.start(true, p1Tpl, p2Tpl, {
+        mode: 'booth',
+        seed: this.boothMatchSeed,
         draft: resolved,
         matchTimeLimit: SG.Booth.BOOTH_MATCH_DURATION_SEC,
         attractMode: false,

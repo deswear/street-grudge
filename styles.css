@@ -1183,6 +1183,14 @@ button:focus-visible {
   pointer-events: none;
 }
 
+body.booth-active.booth-clean #btnDebugAi,
+body.booth-active.booth-clean #btnPause,
+body.booth-active.booth-clean #btnRestartHud,
+body.booth-active.booth-clean #btnLang,
+body.booth-active.booth-clean .minimap-col {
+  display: none !important;
+}
+
 @media (max-width: 760px) {
   .mode-row.mode-3,
   .mode-row.mode-4,

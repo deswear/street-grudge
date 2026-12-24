@@ -54,8 +54,10 @@ window.StreetGrudge = window.StreetGrudge || {};
     start(is2P, p1Template, p2Template, options = {}) {
       this.active = true;
       this.is2P = is2P;
-      this.merged = false;
-      this.mergedEver = false;
+      const boothMode = options.mode === 'booth' || this.game.mode === 'booth';
+      this.boothMode = boothMode;
+      this.merged = boothMode;
+      this.mergedEver = boothMode;
       this.mergeFlash = 0;
       this.shake = 0;
       this.roundTime = 0;
@@ -70,11 +72,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.popups = [];
 
       // Floor 0 = Metro (Subway), Floor 1 = Sokak (Street), Floor 2 = Ofis/Üst Geçit (Skybridge)
-      const p1StartFloor = Math.random() < 0.7 ? 1 : (Math.random() < 0.5 ? 0 : 2);
-      const p2StartFloor = Math.random() < 0.55 ? 1 : (p1StartFloor === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1);
+      const boothSpawns = boothMode && SG.Booth && typeof SG.Booth.getBoothSpawnPositions === 'function'
+        ? SG.Booth.getBoothSpawnPositions(options.seed, STAGE_W)
+        : null;
+      const p1StartFloor = boothMode ? 1 : (Math.random() < 0.7 ? 1 : (Math.random() < 0.5 ? 0 : 2));
+      const p2StartFloor = boothMode ? 1 : (Math.random() < 0.55 ? 1 : (p1StartFloor === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1));
 
-      const p1StartX = 280 + Math.random() * 480;
-      const p2StartX = STAGE_W - (280 + Math.random() * 480);
+      const p1StartX = boothSpawns ? boothSpawns.p1X : (boothMode ? STAGE_W / 2 - 160 : 280 + Math.random() * 480);
+      const p2StartX = boothSpawns ? boothSpawns.p2X : (boothMode ? STAGE_W / 2 + 160 : STAGE_W - (280 + Math.random() * 480));
 
       this.p1 = this.createSideFighter(p1Template, 1, p1StartX, p1StartFloor, 1);
       this.p2 = this.createSideFighter(p2Template, is2P ? 2 : 0, p2StartX, p2StartFloor, -1);
@@ -85,21 +90,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.buildStage();
 
-      const floorNames = this.getFloorNames();
-      this.say(
-        this.p1,
-        SG.currentLang === 'tr'
-          ? `SAĞA DOĞRU GİDİYORUM! (${floorNames[this.p1.floor]})`
-          : `HEADING RIGHT! (${floorNames[this.p1.floor]})`,
-        3.0
-      );
-      this.say(
-        this.p2,
-        SG.currentLang === 'tr'
-          ? `SOLA DOĞRU GELİYORUM! (${floorNames[this.p2.floor]})`
-          : `HEADING LEFT! (${floorNames[this.p2.floor]})`,
-        3.0
-      );
+      if (!boothMode) {
+        const floorNames = this.getFloorNames();
+        this.say(
+          this.p1,
+          SG.currentLang === 'tr'
+            ? `SAĞA DOĞRU GİDİYORUM! (${floorNames[this.p1.floor]})`
+            : `HEADING RIGHT! (${floorNames[this.p1.floor]})`,
+          3.0
+        );
+        this.say(
+          this.p2,
+          SG.currentLang === 'tr'
+            ? `SOLA DOĞRU GELİYORUM! (${floorNames[this.p2.floor]})`
+            : `HEADING LEFT! (${floorNames[this.p2.floor]})`,
+          3.0
+        );
+      }
     }
 
     getFloorNames() {
@@ -519,6 +526,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     shout(shouter, target) {
+      if (this.boothMode || this.game.mode === 'booth') return;
       if (shouter.ko || shouter.shoutCd > 0) return;
       shouter.shoutCd = 2.6;
       const lines = SG.t('playerShoutLines');
@@ -1142,7 +1150,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       // Draw linear Side-View Radar Map in the bottom-right Minimap box!
-      this.drawLinearMinimap();
+      if (!(this.boothMode && !this.game.boothDebug)) this.drawLinearMinimap();
     }
 
     drawScreenTag(ctx, x, y, text, bg, fg) {

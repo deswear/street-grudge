@@ -223,6 +223,7 @@ function createSideEngineHarness() {
 
   const events = { outcomes: [], banners: [], popups: [] };
   const game = {
+    mode: 'booth',
     viewW: 1280,
     viewH: 720,
     keys: Object.create(null),
@@ -316,6 +317,37 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   assert.equal(engine.p2.superMeter, 100);
   assert.ok(events.popups.includes('SUPER BANNED!'));
   assert.equal(tel2.bannedAttempts, 2);
+});
+
+test('Booth spawns ZEYNEP and SELIN together on the merged Main Street floor', () => {
+  const { engine } = createSideEngineHarness();
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+
+  engine.start(true, zeynep, selin, { mode: 'booth', seed: 'showcase-01' });
+  assert.equal(engine.p1.id, 'zeynep');
+  assert.equal(engine.p2.id, 'selin');
+  assert.equal(engine.p1.floor, 1);
+  assert.equal(engine.p2.floor, 1);
+  assert.ok(Math.abs(engine.p1.x - engine.p2.x) <= 340);
+  assert.equal(engine.merged, true);
+  assert.equal(engine.mergedEver, true);
+  assert.equal(engine.p1.speechTimer, 0);
+  assert.equal(engine.p2.speechTimer, 0);
+});
+
+test('Booth shout inputs do not create speech bubbles or sound cues', () => {
+  const { engine, game, events } = createSideEngineHarness();
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+
+  engine.start(true, zeynep, selin, { mode: 'booth', seed: 'shout-test' });
+  const before = engine.p1.grudge;
+  engine.shout(engine.p1, engine.p2);
+  assert.equal(engine.p1.speechTimer, 0);
+  assert.equal(engine.p1.grudge, before);
+  assert.deepEqual(events.outcomes, []);
+  assert.equal(game.mode, 'booth');
 });
 
 test('SideFighterEngine resolves 75s booth time-up by HP percentage (p1_win, p2_win, draw)', () => {

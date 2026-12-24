@@ -39,6 +39,24 @@
     return h >>> 0;
   }
 
+  function createSeededRandom(seed) {
+    let state = hashSeed(seed) || 0x6d2b79f5;
+    return function seededRandom() {
+      state = (state + 0x6d2b79f5) | 0;
+      let value = state;
+      value = Math.imul(value ^ (value >>> 15), value | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getBoothSpawnPositions(seed, stageWidth = 5000) {
+    const width = clampNumber(stageWidth, 5000, 1000, 50000);
+    const spread = 160 + Math.floor(createSeededRandom(seed)() * 10);
+    const center = width / 2;
+    return { p1X: center - spread, p2X: center + spread, floor: 1 };
+  }
+
   function pickFallbackBan(seed, offset, excludedId) {
     const base = hashSeed(seed) + offset;
     for (let i = 0; i < DEFAULT_BAN_ORDER.length; i += 1) {
@@ -391,6 +409,8 @@
     BOOTH_MATCH_DURATION_SEC,
     ATTRACT_IDLE_SEC,
     DRAFT_DEFAULT_DURATION_SEC,
+    createSeededRandom,
+    getBoothSpawnPositions,
     LEADERBOARD_MAX_ENTRIES,
     BAN_POOL,
     createDraftSession,
