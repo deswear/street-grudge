@@ -20,14 +20,14 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
-  <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
 
   <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
     <div class="boot-card comic-border">
-      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=7" alt="" />
+      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=8" alt="" />
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
@@ -192,11 +192,11 @@
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
 
-      <!-- 5 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER + ARCADE + 2P + TOP-DOWN + BOOTH KIOSK -->
+      <!-- 5 MODES: 1V1 DUEL + ARCADE + 2P + TOP-DOWN + BOOTH KIOSK -->
       <div class="mode-row mode-5">
-        <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)</button>
+        <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">🥊 1V1 SOKAK DÜELLOSU (1P vs AI)</button>
         <button id="btnModeArcade" class="mode-btn comic-border-sm font-arcade">🏆 ARCADE TURNUVA (5 RAKİP + BOSS)</button>
-        <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)</button>
+        <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">🥊 2P YEREL DÜELLO</button>
         <button id="btnModeTopDown" class="mode-btn comic-border-sm font-arcade">🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)</button>
         <button id="btnModeBooth" class="mode-btn mode-booth comic-border-sm font-arcade">🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)</button>
       </div>
@@ -219,7 +219,7 @@
       <div id="startControlsBox" class="start-controls-box comic-border-sm font-pixel"></div>
 
       <div class="cta-row">
-        <span class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
+        <span id="startMetaNote" class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
         <button id="btnStartGame" class="primary-cta comic-border font-arcade text-outline-sm">GÜNE BAŞLA!</button>
       </div>
     </div>
@@ -303,16 +303,16 @@
   </div>
 
   <!-- MODULAR ENGINE SCRIPTS (100% Offline, Zero Server Needed) -->
-  <script defer src="src/security.js?v=7"></script>
-  <script defer src="src/booth.js?v=7"></script>
-  <script defer src="src/config.js?v=7"></script>
-  <script defer src="src/encounters.js?v=7"></script>
-  <script defer src="src/community.js?v=7"></script>
-  <script defer src="src/audio.js?v=7"></script>
-  <script defer src="src/world.js?v=7"></script>
-  <script defer src="src/fighters.js?v=7"></script>
-  <script defer src="src/renderer.js?v=7"></script>
-  <script defer src="src/sidefighter.js?v=7"></script>
-  <script defer src="src/game.js?v=7"></script>
+  <script defer src="src/security.js?v=8"></script>
+  <script defer src="src/booth.js?v=8"></script>
+  <script defer src="src/config.js?v=8"></script>
+  <script defer src="src/encounters.js?v=8"></script>
+  <script defer src="src/community.js?v=8"></script>
+  <script defer src="src/audio.js?v=8"></script>
+  <script defer src="src/world.js?v=8"></script>
+  <script defer src="src/fighters.js?v=8"></script>
+  <script defer src="src/renderer.js?v=8"></script>
+  <script defer src="src/sidefighter.js?v=8"></script>
+  <script defer src="src/game.js?v=8"></script>
 </body>
 </html>
