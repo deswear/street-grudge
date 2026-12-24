@@ -1269,6 +1269,17 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (!(this.boothMode || this.merged)) this.drawLinearMinimap();
     }
 
+    renderMenuBackdrop(ctx, vw, vh) {
+      ctx.fillStyle = '#0b1220';
+      ctx.fillRect(0, 0, vw, vh);
+      const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(1) : null;
+      if (stageImg && stageImg.naturalWidth > 0 && stageImg.naturalHeight > 0) {
+        const nowMs = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
+        const panX = (nowMs * 0.025) % 4000;
+        this.drawParallaxStage(ctx, stageImg, 0, 0, vw, vh, panX, 0, 0);
+      }
+    }
+
     drawScreenTag(ctx, x, y, text, bg, fg) {
       ctx.fillStyle = bg;
       ctx.strokeStyle = '#111';

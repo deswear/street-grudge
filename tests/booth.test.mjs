@@ -585,6 +585,32 @@ test('English localization catalog contains no Turkish-only diacritics', () => {
   assert.doesNotMatch(enJson, /[şğıİçöüŞĞÇÖÜ]/);
 });
 
+test('Side-view menu/draft/end screens use painted sunset backdrop instead of top-down renderer', () => {
+  const { engine } = createSideEngineHarness();
+  assert.equal(typeof engine.renderMenuBackdrop, 'function');
+  const calls = [];
+  const ctxStub = {
+    fillStyle: '',
+    fillRect: (...args) => calls.push(['fillRect', ...args]),
+    save() {},
+    restore() {},
+    beginPath() {},
+    rect() {},
+    clip() {},
+    translate() {},
+    scale() {},
+    drawImage() {},
+    createLinearGradient: () => ({ addColorStop() {} })
+  };
+  assert.doesNotThrow(() => engine.renderMenuBackdrop(ctxStub, 1280, 720));
+  assert.ok(calls.length >= 1, 'expected fallback slate fillRect call');
+
+  const gameSrc = fs.readFileSync(path.join(ROOT, 'src', 'game.js'), 'utf8');
+  assert.match(gameSrc, /renderMenuBackdrop\(this\.renderer\.ctx, this\.viewW, this\.viewH\)/);
+  assert.match(gameSrc, /if \(this\.mode === 'topdown'\)\s*\{\s*this\.updateTrafficAndPedestrians\(dt\)/);
+  assert.match(gameSrc, /ARROWS \/ RSHIFT/);
+});
+
 test('Default sf1p spawns both fighters face-to-face on Floor 1 with active footsies AI', () => {
   const { engine } = createSideEngineHarness();
   const tpl1 = { id: 'kerem', name: 'KEREM', short: 'KER', maxHp: 125, speed: 260, specialKind: 'fireball' };
