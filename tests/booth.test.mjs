@@ -12,6 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
 
 const Booth = require(path.join(ROOT, 'src', 'booth.js'));
+const { runBoothTelemetrySimulation } = require(path.join(ROOT, 'scripts', 'booth-telemetry-sim.js'));
 
 function createMemoryStorage() {
   const map = new Map();
@@ -169,6 +170,20 @@ test('Victory summary chooses deterministic KO and time-up lines', () => {
     Booth.createBoothVictorySummary({ winnerPlayerNum: 2, durationSec: 41, reason: 'timeup' }),
     'P2 forgot why they were mad at 0:41'
   );
+});
+
+test('30 deterministic AI-vs-AI Booth matches report duration, KO and ability ban telemetry', (t) => {
+  const first = runBoothTelemetrySimulation(30);
+  const second = runBoothTelemetrySimulation(30);
+  assert.deepEqual(first, second);
+  assert.equal(first.matches.length, 30);
+  assert.equal(first.summary.matchCount, 30);
+  assert.ok(first.summary.avgDurationSec > 0 && first.summary.avgDurationSec <= Booth.BOOTH_MATCH_DURATION_SEC);
+  assert.ok(first.summary.avgDurationSec > 5.67, 'Booth balance must improve on the measured 5.67s baseline duration');
+  assert.ok(first.summary.koRate >= 0 && first.summary.koRate <= 1);
+  assert.equal(Object.keys(first.summary.banWinRates).length, Booth.BAN_POOL.length);
+  assert.ok(first.matches.every((match) => match.hits >= 0 && match.durationSec > 0));
+  t.diagnostic(JSON.stringify(first.summary));
 });
 
 test('Winner-stays streak increments on consecutive wins and resets on challenger upset', () => {
@@ -446,6 +461,24 @@ test('Booth shout inputs do not create speech bubbles or sound cues', () => {
   assert.equal(engine.p1.grudge, before);
   assert.deepEqual(events.outcomes, []);
   assert.equal(game.mode, 'booth');
+});
+
+test('Booth balance scales incoming damage without changing non-Booth damage', () => {
+  const damageForMode = (mode) => {
+    const { engine, game } = createSideEngineHarness();
+    game.mode = mode;
+    const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+    const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+    engine.start(true, zeynep, selin, { mode, seed: `damage-${mode}` });
+    engine.p1.floor = 1;
+    engine.p2.floor = 1;
+    const before = engine.p2.hp;
+    engine.applyHit(engine.p1, engine.p2, 'punch', 20);
+    return before - engine.p2.hp;
+  };
+
+  assert.equal(damageForMode('booth'), 10);
+  assert.equal(damageForMode('sf2p'), 20);
 });
 
 test('SideFighterEngine resolves 75s booth time-up by HP percentage (p1_win, p2_win, draw)', () => {

@@ -18,6 +18,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   const STAGE_W = 5000;
   const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
+  const BOOTH_DAMAGE_SCALE = 0.5;
 
   class SideFighterEngine {
     constructor(game) {
@@ -568,7 +569,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const mult = attacker.powerMult * (attacker.grudge >= 70 ? 1.35 : (attacker.grudge < 35 ? 0.75 : 1.0));
       const baseTable = { punch: 10, uppercut: 22, shockwave: 24, cyclone: 20 };
       const rawBase = baseTable[type] || 16;
-      let dmg = customDmg !== null ? customDmg : Math.round(rawBase * mult);
+      const baseDamage = customDmg !== null ? customDmg : Math.round(rawBase * mult);
+      let dmg = Math.max(1, Math.round(baseDamage * (this.boothMode ? BOOTH_DAMAGE_SCALE : 1)));
 
       const canGuard = defender.blocking && defender.hitstun <= 0 && defender.knockdown <= 0;
 

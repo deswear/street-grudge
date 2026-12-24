@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ObvjcUvxYLCt46muQo4JAX56boMMGG17VgYaNgxdso4='; style-src 'self' 'sha256-6cDHxGt+AHfzfCyHbhZbYMWifZ8d+eqthgFE5YyTvsk='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-K07hEnvwAq/cEeT1uw2+rbNmNTOULM1OVqNWlQVJZp8='; style-src 'self' 'sha256-6cDHxGt+AHfzfCyHbhZbYMWifZ8d+eqthgFE5YyTvsk='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -5797,6 +5797,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   const STAGE_W = 5000;
   const GROUND_Y = 0; // Relative floor ground offset inside each floor band
   const GRAVITY = 1580;
+  const BOOTH_DAMAGE_SCALE = 0.5;
 
   class SideFighterEngine {
     constructor(game) {
@@ -6347,7 +6348,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const mult = attacker.powerMult * (attacker.grudge >= 70 ? 1.35 : (attacker.grudge < 35 ? 0.75 : 1.0));
       const baseTable = { punch: 10, uppercut: 22, shockwave: 24, cyclone: 20 };
       const rawBase = baseTable[type] || 16;
-      let dmg = customDmg !== null ? customDmg : Math.round(rawBase * mult);
+      const baseDamage = customDmg !== null ? customDmg : Math.round(rawBase * mult);
+      let dmg = Math.max(1, Math.round(baseDamage * (this.boothMode ? BOOTH_DAMAGE_SCALE : 1)));
 
       const canGuard = defender.blocking && defender.hitstun <= 0 && defender.knockdown <= 0;
 
