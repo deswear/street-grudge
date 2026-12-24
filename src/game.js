@@ -192,7 +192,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=6';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=7';
         portrait.alt = f.short;
 
         const nameEl = document.createElement('div');
@@ -474,6 +474,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (document.body && document.body.classList) {
         document.body.classList.toggle('booth-active', m === 'booth');
         document.body.classList.toggle('booth-clean', m === 'booth' && !this.boothDebug);
+        document.body.classList.toggle('debug-mode', !!this.boothDebug);
       }
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       const btnArcade = document.getElementById('btnModeArcade');
@@ -828,13 +829,13 @@ window.StreetGrudge = window.StreetGrudge || {};
             SG.currentLang === 'tr'
               ? `SERİ x${this.winStreak} MEYDAN OKUMASI!`
               : `STREAK x${this.winStreak} BOSS INVASION!`,
-            3.0
+            1.5
           );
         } else {
           this.showBanner(
             SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
             `${SG.currentLang === 'tr' ? 'SEBEP' : 'GRUDGE'}: "${this.grudgeReason}"`,
-            2.6
+            1.1
           );
         }
         this.sfx.challenger();
@@ -2538,7 +2539,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.showBanner(
         `BOOTH MATCH — ${SG.Booth.BOOTH_MATCH_DURATION_SEC}s!`,
         `P1 NO ${b1} • P2 NO ${b2}`,
-        2.6
+        1.1
       );
       this.sfx.challenger();
     }
