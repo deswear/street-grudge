@@ -25,6 +25,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.game = game;
       this.active = false;
       this.is2P = false;
+      this.p2HumanJoined = false;
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
@@ -55,6 +56,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     start(is2P, p1Template, p2Template, options = {}) {
       this.active = true;
       this.is2P = is2P;
+      this.p2HumanJoined = false;
       const boothMode = options.mode === 'booth' || this.game.mode === 'booth';
       this.boothMode = boothMode;
       this.merged = boothMode;
@@ -275,6 +277,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         else if (code === 'KeyE') this.shout(this.p1, this.p2);
 
         // P2: Arrows + J(Punch) K(Kick) L(Block) U(Special) Enter/RShift(Dash) O(Shout)
+        const p2JoinKeys = ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'Enter', 'ShiftRight'];
+        if (p2JoinKeys.includes(code)) this.activateP2Human();
         if (code === 'ArrowUp') this.tryUseConnectorOrJump(this.p2);
         else if (code === 'KeyJ') this.startAttack(this.p2, 'punch');
         else if (code === 'KeyK') this.startAttack(this.p2, this.p2.crouching ? 'sweep' : 'kick');
@@ -284,10 +288,26 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
+    activateP2Human() {
+      if (!this.is2P || this.attractMode || this.p2HumanJoined) return;
+      this.p2HumanJoined = true;
+      if (this.p2) {
+        this.p2.blocking = false;
+        this.spawnPopup(
+          this.p2.x,
+          -112,
+          SG.currentLang === 'tr' ? '2P KATILDI!' : 'P2 JOINED!',
+          '#38bdf8',
+          0.88,
+          this.p2.floor
+        );
+      }
+    }
+
     tryUseConnectorOrJump(f) {
       if (f.ko || f.hitstun > 0 || f.knockdown > 0) return;
-      // Check if standing in front of a Subway Stair or Office Elevator!
-      if (f.y === 0 && f.floorSwitchCd <= 0) {
+      // Check if standing in front of a Subway Stair or Office Elevator! (disabled in Booth single-floor mode)
+      if (!this.boothMode && f.y === 0 && f.floorSwitchCd <= 0) {
         for (const c of this.connectors) {
           if (Math.abs(f.x - c.x) < 62 && (f.floor === c.from || f.floor === c.to)) {
             f.floor = (f.floor === c.from) ? c.to : c.from;
@@ -692,12 +712,19 @@ window.StreetGrudge = window.StreetGrudge || {};
       const p1PrevX = this.p1.x;
       const p2PrevX = this.p2.x;
 
+      if (this.is2P && !this.attractMode && !this.p2HumanJoined) {
+        const k = this.game.keys || {};
+        if (k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown || k.KeyJ || k.KeyK || k.KeyL || k.KeyU || k.Enter || k.ShiftRight) {
+          this.activateP2Human();
+        }
+      }
+
       if (this.attractMode) {
         this.updateAiRival(this.p1, this.p2, dt);
         this.updateAiRival(this.p2, this.p1, dt);
       } else {
         this.updateFighter(this.p1, this.p2, dt);
-        if (this.is2P) this.updateFighter(this.p2, this.p1, dt);
+        if (this.is2P && this.p2HumanJoined) this.updateFighter(this.p2, this.p1, dt);
         else this.updateAiRival(this.p2, this.p1, dt);
       }
 
@@ -876,8 +903,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         return;
       }
 
-      // Player input (only for human-controlled fighters)
-      if (f.isPlayer) {
+      // Player input (only for human-controlled fighters; P2 starts on drop-in AI autopilot until a P2 key is pressed)
+      const humanControlled = f.isPlayer && !this.attractMode && !(this.is2P && f.playerNum === 2 && !this.p2HumanJoined);
+      if (humanControlled) {
         const keys = this.game.keys;
         let moveX = 0;
         let crouch = false;
@@ -1476,45 +1504,41 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      // Draw Stairs & Elevators on this floor! (Sleek glowing neon portal doors)
-      for (const c of this.connectors) {
-        if (c.from !== floor && c.to !== floor) continue;
-        const cx = vx + vw / 2 + (c.x - camX) + sx;
-        if (cx < vx - 90 || cx > vx + vw + 90) continue;
-        const goUp = floor === c.from;
-        const accent = c.kind === 'metro' ? '#38bdf8' : '#a78bfa';
-        ctx.save();
-        ctx.fillStyle = 'rgba(10, 15, 30, 0.78)';
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 3;
-        ctx.shadowColor = accent;
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(cx - 40, groundScreenY - 106, 80, 106, [12, 12, 0, 0]);
-        else ctx.rect(cx - 40, groundScreenY - 106, 80, 106);
-        ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(cx, groundScreenY - 96); ctx.lineTo(cx, groundScreenY); ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(cx - 44, groundScreenY - 130, 88, 20, 6);
-        else ctx.rect(cx - 44, groundScreenY - 130, 88, 20);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ffe135';
-        ctx.font = '900 11px "Courier New", monospace';
-        ctx.textAlign = 'center';
-        const upTxt = SG.currentLang === 'tr' ? `▲ ${keyHint} YUKARI` : `▲ ${keyHint} UP`;
-        const dnTxt = SG.currentLang === 'tr' ? `▼ ${keyHint} AŞAĞI` : `▼ ${keyHint} DOWN`;
-        ctx.fillText(goUp ? upTxt : dnTxt, cx, groundScreenY - 116);
-        ctx.fillStyle = accent;
-        ctx.font = 'bold 10px "Courier New", monospace';
-        ctx.fillText(c.kind === 'metro' ? 'METRO' : (SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'), cx, groundScreenY - 52);
-        ctx.textAlign = 'left';
-        ctx.restore();
+      // Draw Subway/Elevator transit street signs on multi-floor modes (hidden in Booth single-floor mode)
+      if (!this.boothMode) {
+        for (const c of this.connectors) {
+          if (c.from !== floor && c.to !== floor) continue;
+          const cx = vx + vw / 2 + (c.x - camX) + sx;
+          if (cx < vx - 90 || cx > vx + vw + 90) continue;
+          const goUp = floor === c.from;
+          const isMetro = c.kind === 'metro';
+          ctx.save();
+          // Subtle sidewalk threshold pad
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.fillRect(cx - 26, groundScreenY - 3, 52, 5);
+          // Slim iron sign post
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(cx - 2, groundScreenY - 92, 4, 92);
+          // Crisp horizontal transit sign plaque (no neon glow)
+          ctx.fillStyle = isMetro ? '#0369a1' : '#1e293b';
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(cx - 46, groundScreenY - 114, 92, 24, 4);
+          else ctx.rect(cx - 46, groundScreenY - 114, 92, 24);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px "Trebuchet MS", "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          const arrow = goUp ? '▲' : '▼';
+          const label = isMetro
+            ? `METRO ${arrow} ${keyHint}`
+            : `${SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'} ${arrow} ${keyHint}`;
+          ctx.fillText(label, cx, groundScreenY - 98.5);
+          ctx.textAlign = 'left';
+          ctx.restore();
+        }
       }
 
       // Draw Floor Pedestrians

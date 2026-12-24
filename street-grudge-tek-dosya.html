@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-L0MlB7T6LLWv4FTn9FTEHUuRy2ehe9J0ypXqtXcK1nU='; style-src 'self' 'sha256-s8QGNFpAnJHRTcaJL1nEECUqhC4IehMuT5K3Vmbibo8='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EDi1D9yA37vxch6D+kxkNCietI9p44cT9l+C5FDUGXc='; style-src 'self' 'sha256-0tskNK6C3qXkwhkFfNqUmKAGpmCS+wqf4CmcCrnzXZ0='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -116,6 +116,15 @@ canvas#gameCanvas {
   width: 100%;
   max-width: 1060px;
   margin: 0 auto;
+  padding: 10px 14px 18px;
+  background: linear-gradient(180deg, rgba(8, 12, 22, 0.84) 0%, rgba(8, 12, 22, 0.42) 72%, rgba(8, 12, 22, 0) 100%);
+}
+
+#hud .comic-border,
+#hud .comic-border-sm {
+  border-width: 1.5px;
+  border-color: rgba(15, 23, 42, 0.9);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .hud-top-row {
@@ -377,29 +386,49 @@ canvas#gameCanvas {
   gap: 6px;
 }
 .util-btn {
-  padding: 4px 9px;
-  color: #111;
+  padding: 5px 10px;
+  background: rgba(11, 18, 32, 0.78);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border-radius: 5px;
   font-size: 11px;
   cursor: pointer;
 }
-.util-btn.amber { background: #fef3c7; }
-.util-btn.sky   { background: #e0f2fe; }
-.util-btn.lilac { background: #f3e8ff; }
-.util-btn.rose  { background: #fee2e2; }
-.util-btn:hover { filter: brightness(0.95); }
+.util-btn.amber,
+.util-btn.sky,
+.util-btn.lilac,
+.util-btn.rose {
+  background: rgba(11, 18, 32, 0.78);
+  color: #e2e8f0;
+}
+.util-btn:hover {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: #38bdf8;
+  color: #ffffff;
+  filter: none;
+}
+.util-btn.rose:hover {
+  border-color: #fb7185;
+  color: #fecdd3;
+}
 
 .controls-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  padding: 6px 10px;
-  background: rgba(17, 17, 17, 0.9);
-  border: 2px solid #ffe135;
-  border-radius: 6px;
+  padding: 6px 12px;
+  background: rgba(8, 12, 22, 0.74);
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
   font-size: 11px;
-  color: #f8fafc;
+  color: #cbd5e1;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .keycap {
@@ -407,12 +436,12 @@ canvas#gameCanvas {
   align-items: center;
   justify-content: center;
   min-width: 22px;
-  height: 20px;
+  height: 19px;
   padding: 0 5px;
-  background: #fffbeb;
-  color: #111;
-  border: 2px solid #111;
-  box-shadow: 0 2px 0 #111;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: none;
   border-radius: 4px;
   font-family: 'Courier New', monospace;
   font-weight: 900;
@@ -479,9 +508,9 @@ canvas#gameCanvas {
   -webkit-backdrop-filter: none;
 }
 #pauseModal {
-  background: rgba(10, 14, 26, 0.46);
-  backdrop-filter: blur(9px);
-  -webkit-backdrop-filter: blur(9px);
+  background: rgba(6, 10, 20, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .modal-card {
   width: 100%;
@@ -496,7 +525,6 @@ canvas#gameCanvas {
   animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #startModal .modal-card,
-#pauseModal .modal-card,
 #bootSplash .boot-card {
   background: linear-gradient(165deg, rgba(16, 22, 38, 0.88), rgba(9, 13, 24, 0.94));
   color: #f8fafc;
@@ -505,8 +533,25 @@ canvas#gameCanvas {
   border: 2.5px solid rgba(251, 146, 60, 0.65);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 24px rgba(244, 63, 94, 0.18);
 }
-#startModal .modal-card.halftone-bg,
+#pauseModal .modal-card,
 #pauseModal .modal-card.halftone-bg {
+  max-width: 360px;
+  padding: 30px 26px 26px;
+  background: rgba(11, 18, 32, 0.94);
+  background-image: none;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+#pauseModal .end-title {
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  text-shadow: none;
+  margin: 0 0 8px;
+}
+#startModal .modal-card.halftone-bg {
   background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(165deg, rgba(16, 22, 38, 0.88), rgba(9, 13, 24, 0.94));
   background-size: 10px 10px, 100% 100%;
 }
@@ -514,12 +559,37 @@ canvas#gameCanvas {
 #startModal .pick-label { color: #cbd5e1; }
 #startModal .meta-note { color: #94a3b8; }
 #startModal .title-sub { color: #fda4af; }
-#startModal .pitch-box,
-#pauseModal .pitch-box {
+#startModal .pitch-box {
   background: rgba(15, 23, 42, 0.82);
   color: #e2e8f0;
   border-color: rgba(148, 163, 184, 0.38);
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+#pauseModal .pitch-box {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0 0 22px;
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.45;
+}
+#pauseModal .primary-cta {
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 12px 16px;
+  background: #38bdf8;
+  color: #0b1220;
+  border: none;
+  border-radius: 7px;
+  box-shadow: none;
+  text-shadow: none;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+#pauseModal .primary-cta:hover {
+  background: #7dd3fc;
 }
 #startModal .mode-btn {
   background: rgba(30, 41, 59, 0.86);
@@ -577,9 +647,19 @@ canvas#gameCanvas {
   padding: 10px 26px 8px;
 }
 #pauseModal .secondary-cta {
-  background: rgba(30, 41, 59, 0.9);
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
   color: #e2e8f0;
-  border-color: rgba(148, 163, 184, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+  box-shadow: none;
+  font-size: 12px;
+}
+#pauseModal .secondary-cta:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
 @keyframes modalPop {
@@ -932,7 +1012,7 @@ button:focus-visible {
   transition: width 0.12s linear;
 }
 
-.util-btn.emerald { background: #d1fae5; }
+.util-btn.emerald { background: rgba(11, 18, 32, 0.78); color: #e2e8f0; }
 
 .mode-row.mode-3 {
   grid-template-columns: repeat(3, 1fr);
@@ -1244,11 +1324,11 @@ body.booth-active .hud-top-row {
 }
 
 body.booth-active .fighter-panel {
-  padding: 6px;
-  border: 1px solid #38bdf8;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.94);
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 body.booth-active .fighter-name,
@@ -1277,20 +1357,24 @@ body.booth-active .ko-badge {
   width: 80px;
   height: 58px;
   transform: none;
-  background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
-  border-color: #38bdf8;
+  background: #0b1220;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-top: 3px solid #38bdf8;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 body.booth-active .ko-badge-title {
-  color: #0f172a;
-  font-size: 22px;
-  letter-spacing: 0.08em;
+  color: #38bdf8;
+  font-size: 15px;
+  letter-spacing: 0.14em;
   text-shadow: none;
 }
 
 body.booth-active .ko-badge-clock {
-  font-size: 12px;
-  color: #0f172a;
+  font-size: 20px;
+  font-weight: 900;
+  color: #f8fafc;
+  margin-top: 1px;
 }
 
 body.booth-active .zone-badge {
@@ -1306,12 +1390,14 @@ body.booth-active .zone-badge {
 }
 
 .active-ban-strip {
-  margin-top: 6px;
-  padding: 5px 10px;
-  border: 1px solid #38bdf8;
-  border-radius: 5px;
+  width: fit-content;
+  margin: 6px auto 0;
+  padding: 4px 14px;
+  border: none;
+  border-bottom: 2px solid #38bdf8;
+  border-radius: 4px;
   background: #0f172a;
-  color: #ffffff;
+  color: #e2e8f0;
   text-align: center;
   font-size: 11px;
   font-weight: 900;
@@ -1385,7 +1471,7 @@ body.booth-active #btnDraftLock {
 
   <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
     <div class="boot-card comic-border">
-      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=5" alt="" />
+      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=6" alt="" />
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
@@ -2814,23 +2900,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=5',
-    ryo: 'assets/fighter_kerem.png?v=5',
-    demir: 'assets/fighter_demir.png?v=5',
-    brutus: 'assets/fighter_demir.png?v=5',
-    zeynep: 'assets/fighter_zeynep.png?v=5',
-    chun: 'assets/fighter_zeynep.png?v=5',
-    kadir: 'assets/fighter_kadir.png?v=5',
-    kenji: 'assets/fighter_kadir.png?v=5',
-    dorado: 'assets/fighter_kadir.png?v=5',
-    selin: 'assets/fighter_selin.png?v=5',
-    bison: 'assets/fighter_selin.png?v=5',
-    boss_tarik: 'assets/fighter_tarik.png?v=5'
+    kerem: 'assets/fighter_kerem.png?v=6',
+    ryo: 'assets/fighter_kerem.png?v=6',
+    demir: 'assets/fighter_demir.png?v=6',
+    brutus: 'assets/fighter_demir.png?v=6',
+    zeynep: 'assets/fighter_zeynep.png?v=6',
+    chun: 'assets/fighter_zeynep.png?v=6',
+    kadir: 'assets/fighter_kadir.png?v=6',
+    kenji: 'assets/fighter_kadir.png?v=6',
+    dorado: 'assets/fighter_kadir.png?v=6',
+    selin: 'assets/fighter_selin.png?v=6',
+    bison: 'assets/fighter_selin.png?v=6',
+    boss_tarik: 'assets/fighter_tarik.png?v=6'
   });
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=5';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=6';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -2845,9 +2931,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=5',
-    1: 'assets/stage_street.jpg?v=5',
-    2: 'assets/stage_skybridge.jpg?v=5'
+    0: 'assets/stage_subway.jpg?v=6',
+    1: 'assets/stage_street.jpg?v=6',
+    2: 'assets/stage_skybridge.jpg?v=6'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -2866,9 +2952,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=5',
-    trash: 'assets/prop_trash.png?v=5',
-    espresso: 'assets/prop_espresso.png?v=5'
+    hydrant: 'assets/prop_hydrant.png?v=6',
+    trash: 'assets/prop_trash.png?v=6',
+    espresso: 'assets/prop_espresso.png?v=6'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -5812,6 +5898,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.game = game;
       this.active = false;
       this.is2P = false;
+      this.p2HumanJoined = false;
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
@@ -5842,6 +5929,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     start(is2P, p1Template, p2Template, options = {}) {
       this.active = true;
       this.is2P = is2P;
+      this.p2HumanJoined = false;
       const boothMode = options.mode === 'booth' || this.game.mode === 'booth';
       this.boothMode = boothMode;
       this.merged = boothMode;
@@ -6062,6 +6150,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         else if (code === 'KeyE') this.shout(this.p1, this.p2);
 
         // P2: Arrows + J(Punch) K(Kick) L(Block) U(Special) Enter/RShift(Dash) O(Shout)
+        const p2JoinKeys = ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'Enter', 'ShiftRight'];
+        if (p2JoinKeys.includes(code)) this.activateP2Human();
         if (code === 'ArrowUp') this.tryUseConnectorOrJump(this.p2);
         else if (code === 'KeyJ') this.startAttack(this.p2, 'punch');
         else if (code === 'KeyK') this.startAttack(this.p2, this.p2.crouching ? 'sweep' : 'kick');
@@ -6071,10 +6161,26 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
+    activateP2Human() {
+      if (!this.is2P || this.attractMode || this.p2HumanJoined) return;
+      this.p2HumanJoined = true;
+      if (this.p2) {
+        this.p2.blocking = false;
+        this.spawnPopup(
+          this.p2.x,
+          -112,
+          SG.currentLang === 'tr' ? '2P KATILDI!' : 'P2 JOINED!',
+          '#38bdf8',
+          0.88,
+          this.p2.floor
+        );
+      }
+    }
+
     tryUseConnectorOrJump(f) {
       if (f.ko || f.hitstun > 0 || f.knockdown > 0) return;
-      // Check if standing in front of a Subway Stair or Office Elevator!
-      if (f.y === 0 && f.floorSwitchCd <= 0) {
+      // Check if standing in front of a Subway Stair or Office Elevator! (disabled in Booth single-floor mode)
+      if (!this.boothMode && f.y === 0 && f.floorSwitchCd <= 0) {
         for (const c of this.connectors) {
           if (Math.abs(f.x - c.x) < 62 && (f.floor === c.from || f.floor === c.to)) {
             f.floor = (f.floor === c.from) ? c.to : c.from;
@@ -6479,12 +6585,19 @@ window.StreetGrudge = window.StreetGrudge || {};
       const p1PrevX = this.p1.x;
       const p2PrevX = this.p2.x;
 
+      if (this.is2P && !this.attractMode && !this.p2HumanJoined) {
+        const k = this.game.keys || {};
+        if (k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown || k.KeyJ || k.KeyK || k.KeyL || k.KeyU || k.Enter || k.ShiftRight) {
+          this.activateP2Human();
+        }
+      }
+
       if (this.attractMode) {
         this.updateAiRival(this.p1, this.p2, dt);
         this.updateAiRival(this.p2, this.p1, dt);
       } else {
         this.updateFighter(this.p1, this.p2, dt);
-        if (this.is2P) this.updateFighter(this.p2, this.p1, dt);
+        if (this.is2P && this.p2HumanJoined) this.updateFighter(this.p2, this.p1, dt);
         else this.updateAiRival(this.p2, this.p1, dt);
       }
 
@@ -6663,8 +6776,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         return;
       }
 
-      // Player input (only for human-controlled fighters)
-      if (f.isPlayer) {
+      // Player input (only for human-controlled fighters; P2 starts on drop-in AI autopilot until a P2 key is pressed)
+      const humanControlled = f.isPlayer && !this.attractMode && !(this.is2P && f.playerNum === 2 && !this.p2HumanJoined);
+      if (humanControlled) {
         const keys = this.game.keys;
         let moveX = 0;
         let crouch = false;
@@ -7263,45 +7377,41 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      // Draw Stairs & Elevators on this floor! (Sleek glowing neon portal doors)
-      for (const c of this.connectors) {
-        if (c.from !== floor && c.to !== floor) continue;
-        const cx = vx + vw / 2 + (c.x - camX) + sx;
-        if (cx < vx - 90 || cx > vx + vw + 90) continue;
-        const goUp = floor === c.from;
-        const accent = c.kind === 'metro' ? '#38bdf8' : '#a78bfa';
-        ctx.save();
-        ctx.fillStyle = 'rgba(10, 15, 30, 0.78)';
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 3;
-        ctx.shadowColor = accent;
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(cx - 40, groundScreenY - 106, 80, 106, [12, 12, 0, 0]);
-        else ctx.rect(cx - 40, groundScreenY - 106, 80, 106);
-        ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(cx, groundScreenY - 96); ctx.lineTo(cx, groundScreenY); ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(cx - 44, groundScreenY - 130, 88, 20, 6);
-        else ctx.rect(cx - 44, groundScreenY - 130, 88, 20);
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ffe135';
-        ctx.font = '900 11px "Courier New", monospace';
-        ctx.textAlign = 'center';
-        const upTxt = SG.currentLang === 'tr' ? `▲ ${keyHint} YUKARI` : `▲ ${keyHint} UP`;
-        const dnTxt = SG.currentLang === 'tr' ? `▼ ${keyHint} AŞAĞI` : `▼ ${keyHint} DOWN`;
-        ctx.fillText(goUp ? upTxt : dnTxt, cx, groundScreenY - 116);
-        ctx.fillStyle = accent;
-        ctx.font = 'bold 10px "Courier New", monospace';
-        ctx.fillText(c.kind === 'metro' ? 'METRO' : (SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'), cx, groundScreenY - 52);
-        ctx.textAlign = 'left';
-        ctx.restore();
+      // Draw Subway/Elevator transit street signs on multi-floor modes (hidden in Booth single-floor mode)
+      if (!this.boothMode) {
+        for (const c of this.connectors) {
+          if (c.from !== floor && c.to !== floor) continue;
+          const cx = vx + vw / 2 + (c.x - camX) + sx;
+          if (cx < vx - 90 || cx > vx + vw + 90) continue;
+          const goUp = floor === c.from;
+          const isMetro = c.kind === 'metro';
+          ctx.save();
+          // Subtle sidewalk threshold pad
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.fillRect(cx - 26, groundScreenY - 3, 52, 5);
+          // Slim iron sign post
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(cx - 2, groundScreenY - 92, 4, 92);
+          // Crisp horizontal transit sign plaque (no neon glow)
+          ctx.fillStyle = isMetro ? '#0369a1' : '#1e293b';
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(cx - 46, groundScreenY - 114, 92, 24, 4);
+          else ctx.rect(cx - 46, groundScreenY - 114, 92, 24);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px "Trebuchet MS", "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          const arrow = goUp ? '▲' : '▼';
+          const label = isMetro
+            ? `METRO ${arrow} ${keyHint}`
+            : `${SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'} ${arrow} ${keyHint}`;
+          ctx.fillText(label, cx, groundScreenY - 98.5);
+          ctx.textAlign = 'left';
+          ctx.restore();
+        }
       }
 
       // Draw Floor Pedestrians
@@ -8137,7 +8247,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=5';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=6';
         portrait.alt = f.short;
 
         const nameEl = document.createElement('div');
