@@ -494,6 +494,7 @@ test('SideFighterEngine resolves 75s booth time-up by HP percentage (p1_win, p2_
     engine.start(true, tpl1, tpl2, { matchTimeLimit: 75 });
     engine.p1.hp = hp1;
     engine.p2.hp = hp2;
+    engine.roundIntroTimer = 0;
     engine.roundTime = 75.01;
     engine.update(0.016);
     assert.deepEqual(events.outcomes, [expected]);
@@ -526,12 +527,23 @@ test('Booth P2 runs drop-in AI until a P2 key is pressed and jumps instead of sw
 
   assert.equal(engine.p2HumanJoined, false);
   const startP2X = engine.p2.x;
-  for (let i = 0; i < 15; i++) engine.update(0.05);
+  // First 0.65s is the READY... FIGHT! combat lock (no hits/movement)
+  for (let i = 0; i < 10; i++) engine.update(0.05);
+  assert.equal(engine.p2.x, startP2X, 'expected fighters frozen during roundIntroTimer');
+
+  // After round intro ends, AI P2 actively advances toward P1
+  for (let i = 0; i < 20; i++) engine.update(0.05);
   assert.ok(engine.p2.x < startP2X, `expected AI P2 to move left toward P1 (${engine.p2.x} < ${startP2X})`);
 
-  // Pressing ArrowLeft drops P2 into human control seamlessly
+  // Pressing a single accidental KeyJ must NOT freeze P2 AI; ArrowLeft explicitly joins P2
+  engine.handleKeyDown('KeyJ');
+  assert.equal(engine.p2HumanJoined, false);
   engine.handleKeyDown('ArrowLeft');
   assert.equal(engine.p2HumanJoined, true);
+
+  // Idle P2 for 3.6s automatically hands control back to AI
+  for (let i = 0; i < 72; i++) engine.update(0.05);
+  assert.equal(engine.p2HumanJoined, false, 'expected idle P2 to return to AI autopilot');
 
   // Standing directly on a floor connector in Booth mode must jump instead of switching floors
   const connector = engine.connectors.find((c) => c.from === 1 || c.to === 1);
@@ -544,6 +556,33 @@ test('Booth P2 runs drop-in AI until a P2 key is pressed and jumps instead of sw
   engine.tryUseConnectorOrJump(engine.p1);
   assert.equal(engine.p1.floor, 1);
   assert.ok(engine.p1.vy < 0, `expected jump impulse vy < 0, got ${engine.p1.vy}`);
+});
+
+test('Zero Capcom IP terms leak into rosters, localization, or index.html', () => {
+  const readLocal = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const sandbox = { window: {} };
+  vm.runInNewContext(readLocal('src/config.js'), sandbox);
+  const SG = sandbox.window.StreetGrudge;
+  const banned = /\b(?:chun[- ]?liquid|chun[- ]?li|bison|shoryu\w*|hadou\w*|capcom|street fighter)\b/i;
+
+  const rosterCopy = (list) => list.map(({ name, short, specialName, taunts }) => ({ name, short, specialName, taunts }));
+  const corpus = [
+    readLocal('index.html'),
+    JSON.stringify(rosterCopy(SG.PLAYABLE_ROSTER)),
+    JSON.stringify(rosterCopy(SG.RIVAL_ROSTER)),
+    JSON.stringify(SG.I18N)
+  ];
+  for (const chunk of corpus) {
+    assert.doesNotMatch(chunk, banned);
+  }
+});
+
+test('English localization catalog contains no Turkish-only diacritics', () => {
+  const readLocal = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const sandbox = { window: {} };
+  vm.runInNewContext(readLocal('src/config.js'), sandbox);
+  const enJson = JSON.stringify(sandbox.window.StreetGrudge.I18N.en);
+  assert.doesNotMatch(enJson, /[şğıİçöüŞĞÇÖÜ]/);
 });
 
 test('Default sf1p spawns both fighters face-to-face on Floor 1 with active footsies AI', () => {

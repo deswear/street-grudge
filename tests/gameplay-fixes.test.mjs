@@ -190,6 +190,7 @@ test('v3.2 SELİN lightning_blitz, Hydrant Air-Juggle Geyser, and BOSS_RIVAL AM�
 
   const side = new SG.SideFighterEngine(gameStub);
   side.start(false, selin, SG.BOSS_RIVAL);
+  side.roundIntroTimer = 0;
   assert.equal(side.p2.isBoss, true, 'SideFighterEngine must preserve isBoss flag on AMİR TARIK');
 
   // 1) SELİN lightning_blitz lunges forward, surges Grudge, spawns bolt, and connects melee hit

@@ -26,6 +26,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.active = false;
       this.is2P = false;
       this.p2HumanJoined = false;
+      this.p2IdleTimer = 0;
+      this.p2JoinTapCount = 0;
+      this.p2JoinTapWindow = 0;
+      this.roundIntroTimer = 0;
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
@@ -57,6 +61,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.active = true;
       this.is2P = is2P;
       this.p2HumanJoined = false;
+      this.p2IdleTimer = 0;
+      this.p2JoinTapCount = 0;
+      this.p2JoinTapWindow = 0;
+      this.roundIntroTimer = options && options.attractMode ? 0 : 0.65;
+      if (this.game && typeof this.game.releaseHeldKeys === 'function') this.game.releaseHeldKeys();
       const boothMode = options.mode === 'booth' || this.game.mode === 'booth';
       this.boothMode = boothMode;
       this.merged = boothMode;
@@ -260,6 +269,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     handleKeyDown(code) {
       if (!this.active || this.game.gameOver) return;
+      if (this.roundIntroTimer > 0) return;
       const g = this.game;
 
       if (!this.is2P) {
@@ -280,26 +290,44 @@ window.StreetGrudge = window.StreetGrudge || {};
         else if (code === 'Space') this.startDash(this.p1);
         else if (code === 'KeyE') this.shout(this.p1, this.p2);
 
-        // P2: Arrows + J(Punch) K(Kick) L(Block) U(Special) Enter/RShift(Dash) O(Shout)
-        const p2JoinKeys = ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'Enter', 'ShiftRight'];
-        if (p2JoinKeys.includes(code)) this.activateP2Human();
-        if (code === 'ArrowUp') this.tryUseConnectorOrJump(this.p2);
-        else if (code === 'KeyJ') this.startAttack(this.p2, 'punch');
-        else if (code === 'KeyK') this.startAttack(this.p2, this.p2.crouching ? 'sweep' : 'kick');
-        else if (code === 'KeyU') this.startSpecial(this.p2);
-        else if (code === 'Enter' || code === 'ShiftRight') this.startDash(this.p2);
-        else if (code === 'KeyO') this.shout(this.p2, this.p1);
+        // P2: Arrows + J(Punch) K(Kick) L(Block) U(Special) RShift(Dash) O(Shout)
+        // Enter excluded so modal lock never triggers P2; accidental single J/K/L/U tap won't freeze P2 AI!
+        const p2ArrowKeys = ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'];
+        const p2ActionKeys = ['KeyJ', 'KeyK', 'KeyL', 'KeyU', 'ShiftRight'];
+        const isP2Key = p2ArrowKeys.includes(code) || p2ActionKeys.includes(code);
+        if (isP2Key) {
+          if (this.p2HumanJoined) {
+            this.p2IdleTimer = 0;
+          } else if (p2ArrowKeys.includes(code)) {
+            this.activateP2Human();
+          } else {
+            this.p2JoinTapCount = this.p2JoinTapWindow > 0 ? this.p2JoinTapCount + 1 : 1;
+            this.p2JoinTapWindow = 1.4;
+            if (this.p2JoinTapCount >= 2) this.activateP2Human();
+          }
+        }
+        if (this.p2HumanJoined) {
+          if (code === 'ArrowUp') this.tryUseConnectorOrJump(this.p2);
+          else if (code === 'KeyJ') this.startAttack(this.p2, 'punch');
+          else if (code === 'KeyK') this.startAttack(this.p2, this.p2.crouching ? 'sweep' : 'kick');
+          else if (code === 'KeyU') this.startSpecial(this.p2);
+          else if (code === 'ShiftRight') this.startDash(this.p2);
+        }
+        if (code === 'KeyO') this.shout(this.p2, this.p1);
       }
     }
 
     activateP2Human() {
       if (!this.is2P || this.attractMode || this.p2HumanJoined) return;
       this.p2HumanJoined = true;
+      this.p2IdleTimer = 0;
+      this.p2JoinTapCount = 0;
+      this.p2JoinTapWindow = 0;
       if (this.p2) {
         this.p2.blocking = false;
         this.spawnPopup(
           this.p2.x,
-          -112,
+          -156,
           SG.currentLang === 'tr' ? '2P KATILDI!' : 'P2 JOINED!',
           '#38bdf8',
           0.88,
@@ -616,7 +644,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           defender.superMeter = Math.min(100, defender.superMeter + 24);
           attacker.hitstun = 0.55;
           attacker.vx = -attacker.facing * 240;
-          this.spawnPopup(defender.x, defender.y - 95, 'PARRY!!', '#ffe135', 1.35, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 152, 'PARRY!!', '#ffe135', 1.3, defender.floor);
           this.spawnParticles(defender.x, defender.y - 50, '#ffe135', 16, defender.floor);
           return;
         }
@@ -629,7 +657,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         dmg = Math.max(2, Math.round(dmg * 0.22));
         this.game.sfx.block();
         defender.vx = attacker.facing * 140;
-        this.spawnPopup(defender.x, defender.y - 85, 'BLOCK!', '#38bdf8', 0.95, defender.floor);
+        this.spawnPopup(defender.x, defender.y - 148, 'BLOCK!', '#38bdf8', 0.95, defender.floor);
         this.spawnParticles(defender.x, defender.y - 50, '#93c5fd', 8, defender.floor);
       } else {
         const heavy = (
@@ -642,12 +670,12 @@ window.StreetGrudge = window.StreetGrudge || {};
           this.shake = 12;
           this.game.hitstop = 0.065;
           const words = ['WHAM!!', 'KRAK!!', 'SMASH!!', 'POW!!'];
-          this.spawnPopup(defender.x, defender.y - 92, words[Math.floor(Math.random() * words.length)], '#ffe135', 1.3, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 158, words[Math.floor(Math.random() * words.length)], '#ffe135', 1.25, defender.floor);
         } else {
           this.game.sfx.hitLight();
           this.shake = 6;
           this.game.hitstop = 0.032;
-          this.spawnPopup(defender.x, defender.y - 84, 'POW!', '#fb923c', 1.0, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 148, 'POW!', '#fb923c', 1.0, defender.floor);
         }
         this.spawnParticles(defender.x, defender.y - 50, '#fde047', 12, defender.floor);
         defender.hitstun = heavy ? 0.34 : 0.20;
@@ -695,7 +723,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     update(dt) {
       if (!this.active) return;
-      this.roundTime += dt;
       this.shake = Math.max(0, this.shake - dt * 36);
       this.mergeFlash = Math.max(0, this.mergeFlash - dt);
 
@@ -703,13 +730,56 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.subwayTrainX += 760 * dt;
       if (this.subwayTrainX > STAGE_W + 900) this.subwayTrainX = -900;
 
+      // Round-start READY... FIGHT! combat lock (prevents cheap-shot hits on frame 1)
+      if (this.roundIntroTimer > 0) {
+        this.roundIntroTimer = Math.max(0, this.roundIntroTimer - dt);
+        this.p1.moveVelX = 0;
+        this.p2.moveVelX = 0;
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          const pp = this.popups[i];
+          pp.y += pp.vy * dt;
+          pp.life -= dt;
+          if (pp.life <= 0) this.popups.splice(i, 1);
+        }
+        return;
+      }
+
+      this.roundTime += dt;
+      if (this.p2JoinTapWindow > 0) {
+        this.p2JoinTapWindow = Math.max(0, this.p2JoinTapWindow - dt);
+        if (this.p2JoinTapWindow === 0) this.p2JoinTapCount = 0;
+      }
+
       const p1PrevX = this.p1.x;
       const p2PrevX = this.p2.x;
 
-      if (this.is2P && !this.attractMode && !this.p2HumanJoined) {
+      if (this.is2P && !this.attractMode) {
         const k = this.game.keys || {};
-        if (k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown || k.KeyJ || k.KeyK || k.KeyL || k.KeyU || k.Enter || k.ShiftRight) {
+        const p2ArrowHeld = !!(k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown);
+        const p2AnyHeld = !!(p2ArrowHeld || k.KeyJ || k.KeyK || k.KeyL || k.KeyU || k.ShiftRight);
+        if (!this.p2HumanJoined && p2ArrowHeld) {
           this.activateP2Human();
+        } else if (this.p2HumanJoined) {
+          if (p2AnyHeld) {
+            this.p2IdleTimer = 0;
+          } else {
+            this.p2IdleTimer += dt;
+            if (this.p2IdleTimer >= 3.5) {
+              this.p2HumanJoined = false;
+              this.p2IdleTimer = 0;
+              if (this.p2) {
+                this.p2.blocking = false;
+                this.spawnPopup(
+                  this.p2.x,
+                  -156,
+                  SG.currentLang === 'tr' ? 'AI DEVRALDI!' : 'CPU TOOK OVER!',
+                  '#38bdf8',
+                  0.88,
+                  this.p2.floor
+                );
+              }
+            }
+          }
         }
       }
 
@@ -793,8 +863,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       for (const pr of this.props) {
         if (pr.cd > 0) pr.cd = Math.max(0, pr.cd - dt);
         if (pr.type === 'hydrant' && pr.broken && pr.sprayTimer > 0) {
+          const hydrantGloballyBanned = this.isBannedFor(this.p1, 'hydrant') || this.isBannedFor(this.p2, 'hydrant');
           pr.sprayTimer -= dt;
-          if (Math.random() < dt * 24) {
+          if (!hydrantGloballyBanned && Math.random() < dt * 24) {
             this.particles.push({
               x: pr.x, y: -24, vx: (Math.random() - 0.5) * 90, vy: -260 - Math.random() * 140,
               color: '#38bdf8', size: 5, floor: pr.floor, life: 0.45, maxLife: 0.45
@@ -983,12 +1054,12 @@ window.StreetGrudge = window.StreetGrudge || {};
               if (pr.type === 'hydrant') {
                 pr.sprayTimer = 12;
                 this.game.sfx.hydrant();
-                this.spawnPopup(pr.x, -60, 'SPLASH!!', '#38bdf8', 1.1, pr.floor);
+                this.spawnPopup(pr.x, -120, 'SPLASH!!', '#38bdf8', 1.05, pr.floor);
               } else {
-                this.game.sfx.trashCan();
+                this.game.sfx.hitLight();
                 f.grudge = Math.min(100, f.grudge + 12);
                 f.hp = Math.min(f.maxHp, f.hp + 14);
-                this.spawnPopup(pr.x, -60, '+12% GRUDGE! ☕', '#f97316', 1.0, pr.floor);
+                this.spawnPopup(pr.x, -148, '+12% GRUDGE!', '#f97316', 0.95, pr.floor);
               }
             }
           }
@@ -1068,7 +1139,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         if (r.aiDecisionTimer <= 0) {
           const pace = r.arcadeScale || 1;
-          r.aiDecisionTimer = (0.16 + Math.random() * 0.16) / pace;
+          r.aiDecisionTimer = (0.28 + Math.random() * 0.24) / pace;
           r.blocking = p1.attackTimer > 0 && absDx < 115 && Math.random() < Math.min(0.45, 0.25 * pace);
           if (!r.blocking) {
             if (p1.y < -30 && absDx < 110 && r.y === 0) {
@@ -1478,7 +1549,7 @@ window.StreetGrudge = window.StreetGrudge || {};
             const label = isMetro
               ? `${keyHint} METRO ${arrow}`
               : `${keyHint} ${SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'} ${arrow}`;
-            const pw = 104, ph = 20, py = groundScreenY + 10;
+            const pw = 104, ph = 20, py = groundScreenY - 26;
             ctx.fillStyle = 'rgba(11, 18, 32, 0.9)';
             ctx.strokeStyle = isMetro ? 'rgba(56, 189, 248, 0.65)' : 'rgba(167, 139, 250, 0.65)';
             ctx.lineWidth = 1;
@@ -1504,6 +1575,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (px < vx - 80 || px > vx + vw + 80) continue;
         const pImg = (typeof SG.getPropSprite === 'function') ? SG.getPropSprite(pr.type) : null;
         if (pr.type === 'hydrant') {
+          const hydrantBanned = this.isBannedFor(this.p1, 'hydrant') || this.isBannedFor(this.p2, 'hydrant');
           if (pImg) {
             ctx.save();
             ctx.fillStyle = 'rgba(0,0,0,0.32)';
@@ -1514,6 +1586,7 @@ window.StreetGrudge = window.StreetGrudge || {};
               ctx.globalAlpha = 0.85;
               ctx.drawImage(pImg, -20, -28, 40, 32);
             } else {
+              if (hydrantBanned) ctx.globalAlpha = 0.55;
               ctx.drawImage(pImg, px - 24, groundScreenY - 48, 48, 50);
             }
             ctx.restore();
@@ -1523,6 +1596,21 @@ window.StreetGrudge = window.StreetGrudge || {};
             ctx.lineWidth = 2.5;
             ctx.fillRect(px - 10, groundScreenY - (pr.broken ? 14 : 34), 20, pr.broken ? 14 : 34);
             ctx.strokeRect(px - 10, groundScreenY - (pr.broken ? 14 : 34), 20, pr.broken ? 14 : 34);
+          }
+          if (hydrantBanned) {
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(px, groundScreenY - 26, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(px - 8, groundScreenY - 34);
+            ctx.lineTo(px + 8, groundScreenY - 18);
+            ctx.stroke();
+            ctx.restore();
           }
         } else if (pr.type === 'trash' && !pr.broken) {
           if (pImg) {
@@ -1682,8 +1770,8 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.restore();
         }
 
-        const sw = f.isBoss ? 118 : 106;
-        const sh = f.isBoss ? 124 : 112;
+        const sw = f.isBoss ? 142 : 128;
+        const sh = f.isBoss ? 150 : 136;
         const iw = sfSprite.naturalWidth || 256;
         const ih = sfSprite.naturalHeight || 256;
         const splitX = Math.round(iw * (122 / 256));

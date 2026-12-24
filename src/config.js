@@ -18,23 +18,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=7',
-    ryo: 'assets/fighter_kerem.png?v=7',
-    demir: 'assets/fighter_demir.png?v=7',
-    brutus: 'assets/fighter_demir.png?v=7',
-    zeynep: 'assets/fighter_zeynep.png?v=7',
-    chun: 'assets/fighter_zeynep.png?v=7',
-    kadir: 'assets/fighter_kadir.png?v=7',
-    kenji: 'assets/fighter_kadir.png?v=7',
-    dorado: 'assets/fighter_kadir.png?v=7',
-    selin: 'assets/fighter_selin.png?v=7',
-    bison: 'assets/fighter_selin.png?v=7',
-    boss_tarik: 'assets/fighter_tarik.png?v=7'
+    kerem: 'assets/fighter_kerem.png?v=8',
+    ryo: 'assets/fighter_kerem.png?v=8',
+    demir: 'assets/fighter_demir.png?v=8',
+    brutus: 'assets/fighter_demir.png?v=8',
+    zeynep: 'assets/fighter_zeynep.png?v=8',
+    chun: 'assets/fighter_zeynep.png?v=8',
+    kadir: 'assets/fighter_kadir.png?v=8',
+    kenji: 'assets/fighter_kadir.png?v=8',
+    dorado: 'assets/fighter_kadir.png?v=8',
+    selin: 'assets/fighter_selin.png?v=8',
+    bison: 'assets/fighter_selin.png?v=8',
+    boss_tarik: 'assets/fighter_tarik.png?v=8'
   });
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=7';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=8';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -49,9 +49,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=7',
-    1: 'assets/stage_street.jpg?v=7',
-    2: 'assets/stage_skybridge.jpg?v=7'
+    0: 'assets/stage_subway.jpg?v=8',
+    1: 'assets/stage_street.jpg?v=8',
+    2: 'assets/stage_skybridge.jpg?v=8'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -70,9 +70,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=7',
-    trash: 'assets/prop_trash.png?v=7',
-    espresso: 'assets/prop_espresso.png?v=7'
+    hydrant: 'assets/prop_hydrant.png?v=8',
+    trash: 'assets/prop_trash.png?v=8',
+    espresso: 'assets/prop_espresso.png?v=8'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -244,8 +244,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     },
     {
       id: 'brutus',
-      name: 'BRUTUS "POTHOLER"',
-      short: 'BRU',
+      name: 'BORA "POTHOLER"',
+      short: 'BORA',
       giColor: '#4ade80',
       trimColor: '#1d4ed8',
       skinColor: '#86efac',
@@ -257,12 +257,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       specialKind: 'shockwave',
       specialName: 'ASPHALT SLAM!',
       specialColor: '#84cc16',
-      taunts: ['BRUTUS SMASH SIDEWALK!', 'GET OUTTA MY ALLEY!', 'GRAAAH!!']
+      taunts: ['BORA SMASH SIDEWALK!', 'GET OUTTA MY ALLEY!', 'GRAAAH!!']
     },
     {
       id: 'chun',
-      name: 'CHUN-LIQUID',
-      short: 'CHU',
+      name: 'LARA "TURBO"',
+      short: 'LARA',
       giColor: '#3b82f6',
       trimColor: '#fde047',
       skinColor: '#fde2c4',
@@ -278,8 +278,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     },
     {
       id: 'dorado',
-      name: 'EL DORADO',
-      short: 'ELD',
+      name: 'MERT "GOLD"',
+      short: 'MERT',
       giColor: '#f59e0b',
       trimColor: '#b91c1c',
       skinColor: '#eab308',
@@ -295,8 +295,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     },
     {
       id: 'kenji',
-      name: 'KENJI "JAYWALKER"',
-      short: 'KEN',
+      name: 'KAAN "JAYWALKER"',
+      short: 'KAAN',
       giColor: '#ef4444',
       trimColor: '#111111',
       skinColor: '#f3caa0',
@@ -312,8 +312,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     },
     {
       id: 'bison',
-      name: 'MADAME BISON-NETTE',
-      short: 'BIS',
+      name: 'DEFNE "VOLT"',
+      short: 'DEFNE',
       giColor: '#9333ea',
       trimColor: '#facc15',
       skinColor: '#f5d0b5',
@@ -323,9 +323,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       maxHp: 138,
       speed: 208,
       specialKind: 'psycho_beam',
-      specialName: 'PSYCHO COMMUTE!',
+      specialName: 'VOLT COMMUTE!',
       specialColor: '#c084fc',
-      taunts: ['FOR ME, IT WAS TUESDAY!', 'BOW TO THE BOSS!', 'BOWL \'EM OVER!']
+      taunts: ['OUT OF MY LANE!', 'BOW TO THE BOSS!', 'BOWL \'EM OVER!']
     }
   ];
 
@@ -380,14 +380,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseRestart: 'NEW DAY [R]',
       pauseMenu: 'MAIN MENU',
       backTitleBtn: 'MAIN MENU / MODE & FIGHTER SELECT',
-      modeSf1pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (1P → vs AI ←)',
+      modeSf1pBtn: '🥊 1V1 STREET DUEL (1P vs AI)',
       modeArcade: '🏆 ARCADE LADDER (5 RIVALS + BOSS)',
-      modeSf2pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (2P LOCAL)',
+      modeSf2pBtn: '🥊 2P LOCAL DUEL',
       modeTopBtn: '🗺️ OPEN-WORLD TOP-DOWN (6 AI)',
       arcadeStageLbl: 'STAGE',
       arcadeFinalLbl: 'FINAL',
       arcadeStageBanner: 'ARCADE LADDER',
-      arcadeBossBanner: 'FINAL BOSS: AMİR TARIK "MÜHÜR"!!',
+      arcadeBossBanner: 'FINAL BOSS: AMIR TARIK "MUHUR"!!',
       arcadeBossSub: 'FINAL 6/6 — CHAMPIONSHIP BOUT!',
       nextStageBtn: 'NEXT STAGE',
       arcadeRetryBtn: 'RETRY ARCADE LADDER [R]',
@@ -397,7 +397,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       arcadeStageClearQuote: '"One petty beef settled — grab an espresso, your next tournament challenger is already marching across town!"',
       arcadeChampBadge: '🏆 UNDISPUTED ARCADE TOURNAMENT CHAMPION',
       arcadeChampTitle: '🏆 ARCADE LADDER CHAMPION!',
-      arcadeChampQuote: '"5 street rivals folded and Chief Inspector AMİR TARIK\'s official stamp shattered! You rule all three floors of the city!"',
+      arcadeChampQuote: '"5 street rivals folded and Chief Inspector AMIR TARIK\'s official stamp shattered! You rule all three floors of the city!"',
       leftScreen: 'LEFT SCREEN',
       rightScreen: 'RIGHT SCREEN',
       distanceLbl: 'DIST',
@@ -459,7 +459,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       victoryQuote: '"Every rival in Downtown & Uptown has been settled. Your petty grudge is finally satisfied."',
       p1WinTitle: 'PLAYER 1 WINS THE BEEF!',
       p2WinTitle: 'PLAYER 2 WINS THE BEEF!',
-      vsWinQuote: '"Finally found each other across town and settled it right in the middle of traffic!"',
+      vsWinQuote: '"Settled the beef right on Main Street in front of the crowd!"',
       challengerBanner: 'RIVAL FOUND!',
       fightSub: 'LOCKED IN STREET COMBAT!',
       mergedBanner: 'BEEF LOCATED!',
@@ -470,7 +470,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       subwaySub: 'COMMUTER RAGE! +5% GRUDGE',
       copBanner: 'MALL COP ALERT!',
       copSub: 'SEGWAY SECURITY IS CHASING YOU!',
-      superBanner: 'ULTRA PETTY FINISH!!',
+      superBanner: 'ULTRA SUPER!!',
       reasons: [
         'Took the last iced oat-milk latte',
         'Stepped on fresh sneakers back in 2019',
@@ -502,6 +502,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'MAP',
+      startMetaNote: 'Chiptune BGM • Parry • Ultra Super • 3-Floor City',
       modeBooth: '🎪 BOOTH KIOSK (2P PICK/BAN • 75s)',
       draftTitle: '10s TACTICAL PICK / BAN',
       draftSub: 'P1 bans for P2 [1-5] • P2 bans for P1 [6-0]!',
@@ -515,7 +516,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       distractionLines: [
         'Ooh, 40% off sneakers...',
         'Wait, that latte smells good...',
-        'Is that Street Fighter II inside?!'
+        'Is that a fresh arcade cabinet inside?!'
       ]
     },
     tr: {
@@ -537,9 +538,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseRestart: 'YENİ GÜN [R]',
       pauseMenu: 'ANA MENÜ',
       backTitleBtn: 'ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ',
-      modeSf1pBtn: '🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)',
+      modeSf1pBtn: '🥊 1V1 SOKAK DÜELLOSU (1P vs AI)',
       modeArcade: '🏆 ARCADE TURNUVA (5 RAKİP + BOSS)',
-      modeSf2pBtn: '🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)',
+      modeSf2pBtn: '🥊 2P YEREL DÜELLO',
       modeTopBtn: '🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)',
       arcadeStageLbl: 'TUR',
       arcadeFinalLbl: 'FİNAL',
@@ -568,7 +569,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ['K', 'Tekme'],
         ['L', 'Blok / Parry'],
         ['U', 'Özel / Süper'],
-        ['W+U', 'Shoryuken'],
+        ['W+U', 'Aparkat'],
         ['E', 'Bağır']
       ],
       controlsP1: [
@@ -616,7 +617,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       victoryQuote: '"Downtown ve Uptown\'daki tüm hesaplar görüldü. Saçma kinin sonunda tatmin oldu."',
       p1WinTitle: '1. OYUNCU HESABI KESTİ!',
       p2WinTitle: '2. OYUNCU HESABI KESTİ!',
-      vsWinQuote: '"Şehrin iki ucundan sonunda birbirinizi bulup trafiğin ortasında kapıştınız!"',
+      vsWinQuote: '"Hesabı tam Ana Cadde ortasında kalabalığın önünde gördüler!"',
       challengerBanner: 'RAKİP BULUNDU!',
       fightSub: 'SOKAK DÖVÜŞÜ BAŞLADI!',
       mergedBanner: 'KARŞILAŞTILAR!',
@@ -627,7 +628,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       subwaySub: 'YOLCU ÖFKESİ! +%5 ÖFKE',
       copBanner: 'GÜVENLİK ŞEFİ GELDİ!',
       copSub: 'SEGWAY\'Lİ GÜVENLİK PEŞİNDE!',
-      superBanner: 'ULTRA KİN BİTİRİŞİ!!',
+      superBanner: 'ULTRA SÜPER!!',
       reasons: [
         'Son buzlu latte\'yi gözünün önünde aldı',
         '2019\'da yeni ayakkabına bastı',
@@ -659,6 +660,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'HARİTA',
+      startMetaNote: 'Chiptune BGM • Parry • Ultra Süper • 3 Katlı Şehir',
       modeBooth: '🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)',
       draftTitle: '10 SN TAKTİKSEL PICK / BAN',
       draftSub: 'P1 rakibi için [1-5], P2 rakibi için [6-0] ile 1 yetenek yasakla!',

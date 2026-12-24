@@ -234,7 +234,17 @@ canvas#gameCanvas {
   transition: background-color 0.2s;
 }
 #rivalGrudgeFill { background-color: #f97316; }
-#rivalZoneHint { color: #0f172a; text-shadow: none; font-size: 10px; }
+#p1HpText,
+#rivalHpText,
+#rivalZoneHint {
+  background: rgba(11, 18, 32, 0.86);
+  color: #f8fafc;
+  padding: 1px 6px;
+  border-radius: 3px;
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+#rivalZoneHint { color: #fde047; text-shadow: none; font-size: 10px; }
 .grudge-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -368,6 +378,7 @@ canvas#gameCanvas {
 }
 .combo-box {
   align-self: flex-start;
+  margin-bottom: 8px;
   padding: 4px 12px;
   background: #ef4444;
   transform: rotate(-2deg);
@@ -641,11 +652,59 @@ canvas#gameCanvas {
   margin: 0 auto 6px;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
 }
+#endModal .modal-card,
+#endModal .modal-card.halftone-bg {
+  background: rgba(11, 18, 32, 0.96);
+  background-image: none;
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-top: 2px solid #38bdf8;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+#endModal .pitch-box {
+  background: rgba(15, 23, 42, 0.78);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: none;
+}
+#endModal .stat-box,
+#endModal .stat-box.s1,
+#endModal .stat-box.s2,
+#endModal .stat-box.s3,
+#endModal .stat-box.s4 {
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: none;
+}
+#endModal .stat-box .lbl { color: #94a3b8; }
+#endModal .secondary-cta {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+#endModal .booth-end-section { border-top-color: rgba(148, 163, 184, 0.28); }
+#endModal .booth-lb-row { border-bottom-color: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+#endModal .booth-lb-name { color: #f8fafc; }
+#endModal .booth-lb-rank,
+#endModal .booth-king-line { color: #38bdf8; }
+#endModal .booth-lb-ko,
+#endModal .booth-telemetry-line { color: #94a3b8; }
+#endModal .booth-initials-input {
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.6);
+}
 #startModal .cta-row {
-  background: linear-gradient(180deg, rgba(12, 18, 32, 0.82), rgba(9, 13, 24, 0.96));
-  border-top: 1px solid rgba(251, 146, 60, 0.25);
-  margin: 12px -26px -6px;
-  padding: 10px 26px 8px;
+  position: static;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 #pauseModal .secondary-cta {
   width: 100%;
@@ -780,17 +839,25 @@ canvas#gameCanvas {
   font-size: 11px;
 }
 
+#startModal .info-card,
+#startModal .info-card.c1,
+#startModal .info-card.c2,
+#startModal .info-card.c3 {
+  background: rgba(15, 23, 42, 0.82);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: none;
+}
+#startModal .info-card.c1 h3 { color: #fde047; }
+#startModal .info-card.c2 h3 { color: #fb923c; }
+#startModal .info-card.c3 h3 { color: #38bdf8; }
 .cta-row {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
   margin-top: 12px;
   padding-top: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--paper);
 }
 button {
   cursor: pointer;
@@ -909,7 +976,7 @@ button:focus-visible {
   background: linear-gradient(180deg, rgba(10, 14, 26, 0.26) 0%, rgba(8, 10, 20, 0.66) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
   transition: opacity 0.28s ease;
 }
-.boot-splash.boot-hide { opacity: 0; pointer-events: none; }
+.boot-splash.boot-hide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.18s ease, visibility 0.18s ease; }
 .boot-card {
   width: min(92vw, 420px);
   padding: 22px 20px 18px;

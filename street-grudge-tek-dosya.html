@@ -19,8 +19,8 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7zvvGAmWEznIZuEYaU5BDjmtdPSlxqnJKTnB0L3gZTE='; style-src 'self' 'sha256-VeDiPZZr2fUOAcGeZX/1P1R7o0ekg+EAJTLbtXIRyqM='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
-  <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fmgY+Zj+diF3hwvBWE77ZM2MIIPyDdlzDZT1VNEyQkk='; style-src 'self' 'sha256-umDR43mVxkM89UU++h/kSEFQc2YjtyvyThGkkDHqZYw='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
   <style>
 /* =========================================================================
    STREET GRUDGE — 100% Offline Cel-Shaded Comic-Book & Retro Arcade Styles
@@ -258,7 +258,17 @@ canvas#gameCanvas {
   transition: background-color 0.2s;
 }
 #rivalGrudgeFill { background-color: #f97316; }
-#rivalZoneHint { color: #0f172a; text-shadow: none; font-size: 10px; }
+#p1HpText,
+#rivalHpText,
+#rivalZoneHint {
+  background: rgba(11, 18, 32, 0.86);
+  color: #f8fafc;
+  padding: 1px 6px;
+  border-radius: 3px;
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+#rivalZoneHint { color: #fde047; text-shadow: none; font-size: 10px; }
 .grudge-stripes {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -392,6 +402,7 @@ canvas#gameCanvas {
 }
 .combo-box {
   align-self: flex-start;
+  margin-bottom: 8px;
   padding: 4px 12px;
   background: #ef4444;
   transform: rotate(-2deg);
@@ -665,11 +676,59 @@ canvas#gameCanvas {
   margin: 0 auto 6px;
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
 }
+#endModal .modal-card,
+#endModal .modal-card.halftone-bg {
+  background: rgba(11, 18, 32, 0.96);
+  background-image: none;
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-top: 2px solid #38bdf8;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+#endModal .pitch-box {
+  background: rgba(15, 23, 42, 0.78);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: none;
+}
+#endModal .stat-box,
+#endModal .stat-box.s1,
+#endModal .stat-box.s2,
+#endModal .stat-box.s3,
+#endModal .stat-box.s4 {
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: none;
+}
+#endModal .stat-box .lbl { color: #94a3b8; }
+#endModal .secondary-cta {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+#endModal .booth-end-section { border-top-color: rgba(148, 163, 184, 0.28); }
+#endModal .booth-lb-row { border-bottom-color: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+#endModal .booth-lb-name { color: #f8fafc; }
+#endModal .booth-lb-rank,
+#endModal .booth-king-line { color: #38bdf8; }
+#endModal .booth-lb-ko,
+#endModal .booth-telemetry-line { color: #94a3b8; }
+#endModal .booth-initials-input {
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.6);
+}
 #startModal .cta-row {
-  background: linear-gradient(180deg, rgba(12, 18, 32, 0.82), rgba(9, 13, 24, 0.96));
-  border-top: 1px solid rgba(251, 146, 60, 0.25);
-  margin: 12px -26px -6px;
-  padding: 10px 26px 8px;
+  position: static;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  background: transparent;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 #pauseModal .secondary-cta {
   width: 100%;
@@ -804,17 +863,25 @@ canvas#gameCanvas {
   font-size: 11px;
 }
 
+#startModal .info-card,
+#startModal .info-card.c1,
+#startModal .info-card.c2,
+#startModal .info-card.c3 {
+  background: rgba(15, 23, 42, 0.82);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: none;
+}
+#startModal .info-card.c1 h3 { color: #fde047; }
+#startModal .info-card.c2 h3 { color: #fb923c; }
+#startModal .info-card.c3 h3 { color: #38bdf8; }
 .cta-row {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
   margin-top: 12px;
   padding-top: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--paper);
 }
 button {
   cursor: pointer;
@@ -933,7 +1000,7 @@ button:focus-visible {
   background: linear-gradient(180deg, rgba(10, 14, 26, 0.26) 0%, rgba(8, 10, 20, 0.66) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
   transition: opacity 0.28s ease;
 }
-.boot-splash.boot-hide { opacity: 0; pointer-events: none; }
+.boot-splash.boot-hide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.18s ease, visibility 0.18s ease; }
 .boot-card {
   width: min(92vw, 420px);
   padding: 22px 20px 18px;
@@ -1499,7 +1566,7 @@ body.booth-active #btnDraftLock {
 
   <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
     <div class="boot-card comic-border">
-      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=7" alt="" />
+      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=8" alt="" />
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
@@ -1664,11 +1731,11 @@ body.booth-active #btnDraftLock {
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
 
-      <!-- 5 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER + ARCADE + 2P + TOP-DOWN + BOOTH KIOSK -->
+      <!-- 5 MODES: 1V1 DUEL + ARCADE + 2P + TOP-DOWN + BOOTH KIOSK -->
       <div class="mode-row mode-5">
-        <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)</button>
+        <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">🥊 1V1 SOKAK DÜELLOSU (1P vs AI)</button>
         <button id="btnModeArcade" class="mode-btn comic-border-sm font-arcade">🏆 ARCADE TURNUVA (5 RAKİP + BOSS)</button>
-        <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)</button>
+        <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">🥊 2P YEREL DÜELLO</button>
         <button id="btnModeTopDown" class="mode-btn comic-border-sm font-arcade">🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)</button>
         <button id="btnModeBooth" class="mode-btn mode-booth comic-border-sm font-arcade">🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)</button>
       </div>
@@ -1691,7 +1758,7 @@ body.booth-active #btnDraftLock {
       <div id="startControlsBox" class="start-controls-box comic-border-sm font-pixel"></div>
 
       <div class="cta-row">
-        <span class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
+        <span id="startMetaNote" class="font-pixel meta-note">Chiptune BGM • Parry • Ultra Super • 3 Katlı Şehir</span>
         <button id="btnStartGame" class="primary-cta comic-border font-arcade text-outline-sm">GÜNE BAŞLA!</button>
       </div>
     </div>
@@ -2798,52 +2865,54 @@ body.booth-active #btnDraftLock {
     canvas.width = width;
     canvas.height = height;
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#0b1220';
     ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fillRect(0, 0, width, 64);
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, width - 16, height - 16);
     ctx.fillStyle = '#38bdf8';
     ctx.font = '900 22px "Courier New", monospace';
-    ctx.fillText('STREET GRUDGE • BOOTH K.O.', 30, 44, 490);
+    ctx.fillText('STREET GRUDGE • BOOTH K.O.', 34, 42, 680);
 
     const initials = sanitizeInitials(card.winnerInitials, 'DRW');
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 92px Impact, "Arial Black", sans-serif';
+    ctx.fillText(initials, 34, 160, 420);
+    ctx.fillStyle = '#fde047';
+    ctx.font = '900 22px "Courier New", monospace';
+    ctx.fillText(`WINNER-STAYS x${Math.trunc(clampNumber(card.streak, 0, 0, 9999))}`, 36, 200, 420);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 58px Impact, "Arial Black", sans-serif';
-    ctx.fillText(initials, 32, 118, 440);
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 16px "Courier New", monospace';
-    ctx.fillText(`WINNER-STAYS x${Math.trunc(clampNumber(card.streak, 0, 0, 9999))}`, 34, 154, 460);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 17px "Courier New", monospace';
-    ctx.fillText(`SCORE  ${Math.trunc(clampNumber(card.score, 0, 0, 999999999)).toLocaleString('en-US')}`, 34, 190, 460);
+    ctx.font = '900 24px "Courier New", monospace';
+    ctx.fillText(`SCORE  ${Math.trunc(clampNumber(card.score, 0, 0, 999999999)).toLocaleString('en-US')}`, 36, 238, 420);
 
     const bans = Array.isArray(card.bans) ? card.bans.slice(0, 4) : [];
     ctx.fillStyle = '#38bdf8';
-    ctx.font = '900 13px "Courier New", monospace';
-    ctx.fillText('ACTIVE BANS • BAN META', 34, 225, 460);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px "Courier New", monospace';
+    ctx.font = '900 16px "Courier New", monospace';
+    ctx.fillText('ACTIVE BANS • BAN META', 36, 286, 420);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 17px "Courier New", monospace';
     bans.forEach((ban, index) => {
       const id = typeof ban === 'string' ? ban : (ban && ban.id);
       if (!VALID_BAN_IDS.has(String(id || '').toLowerCase())) return;
       const percent = ban && typeof ban === 'object' && Number.isFinite(ban.metaPercent)
         ? `${Math.round(clampNumber(ban.metaPercent, 0, 0, 100))}%`
         : 'N/A';
-      ctx.fillText(`NO ${String(id).toUpperCase()} • ${percent} META`, 34, 249 + index * 19, 460);
+      ctx.fillText(`NO ${String(id).toUpperCase()}  •  ${percent} META`, 36, 314 + index * 24, 420);
     });
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 14px "Courier New", monospace';
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = 'bold 16px "Courier New", monospace';
     const summary = String(card.summary || 'The grudge is settled.').slice(0, 120);
-    ctx.fillText(summary, 34, 354, 460);
+    ctx.fillText(summary, 36, 412, 430);
 
     const replayUrl = String(card.replayUrl || '?mode=booth&lang=en&seed=booth');
     const matrix = generateQrMatrix(replayUrl);
-    const moduleSize = 4;
+    const moduleSize = 5;
     const quiet = 4;
     const qrPixels = (QR_SIZE + quiet * 2) * moduleSize;
-    const qrX = width - qrPixels - 30;
-    const qrY = 194;
+    const qrX = width - qrPixels - 32;
+    const qrY = 148;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(qrX, qrY, qrPixels, qrPixels);
     ctx.fillStyle = '#0f172a';
@@ -2854,9 +2923,9 @@ body.booth-active #btnDraftLock {
         }
       }
     }
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 13px "Courier New", monospace';
-    ctx.fillText('SCAN TO REPLAY', qrX, qrY - 12, qrPixels);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '900 15px "Courier New", monospace';
+    ctx.fillText('SCAN TO REPLAY', qrX + 24, qrY - 14, qrPixels);
     return { width, height, initials, qrMatrix: matrix, replayUrl };
   }
 
@@ -2928,23 +2997,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=7',
-    ryo: 'assets/fighter_kerem.png?v=7',
-    demir: 'assets/fighter_demir.png?v=7',
-    brutus: 'assets/fighter_demir.png?v=7',
-    zeynep: 'assets/fighter_zeynep.png?v=7',
-    chun: 'assets/fighter_zeynep.png?v=7',
-    kadir: 'assets/fighter_kadir.png?v=7',
-    kenji: 'assets/fighter_kadir.png?v=7',
-    dorado: 'assets/fighter_kadir.png?v=7',
-    selin: 'assets/fighter_selin.png?v=7',
-    bison: 'assets/fighter_selin.png?v=7',
-    boss_tarik: 'assets/fighter_tarik.png?v=7'
+    kerem: 'assets/fighter_kerem.png?v=8',
+    ryo: 'assets/fighter_kerem.png?v=8',
+    demir: 'assets/fighter_demir.png?v=8',
+    brutus: 'assets/fighter_demir.png?v=8',
+    zeynep: 'assets/fighter_zeynep.png?v=8',
+    chun: 'assets/fighter_zeynep.png?v=8',
+    kadir: 'assets/fighter_kadir.png?v=8',
+    kenji: 'assets/fighter_kadir.png?v=8',
+    dorado: 'assets/fighter_kadir.png?v=8',
+    selin: 'assets/fighter_selin.png?v=8',
+    bison: 'assets/fighter_selin.png?v=8',
+    boss_tarik: 'assets/fighter_tarik.png?v=8'
   });
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=7';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=8';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -2959,9 +3028,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=7',
-    1: 'assets/stage_street.jpg?v=7',
-    2: 'assets/stage_skybridge.jpg?v=7'
+    0: 'assets/stage_subway.jpg?v=8',
+    1: 'assets/stage_street.jpg?v=8',
+    2: 'assets/stage_skybridge.jpg?v=8'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -2980,9 +3049,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=7',
-    trash: 'assets/prop_trash.png?v=7',
-    espresso: 'assets/prop_espresso.png?v=7'
+    hydrant: 'assets/prop_hydrant.png?v=8',
+    trash: 'assets/prop_trash.png?v=8',
+    espresso: 'assets/prop_espresso.png?v=8'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -3154,8 +3223,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     },
     {
       id: 'brutus',
-      name: 'BRUTUS "POTHOLER"',
-      short: 'BRU',
+      name: 'BORA "POTHOLER"',
+      short: 'BORA',
       giColor: '#4ade80',
       trimColor: '#1d4ed8',
       skinColor: '#86efac',
@@ -3167,12 +3236,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       specialKind: 'shockwave',
       specialName: 'ASPHALT SLAM!',
       specialColor: '#84cc16',
-      taunts: ['BRUTUS SMASH SIDEWALK!', 'GET OUTTA MY ALLEY!', 'GRAAAH!!']
+      taunts: ['BORA SMASH SIDEWALK!', 'GET OUTTA MY ALLEY!', 'GRAAAH!!']
     },
     {
       id: 'chun',
-      name: 'CHUN-LIQUID',
-      short: 'CHU',
+      name: 'LARA "TURBO"',
+      short: 'LARA',
       giColor: '#3b82f6',
       trimColor: '#fde047',
       skinColor: '#fde2c4',
@@ -3188,8 +3257,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     },
     {
       id: 'dorado',
-      name: 'EL DORADO',
-      short: 'ELD',
+      name: 'MERT "GOLD"',
+      short: 'MERT',
       giColor: '#f59e0b',
       trimColor: '#b91c1c',
       skinColor: '#eab308',
@@ -3205,8 +3274,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     },
     {
       id: 'kenji',
-      name: 'KENJI "JAYWALKER"',
-      short: 'KEN',
+      name: 'KAAN "JAYWALKER"',
+      short: 'KAAN',
       giColor: '#ef4444',
       trimColor: '#111111',
       skinColor: '#f3caa0',
@@ -3222,8 +3291,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     },
     {
       id: 'bison',
-      name: 'MADAME BISON-NETTE',
-      short: 'BIS',
+      name: 'DEFNE "VOLT"',
+      short: 'DEFNE',
       giColor: '#9333ea',
       trimColor: '#facc15',
       skinColor: '#f5d0b5',
@@ -3233,9 +3302,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       maxHp: 138,
       speed: 208,
       specialKind: 'psycho_beam',
-      specialName: 'PSYCHO COMMUTE!',
+      specialName: 'VOLT COMMUTE!',
       specialColor: '#c084fc',
-      taunts: ['FOR ME, IT WAS TUESDAY!', 'BOW TO THE BOSS!', 'BOWL \'EM OVER!']
+      taunts: ['OUT OF MY LANE!', 'BOW TO THE BOSS!', 'BOWL \'EM OVER!']
     }
   ];
 
@@ -3290,14 +3359,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseRestart: 'NEW DAY [R]',
       pauseMenu: 'MAIN MENU',
       backTitleBtn: 'MAIN MENU / MODE & FIGHTER SELECT',
-      modeSf1pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (1P → vs AI ←)',
+      modeSf1pBtn: '🥊 1V1 STREET DUEL (1P vs AI)',
       modeArcade: '🏆 ARCADE LADDER (5 RIVALS + BOSS)',
-      modeSf2pBtn: '🥊 STREET FIGHTER: SPLIT-SCREEN (2P LOCAL)',
+      modeSf2pBtn: '🥊 2P LOCAL DUEL',
       modeTopBtn: '🗺️ OPEN-WORLD TOP-DOWN (6 AI)',
       arcadeStageLbl: 'STAGE',
       arcadeFinalLbl: 'FINAL',
       arcadeStageBanner: 'ARCADE LADDER',
-      arcadeBossBanner: 'FINAL BOSS: AMİR TARIK "MÜHÜR"!!',
+      arcadeBossBanner: 'FINAL BOSS: AMIR TARIK "MUHUR"!!',
       arcadeBossSub: 'FINAL 6/6 — CHAMPIONSHIP BOUT!',
       nextStageBtn: 'NEXT STAGE',
       arcadeRetryBtn: 'RETRY ARCADE LADDER [R]',
@@ -3307,7 +3376,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       arcadeStageClearQuote: '"One petty beef settled — grab an espresso, your next tournament challenger is already marching across town!"',
       arcadeChampBadge: '🏆 UNDISPUTED ARCADE TOURNAMENT CHAMPION',
       arcadeChampTitle: '🏆 ARCADE LADDER CHAMPION!',
-      arcadeChampQuote: '"5 street rivals folded and Chief Inspector AMİR TARIK\'s official stamp shattered! You rule all three floors of the city!"',
+      arcadeChampQuote: '"5 street rivals folded and Chief Inspector AMIR TARIK\'s official stamp shattered! You rule all three floors of the city!"',
       leftScreen: 'LEFT SCREEN',
       rightScreen: 'RIGHT SCREEN',
       distanceLbl: 'DIST',
@@ -3369,7 +3438,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       victoryQuote: '"Every rival in Downtown & Uptown has been settled. Your petty grudge is finally satisfied."',
       p1WinTitle: 'PLAYER 1 WINS THE BEEF!',
       p2WinTitle: 'PLAYER 2 WINS THE BEEF!',
-      vsWinQuote: '"Finally found each other across town and settled it right in the middle of traffic!"',
+      vsWinQuote: '"Settled the beef right on Main Street in front of the crowd!"',
       challengerBanner: 'RIVAL FOUND!',
       fightSub: 'LOCKED IN STREET COMBAT!',
       mergedBanner: 'BEEF LOCATED!',
@@ -3380,7 +3449,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       subwaySub: 'COMMUTER RAGE! +5% GRUDGE',
       copBanner: 'MALL COP ALERT!',
       copSub: 'SEGWAY SECURITY IS CHASING YOU!',
-      superBanner: 'ULTRA PETTY FINISH!!',
+      superBanner: 'ULTRA SUPER!!',
       reasons: [
         'Took the last iced oat-milk latte',
         'Stepped on fresh sneakers back in 2019',
@@ -3412,6 +3481,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'MAP',
+      startMetaNote: 'Chiptune BGM • Parry • Ultra Super • 3-Floor City',
       modeBooth: '🎪 BOOTH KIOSK (2P PICK/BAN • 75s)',
       draftTitle: '10s TACTICAL PICK / BAN',
       draftSub: 'P1 bans for P2 [1-5] • P2 bans for P1 [6-0]!',
@@ -3425,7 +3495,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       distractionLines: [
         'Ooh, 40% off sneakers...',
         'Wait, that latte smells good...',
-        'Is that Street Fighter II inside?!'
+        'Is that a fresh arcade cabinet inside?!'
       ]
     },
     tr: {
@@ -3447,9 +3517,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       pauseRestart: 'YENİ GÜN [R]',
       pauseMenu: 'ANA MENÜ',
       backTitleBtn: 'ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ',
-      modeSf1pBtn: '🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)',
+      modeSf1pBtn: '🥊 1V1 SOKAK DÜELLOSU (1P vs AI)',
       modeArcade: '🏆 ARCADE TURNUVA (5 RAKİP + BOSS)',
-      modeSf2pBtn: '🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)',
+      modeSf2pBtn: '🥊 2P YEREL DÜELLO',
       modeTopBtn: '🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)',
       arcadeStageLbl: 'TUR',
       arcadeFinalLbl: 'FİNAL',
@@ -3478,7 +3548,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ['K', 'Tekme'],
         ['L', 'Blok / Parry'],
         ['U', 'Özel / Süper'],
-        ['W+U', 'Shoryuken'],
+        ['W+U', 'Aparkat'],
         ['E', 'Bağır']
       ],
       controlsP1: [
@@ -3526,7 +3596,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       victoryQuote: '"Downtown ve Uptown\'daki tüm hesaplar görüldü. Saçma kinin sonunda tatmin oldu."',
       p1WinTitle: '1. OYUNCU HESABI KESTİ!',
       p2WinTitle: '2. OYUNCU HESABI KESTİ!',
-      vsWinQuote: '"Şehrin iki ucundan sonunda birbirinizi bulup trafiğin ortasında kapıştınız!"',
+      vsWinQuote: '"Hesabı tam Ana Cadde ortasında kalabalığın önünde gördüler!"',
       challengerBanner: 'RAKİP BULUNDU!',
       fightSub: 'SOKAK DÖVÜŞÜ BAŞLADI!',
       mergedBanner: 'KARŞILAŞTILAR!',
@@ -3537,7 +3607,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       subwaySub: 'YOLCU ÖFKESİ! +%5 ÖFKE',
       copBanner: 'GÜVENLİK ŞEFİ GELDİ!',
       copSub: 'SEGWAY\'Lİ GÜVENLİK PEŞİNDE!',
-      superBanner: 'ULTRA KİN BİTİRİŞİ!!',
+      superBanner: 'ULTRA SÜPER!!',
       reasons: [
         'Son buzlu latte\'yi gözünün önünde aldı',
         '2019\'da yeni ayakkabına bastı',
@@ -3569,6 +3639,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'HARİTA',
+      startMetaNote: 'Chiptune BGM • Parry • Ultra Süper • 3 Katlı Şehir',
       modeBooth: '🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)',
       draftTitle: '10 SN TAKTİKSEL PICK / BAN',
       draftSub: 'P1 rakibi için [1-5], P2 rakibi için [6-0] ile 1 yetenek yasakla!',
@@ -5927,6 +5998,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.active = false;
       this.is2P = false;
       this.p2HumanJoined = false;
+      this.p2IdleTimer = 0;
+      this.p2JoinTapCount = 0;
+      this.p2JoinTapWindow = 0;
+      this.roundIntroTimer = 0;
       this.merged = false;
       this.mergedEver = false;
       this.mergeFlash = 0;
@@ -5958,6 +6033,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.active = true;
       this.is2P = is2P;
       this.p2HumanJoined = false;
+      this.p2IdleTimer = 0;
+      this.p2JoinTapCount = 0;
+      this.p2JoinTapWindow = 0;
+      this.roundIntroTimer = options && options.attractMode ? 0 : 0.65;
+      if (this.game && typeof this.game.releaseHeldKeys === 'function') this.game.releaseHeldKeys();
       const boothMode = options.mode === 'booth' || this.game.mode === 'booth';
       this.boothMode = boothMode;
       this.merged = boothMode;
@@ -6161,6 +6241,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     handleKeyDown(code) {
       if (!this.active || this.game.gameOver) return;
+      if (this.roundIntroTimer > 0) return;
       const g = this.game;
 
       if (!this.is2P) {
@@ -6181,26 +6262,44 @@ window.StreetGrudge = window.StreetGrudge || {};
         else if (code === 'Space') this.startDash(this.p1);
         else if (code === 'KeyE') this.shout(this.p1, this.p2);
 
-        // P2: Arrows + J(Punch) K(Kick) L(Block) U(Special) Enter/RShift(Dash) O(Shout)
-        const p2JoinKeys = ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'Enter', 'ShiftRight'];
-        if (p2JoinKeys.includes(code)) this.activateP2Human();
-        if (code === 'ArrowUp') this.tryUseConnectorOrJump(this.p2);
-        else if (code === 'KeyJ') this.startAttack(this.p2, 'punch');
-        else if (code === 'KeyK') this.startAttack(this.p2, this.p2.crouching ? 'sweep' : 'kick');
-        else if (code === 'KeyU') this.startSpecial(this.p2);
-        else if (code === 'Enter' || code === 'ShiftRight') this.startDash(this.p2);
-        else if (code === 'KeyO') this.shout(this.p2, this.p1);
+        // P2: Arrows + J(Punch) K(Kick) L(Block) U(Special) RShift(Dash) O(Shout)
+        // Enter excluded so modal lock never triggers P2; accidental single J/K/L/U tap won't freeze P2 AI!
+        const p2ArrowKeys = ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ArrowDown'];
+        const p2ActionKeys = ['KeyJ', 'KeyK', 'KeyL', 'KeyU', 'ShiftRight'];
+        const isP2Key = p2ArrowKeys.includes(code) || p2ActionKeys.includes(code);
+        if (isP2Key) {
+          if (this.p2HumanJoined) {
+            this.p2IdleTimer = 0;
+          } else if (p2ArrowKeys.includes(code)) {
+            this.activateP2Human();
+          } else {
+            this.p2JoinTapCount = this.p2JoinTapWindow > 0 ? this.p2JoinTapCount + 1 : 1;
+            this.p2JoinTapWindow = 1.4;
+            if (this.p2JoinTapCount >= 2) this.activateP2Human();
+          }
+        }
+        if (this.p2HumanJoined) {
+          if (code === 'ArrowUp') this.tryUseConnectorOrJump(this.p2);
+          else if (code === 'KeyJ') this.startAttack(this.p2, 'punch');
+          else if (code === 'KeyK') this.startAttack(this.p2, this.p2.crouching ? 'sweep' : 'kick');
+          else if (code === 'KeyU') this.startSpecial(this.p2);
+          else if (code === 'ShiftRight') this.startDash(this.p2);
+        }
+        if (code === 'KeyO') this.shout(this.p2, this.p1);
       }
     }
 
     activateP2Human() {
       if (!this.is2P || this.attractMode || this.p2HumanJoined) return;
       this.p2HumanJoined = true;
+      this.p2IdleTimer = 0;
+      this.p2JoinTapCount = 0;
+      this.p2JoinTapWindow = 0;
       if (this.p2) {
         this.p2.blocking = false;
         this.spawnPopup(
           this.p2.x,
-          -112,
+          -156,
           SG.currentLang === 'tr' ? '2P KATILDI!' : 'P2 JOINED!',
           '#38bdf8',
           0.88,
@@ -6517,7 +6616,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           defender.superMeter = Math.min(100, defender.superMeter + 24);
           attacker.hitstun = 0.55;
           attacker.vx = -attacker.facing * 240;
-          this.spawnPopup(defender.x, defender.y - 95, 'PARRY!!', '#ffe135', 1.35, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 152, 'PARRY!!', '#ffe135', 1.3, defender.floor);
           this.spawnParticles(defender.x, defender.y - 50, '#ffe135', 16, defender.floor);
           return;
         }
@@ -6530,7 +6629,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         dmg = Math.max(2, Math.round(dmg * 0.22));
         this.game.sfx.block();
         defender.vx = attacker.facing * 140;
-        this.spawnPopup(defender.x, defender.y - 85, 'BLOCK!', '#38bdf8', 0.95, defender.floor);
+        this.spawnPopup(defender.x, defender.y - 148, 'BLOCK!', '#38bdf8', 0.95, defender.floor);
         this.spawnParticles(defender.x, defender.y - 50, '#93c5fd', 8, defender.floor);
       } else {
         const heavy = (
@@ -6543,12 +6642,12 @@ window.StreetGrudge = window.StreetGrudge || {};
           this.shake = 12;
           this.game.hitstop = 0.065;
           const words = ['WHAM!!', 'KRAK!!', 'SMASH!!', 'POW!!'];
-          this.spawnPopup(defender.x, defender.y - 92, words[Math.floor(Math.random() * words.length)], '#ffe135', 1.3, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 158, words[Math.floor(Math.random() * words.length)], '#ffe135', 1.25, defender.floor);
         } else {
           this.game.sfx.hitLight();
           this.shake = 6;
           this.game.hitstop = 0.032;
-          this.spawnPopup(defender.x, defender.y - 84, 'POW!', '#fb923c', 1.0, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 148, 'POW!', '#fb923c', 1.0, defender.floor);
         }
         this.spawnParticles(defender.x, defender.y - 50, '#fde047', 12, defender.floor);
         defender.hitstun = heavy ? 0.34 : 0.20;
@@ -6596,7 +6695,6 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     update(dt) {
       if (!this.active) return;
-      this.roundTime += dt;
       this.shake = Math.max(0, this.shake - dt * 36);
       this.mergeFlash = Math.max(0, this.mergeFlash - dt);
 
@@ -6604,13 +6702,56 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.subwayTrainX += 760 * dt;
       if (this.subwayTrainX > STAGE_W + 900) this.subwayTrainX = -900;
 
+      // Round-start READY... FIGHT! combat lock (prevents cheap-shot hits on frame 1)
+      if (this.roundIntroTimer > 0) {
+        this.roundIntroTimer = Math.max(0, this.roundIntroTimer - dt);
+        this.p1.moveVelX = 0;
+        this.p2.moveVelX = 0;
+        for (let i = this.popups.length - 1; i >= 0; i--) {
+          const pp = this.popups[i];
+          pp.y += pp.vy * dt;
+          pp.life -= dt;
+          if (pp.life <= 0) this.popups.splice(i, 1);
+        }
+        return;
+      }
+
+      this.roundTime += dt;
+      if (this.p2JoinTapWindow > 0) {
+        this.p2JoinTapWindow = Math.max(0, this.p2JoinTapWindow - dt);
+        if (this.p2JoinTapWindow === 0) this.p2JoinTapCount = 0;
+      }
+
       const p1PrevX = this.p1.x;
       const p2PrevX = this.p2.x;
 
-      if (this.is2P && !this.attractMode && !this.p2HumanJoined) {
+      if (this.is2P && !this.attractMode) {
         const k = this.game.keys || {};
-        if (k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown || k.KeyJ || k.KeyK || k.KeyL || k.KeyU || k.Enter || k.ShiftRight) {
+        const p2ArrowHeld = !!(k.ArrowLeft || k.ArrowRight || k.ArrowUp || k.ArrowDown);
+        const p2AnyHeld = !!(p2ArrowHeld || k.KeyJ || k.KeyK || k.KeyL || k.KeyU || k.ShiftRight);
+        if (!this.p2HumanJoined && p2ArrowHeld) {
           this.activateP2Human();
+        } else if (this.p2HumanJoined) {
+          if (p2AnyHeld) {
+            this.p2IdleTimer = 0;
+          } else {
+            this.p2IdleTimer += dt;
+            if (this.p2IdleTimer >= 3.5) {
+              this.p2HumanJoined = false;
+              this.p2IdleTimer = 0;
+              if (this.p2) {
+                this.p2.blocking = false;
+                this.spawnPopup(
+                  this.p2.x,
+                  -156,
+                  SG.currentLang === 'tr' ? 'AI DEVRALDI!' : 'CPU TOOK OVER!',
+                  '#38bdf8',
+                  0.88,
+                  this.p2.floor
+                );
+              }
+            }
+          }
         }
       }
 
@@ -6694,8 +6835,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       for (const pr of this.props) {
         if (pr.cd > 0) pr.cd = Math.max(0, pr.cd - dt);
         if (pr.type === 'hydrant' && pr.broken && pr.sprayTimer > 0) {
+          const hydrantGloballyBanned = this.isBannedFor(this.p1, 'hydrant') || this.isBannedFor(this.p2, 'hydrant');
           pr.sprayTimer -= dt;
-          if (Math.random() < dt * 24) {
+          if (!hydrantGloballyBanned && Math.random() < dt * 24) {
             this.particles.push({
               x: pr.x, y: -24, vx: (Math.random() - 0.5) * 90, vy: -260 - Math.random() * 140,
               color: '#38bdf8', size: 5, floor: pr.floor, life: 0.45, maxLife: 0.45
@@ -6884,12 +7026,12 @@ window.StreetGrudge = window.StreetGrudge || {};
               if (pr.type === 'hydrant') {
                 pr.sprayTimer = 12;
                 this.game.sfx.hydrant();
-                this.spawnPopup(pr.x, -60, 'SPLASH!!', '#38bdf8', 1.1, pr.floor);
+                this.spawnPopup(pr.x, -120, 'SPLASH!!', '#38bdf8', 1.05, pr.floor);
               } else {
-                this.game.sfx.trashCan();
+                this.game.sfx.hitLight();
                 f.grudge = Math.min(100, f.grudge + 12);
                 f.hp = Math.min(f.maxHp, f.hp + 14);
-                this.spawnPopup(pr.x, -60, '+12% GRUDGE! ☕', '#f97316', 1.0, pr.floor);
+                this.spawnPopup(pr.x, -148, '+12% GRUDGE!', '#f97316', 0.95, pr.floor);
               }
             }
           }
@@ -6969,7 +7111,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         if (r.aiDecisionTimer <= 0) {
           const pace = r.arcadeScale || 1;
-          r.aiDecisionTimer = (0.16 + Math.random() * 0.16) / pace;
+          r.aiDecisionTimer = (0.28 + Math.random() * 0.24) / pace;
           r.blocking = p1.attackTimer > 0 && absDx < 115 && Math.random() < Math.min(0.45, 0.25 * pace);
           if (!r.blocking) {
             if (p1.y < -30 && absDx < 110 && r.y === 0) {
@@ -7379,7 +7521,7 @@ window.StreetGrudge = window.StreetGrudge || {};
             const label = isMetro
               ? `${keyHint} METRO ${arrow}`
               : `${keyHint} ${SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'} ${arrow}`;
-            const pw = 104, ph = 20, py = groundScreenY + 10;
+            const pw = 104, ph = 20, py = groundScreenY - 26;
             ctx.fillStyle = 'rgba(11, 18, 32, 0.9)';
             ctx.strokeStyle = isMetro ? 'rgba(56, 189, 248, 0.65)' : 'rgba(167, 139, 250, 0.65)';
             ctx.lineWidth = 1;
@@ -7405,6 +7547,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (px < vx - 80 || px > vx + vw + 80) continue;
         const pImg = (typeof SG.getPropSprite === 'function') ? SG.getPropSprite(pr.type) : null;
         if (pr.type === 'hydrant') {
+          const hydrantBanned = this.isBannedFor(this.p1, 'hydrant') || this.isBannedFor(this.p2, 'hydrant');
           if (pImg) {
             ctx.save();
             ctx.fillStyle = 'rgba(0,0,0,0.32)';
@@ -7415,6 +7558,7 @@ window.StreetGrudge = window.StreetGrudge || {};
               ctx.globalAlpha = 0.85;
               ctx.drawImage(pImg, -20, -28, 40, 32);
             } else {
+              if (hydrantBanned) ctx.globalAlpha = 0.55;
               ctx.drawImage(pImg, px - 24, groundScreenY - 48, 48, 50);
             }
             ctx.restore();
@@ -7424,6 +7568,21 @@ window.StreetGrudge = window.StreetGrudge || {};
             ctx.lineWidth = 2.5;
             ctx.fillRect(px - 10, groundScreenY - (pr.broken ? 14 : 34), 20, pr.broken ? 14 : 34);
             ctx.strokeRect(px - 10, groundScreenY - (pr.broken ? 14 : 34), 20, pr.broken ? 14 : 34);
+          }
+          if (hydrantBanned) {
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(px, groundScreenY - 26, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(px - 8, groundScreenY - 34);
+            ctx.lineTo(px + 8, groundScreenY - 18);
+            ctx.stroke();
+            ctx.restore();
           }
         } else if (pr.type === 'trash' && !pr.broken) {
           if (pImg) {
@@ -7583,8 +7742,8 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.restore();
         }
 
-        const sw = f.isBoss ? 118 : 106;
-        const sh = f.isBoss ? 124 : 112;
+        const sw = f.isBoss ? 142 : 128;
+        const sh = f.isBoss ? 150 : 136;
         const iw = sfSprite.naturalWidth || 256;
         const ih = sfSprite.naturalHeight || 256;
         const splitX = Math.round(iw * (122 / 256));
@@ -8215,7 +8374,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=7';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=8';
         portrait.alt = f.short;
 
         const nameEl = document.createElement('div');
@@ -8619,6 +8778,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const map = document.getElementById('mapLabel');
       if (radar) radar.textContent = t('radarLabel');
       if (map) map.textContent = t('mapLabel');
+      const startMeta = document.getElementById('startMetaNote');
+      if (startMeta) startMeta.textContent = t('startMetaNote');
       document.getElementById('startSubtitle').textContent = t('subtitle');
       SEC.setSafeFormattedText(document.getElementById('startPitch'), t('pitch'));
       document.getElementById('card1Title').textContent = t('card1Title');
@@ -8856,7 +9017,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           );
         } else {
           this.showBanner(
-            SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
+            SG.currentLang === 'tr' ? 'KAT 1 — RAKİBİNLE YÜZLEŞ!' : 'FLOOR 1 — FACE YOUR RIVAL!',
             `${SG.currentLang === 'tr' ? 'SEBEP' : 'GRUDGE'}: "${this.grudgeReason}"`,
             1.1
           );
@@ -9536,7 +9697,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         playAgainBtn.textContent = t('playAgainBtn');
       } else if (outcome === 'p1_win' || outcome === 'p2_win') {
         badge.style.background = outcome === 'p1_win' ? '#f59e0b' : '#0284c7';
-        badge.textContent = 'STREET FIGHTER K.O.!';
+        badge.textContent = 'STREET DUEL K.O.!';
         title.style.color = outcome === 'p1_win' ? '#f97316' : '#38bdf8';
         title.textContent = outcome === 'p1_win' ? t('p1WinTitle') : t('p2WinTitle');
         quote.textContent = t('vsWinQuote');
@@ -10571,6 +10732,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const sec = document.getElementById('boothEndSection');
       if (!sec) return;
       if (this.mode !== 'booth' || !SG.Booth || !this.boothState) {
+        const statDist = document.getElementById('statDist');
+        if (statDist && statDist.parentElement) statDist.parentElement.classList.remove('hidden');
         sec.classList.add('hidden');
         return;
       }
@@ -10604,8 +10767,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       const telEl = document.getElementById('boothTelemetryLine');
       if (telEl && this.lastTelemetrySummary) {
         const s = this.lastTelemetrySummary;
-        telEl.textContent = `TEL • ${s.durationSec}s • HITS:${s.hits} • PARRY:${s.parries} • SPEC:${s.specials} • BAN-TRY:${s.bannedAttempts}`;
+        telEl.textContent = SG.currentLang === 'tr'
+          ? `${s.durationSec}sn • ${s.hits} İsabet • ${s.parries} Parry • ${s.specials} Özel • ${s.bannedAttempts} Yasaklı Deneme`
+          : `${s.durationSec}s • ${s.hits} Hits • ${s.parries} Parries • ${s.specials} Specials • ${s.bannedAttempts} Banned Tries`;
       }
+      const statDist = document.getElementById('statDist');
+      if (statDist && statDist.parentElement) statDist.parentElement.classList.add('hidden');
       this.renderBoothVictoryPreview(outcome, nextStreak);
     }
 

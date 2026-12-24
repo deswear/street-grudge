@@ -757,52 +757,54 @@
     canvas.width = width;
     canvas.height = height;
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#0b1220';
     ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fillRect(0, 0, width, 64);
     ctx.strokeStyle = '#38bdf8';
     ctx.lineWidth = 4;
     ctx.strokeRect(8, 8, width - 16, height - 16);
     ctx.fillStyle = '#38bdf8';
     ctx.font = '900 22px "Courier New", monospace';
-    ctx.fillText('STREET GRUDGE • BOOTH K.O.', 30, 44, 490);
+    ctx.fillText('STREET GRUDGE • BOOTH K.O.', 34, 42, 680);
 
     const initials = sanitizeInitials(card.winnerInitials, 'DRW');
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 92px Impact, "Arial Black", sans-serif';
+    ctx.fillText(initials, 34, 160, 420);
+    ctx.fillStyle = '#fde047';
+    ctx.font = '900 22px "Courier New", monospace';
+    ctx.fillText(`WINNER-STAYS x${Math.trunc(clampNumber(card.streak, 0, 0, 9999))}`, 36, 200, 420);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 58px Impact, "Arial Black", sans-serif';
-    ctx.fillText(initials, 32, 118, 440);
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 16px "Courier New", monospace';
-    ctx.fillText(`WINNER-STAYS x${Math.trunc(clampNumber(card.streak, 0, 0, 9999))}`, 34, 154, 460);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 17px "Courier New", monospace';
-    ctx.fillText(`SCORE  ${Math.trunc(clampNumber(card.score, 0, 0, 999999999)).toLocaleString('en-US')}`, 34, 190, 460);
+    ctx.font = '900 24px "Courier New", monospace';
+    ctx.fillText(`SCORE  ${Math.trunc(clampNumber(card.score, 0, 0, 999999999)).toLocaleString('en-US')}`, 36, 238, 420);
 
     const bans = Array.isArray(card.bans) ? card.bans.slice(0, 4) : [];
     ctx.fillStyle = '#38bdf8';
-    ctx.font = '900 13px "Courier New", monospace';
-    ctx.fillText('ACTIVE BANS • BAN META', 34, 225, 460);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 12px "Courier New", monospace';
+    ctx.font = '900 16px "Courier New", monospace';
+    ctx.fillText('ACTIVE BANS • BAN META', 36, 286, 420);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 17px "Courier New", monospace';
     bans.forEach((ban, index) => {
       const id = typeof ban === 'string' ? ban : (ban && ban.id);
       if (!VALID_BAN_IDS.has(String(id || '').toLowerCase())) return;
       const percent = ban && typeof ban === 'object' && Number.isFinite(ban.metaPercent)
         ? `${Math.round(clampNumber(ban.metaPercent, 0, 0, 100))}%`
         : 'N/A';
-      ctx.fillText(`NO ${String(id).toUpperCase()} • ${percent} META`, 34, 249 + index * 19, 460);
+      ctx.fillText(`NO ${String(id).toUpperCase()}  •  ${percent} META`, 36, 314 + index * 24, 420);
     });
-    ctx.fillStyle = '#bae6fd';
-    ctx.font = 'bold 14px "Courier New", monospace';
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = 'bold 16px "Courier New", monospace';
     const summary = String(card.summary || 'The grudge is settled.').slice(0, 120);
-    ctx.fillText(summary, 34, 354, 460);
+    ctx.fillText(summary, 36, 412, 430);
 
     const replayUrl = String(card.replayUrl || '?mode=booth&lang=en&seed=booth');
     const matrix = generateQrMatrix(replayUrl);
-    const moduleSize = 4;
+    const moduleSize = 5;
     const quiet = 4;
     const qrPixels = (QR_SIZE + quiet * 2) * moduleSize;
-    const qrX = width - qrPixels - 30;
-    const qrY = 194;
+    const qrX = width - qrPixels - 32;
+    const qrY = 148;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(qrX, qrY, qrPixels, qrPixels);
     ctx.fillStyle = '#0f172a';
@@ -813,9 +815,9 @@
         }
       }
     }
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 13px "Courier New", monospace';
-    ctx.fillText('SCAN TO REPLAY', qrX, qrY - 12, qrPixels);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '900 15px "Courier New", monospace';
+    ctx.fillText('SCAN TO REPLAY', qrX + 24, qrY - 14, qrPixels);
     return { width, height, initials, qrMatrix: matrix, replayUrl };
   }
 

@@ -192,7 +192,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=7';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=8';
         portrait.alt = f.short;
 
         const nameEl = document.createElement('div');
@@ -596,6 +596,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const map = document.getElementById('mapLabel');
       if (radar) radar.textContent = t('radarLabel');
       if (map) map.textContent = t('mapLabel');
+      const startMeta = document.getElementById('startMetaNote');
+      if (startMeta) startMeta.textContent = t('startMetaNote');
       document.getElementById('startSubtitle').textContent = t('subtitle');
       SEC.setSafeFormattedText(document.getElementById('startPitch'), t('pitch'));
       document.getElementById('card1Title').textContent = t('card1Title');
@@ -833,7 +835,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           );
         } else {
           this.showBanner(
-            SG.currentLang === 'tr' ? 'İKİ EKRAN: RAKİBİ BUL!' : 'SPLIT-SCREEN: FIND YOUR RIVAL!',
+            SG.currentLang === 'tr' ? 'KAT 1 — RAKİBİNLE YÜZLEŞ!' : 'FLOOR 1 — FACE YOUR RIVAL!',
             `${SG.currentLang === 'tr' ? 'SEBEP' : 'GRUDGE'}: "${this.grudgeReason}"`,
             1.1
           );
@@ -1513,7 +1515,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         playAgainBtn.textContent = t('playAgainBtn');
       } else if (outcome === 'p1_win' || outcome === 'p2_win') {
         badge.style.background = outcome === 'p1_win' ? '#f59e0b' : '#0284c7';
-        badge.textContent = 'STREET FIGHTER K.O.!';
+        badge.textContent = 'STREET DUEL K.O.!';
         title.style.color = outcome === 'p1_win' ? '#f97316' : '#38bdf8';
         title.textContent = outcome === 'p1_win' ? t('p1WinTitle') : t('p2WinTitle');
         quote.textContent = t('vsWinQuote');
@@ -2548,6 +2550,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const sec = document.getElementById('boothEndSection');
       if (!sec) return;
       if (this.mode !== 'booth' || !SG.Booth || !this.boothState) {
+        const statDist = document.getElementById('statDist');
+        if (statDist && statDist.parentElement) statDist.parentElement.classList.remove('hidden');
         sec.classList.add('hidden');
         return;
       }
@@ -2581,8 +2585,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       const telEl = document.getElementById('boothTelemetryLine');
       if (telEl && this.lastTelemetrySummary) {
         const s = this.lastTelemetrySummary;
-        telEl.textContent = `TEL • ${s.durationSec}s • HITS:${s.hits} • PARRY:${s.parries} • SPEC:${s.specials} • BAN-TRY:${s.bannedAttempts}`;
+        telEl.textContent = SG.currentLang === 'tr'
+          ? `${s.durationSec}sn • ${s.hits} İsabet • ${s.parries} Parry • ${s.specials} Özel • ${s.bannedAttempts} Yasaklı Deneme`
+          : `${s.durationSec}s • ${s.hits} Hits • ${s.parries} Parries • ${s.specials} Specials • ${s.bannedAttempts} Banned Tries`;
       }
+      const statDist = document.getElementById('statDist');
+      if (statDist && statDist.parentElement) statDist.parentElement.classList.add('hidden');
       this.renderBoothVictoryPreview(outcome, nextStreak);
     }
 
