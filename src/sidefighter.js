@@ -58,6 +58,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.matchTimeLimit = 0;
       this.attractMode = false;
       this.telemetry = null;
+      this.roundsToWin = 1;
+      this.p1RoundWins = 0;
+      this.p2RoundWins = 0;
+      this.roundNumber = 1;
+      this.roundTransitionTimer = 0;
+      this.pendingRoundWinner = 0;
+      this.roundRotation = [1, 0, 2];
     }
 
     start(is2P, p1Template, p2Template, options = {}) {
@@ -88,6 +95,20 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       const arenaFloor = options && Number.isInteger(options.stageFloor) ? options.stageFloor : 1;
       this.arenaFloor = arenaFloor;
+      this.roundsToWin = options && Number.isInteger(options.roundsToWin) && options.roundsToWin >= 1 ? options.roundsToWin : 1;
+      this.p1RoundWins = 0;
+      this.p2RoundWins = 0;
+      this.roundNumber = 1;
+      this.roundTransitionTimer = 0;
+      this.pendingRoundWinner = 0;
+      this.roundRotation = [
+        arenaFloor,
+        arenaFloor === 1 ? 0 : (arenaFloor === 0 ? 2 : 1),
+        arenaFloor === 1 ? 2 : (arenaFloor === 0 ? 1 : 0)
+      ];
+      this.p1SpawnTemplate = p1Template;
+      this.p2SpawnTemplate = p2Template;
+      this.startSeed = options && options.seed ? options.seed : null;
       const boothSpawns = boothMode && SG.Booth && typeof SG.Booth.getBoothSpawnPositions === 'function'
         ? SG.Booth.getBoothSpawnPositions(options.seed, STAGE_W)
         : null;
@@ -171,7 +192,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         specialColor: tpl.specialColor || '#f97316',
         taunts: tpl.taunts || ['NEREDESİN?!', 'BURAYA GEL!', 'VOLT PULSE!!'],
 
-        grudge: 100,
+        grudge: 25,
+        rageBreakTimer: 0,
         superMeter: 0,
         caffeineTimer: 0,
         geyserCd: 0,
@@ -350,7 +372,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.ko || f.hitstun > 0 || f.knockdown > 0 || f.dashTimer > 0 || f.dashCd > 0) return;
       if (this.isBannedFor(f, 'dash')) {
         this.recordTel('banned_attempt');
-        this.spawnPopup(f.x, f.y - 128, 'DASH BANNED!', '#ef4444', 1.0, f.floor);
+        this.spawnPopup(f.x, f.y - 196, 'DASH BANNED!', '#ef4444', 1.0, f.floor);
         return;
       }
       f.dashDir = f.facing;
@@ -393,7 +415,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.superMeter >= 100) {
         if (this.isBannedFor(f, 'super')) {
           this.recordTel('banned_attempt');
-          this.spawnPopup(f.x, f.y - 128, 'SUPER BANNED!', '#ef4444', 1.05, f.floor);
+          this.spawnPopup(f.x, f.y - 196, 'SUPER BANNED!', '#ef4444', 1.05, f.floor);
           return;
         }
         this.recordTel('special');
@@ -411,7 +433,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.shake = 16;
         this.say(f, SG.t('superBanner'), 1.8);
         this.game.showBanner(SG.t('superBanner'), f.name, 1.5);
-        // Launch giant 3-hit Mega Hadouken Barrage!
+        // Launch giant 3-hit Mega Energy Barrage!
         for (let i = 0; i < 3; i++) {
           this.projectiles.push({
             owner: f,
@@ -432,22 +454,22 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.specialCd > 0) return;
       if (this.isBannedFor(f, 'special')) {
         this.recordTel('banned_attempt');
-        this.spawnPopup(f.x, f.y - 128, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
+        this.spawnPopup(f.x, f.y - 196, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
         return;
       }
-      if (f.isPlayer && f.grudge < 40) {
-        this.say(f, SG.currentLang === 'tr' ? 'Öfkem yetmiyor! (>%40)' : 'Not mad enough! (>40%)', 1.5);
+      if (f.isPlayer && f.grudge < 25) {
+        this.say(f, SG.currentLang === 'tr' ? 'Öfkem yetmiyor! (>%25)' : 'Not mad enough! (>25%)', 1.5);
         return;
       }
       this.recordTel('special');
 
       f.specialCd = 2.1;
-      // Holding UP or jumping -> SHORYUKEN RISING UPPERCUT!
+      // Holding UP or jumping -> RISING UPPERCUT!
       const holdingUp = f.playerNum === 1
         ? (this.game.keys['KeyW'] || (!this.is2P && this.game.keys['ArrowUp']))
         : (f.playerNum === 2 && this.game.keys['ArrowUp']);
 
-      const rageMult = f.grudge >= 70 ? 1.35 : 1;
+      const rageMult = (f.rageBreakTimer > 0 || f.grudge >= 70) ? 1.30 : 1;
 
       if (holdingUp || f.y < -10) {
         f.attackType = 'uppercut';
@@ -459,7 +481,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         f.vx = f.facing * 260;
         f.invulnTimer = 0.25;
         this.game.sfx.special();
-        this.say(f, 'SHORYU-KİN!!', 1.2);
+        this.say(f, SG.currentLang === 'tr' ? 'APARKAT!!' : 'UPPERCUT!!', 1.2);
         this.shake = 9;
       } else if (f.specialKind === 'cyclone' || f.specialKind === 'lariat') {
         f.attackType = 'cyclone';
@@ -534,7 +556,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           heavy: false
         });
       } else {
-        // Classic Street Fighter HADOUKEN / PSYCHO Energy Wave!
+        // Classic energy wave!
         const speed = f.specialKind === 'psycho_beam' ? 680 : 590;
         f.attackType = 'fireball';
         f.attackDuration = 0.34;
@@ -595,10 +617,97 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
+    checkRageBreak(f) {
+      if (!f || f.ko || f.grudge < 100 || (f.rageBreakTimer || 0) > 0) return;
+      f.rageBreakTimer = 6.0;
+      f.grudge = 100;
+      this.shake = Math.max(this.shake, 10);
+      this.game.screenFlash = Math.max(this.game.screenFlash || 0, 0.26);
+      this.game.flashColor = 'rgba(253, 224, 71, ';
+      this.spawnPopup(f.x, f.y - 210, SG.t('rageBreakBanner') || 'RAGE BREAK!!', '#fde047', 1.2, f.floor);
+      this.spawnParticles(f.x, f.y - 80, '#fde047', 14, f.floor);
+    }
+
+    finishRound(roundWinnerNum, reason) {
+      if (this.attractMode) {
+        if (typeof this.game.restartAttractDemo === 'function') this.game.restartAttractDemo();
+        return;
+      }
+      if (roundWinnerNum === 1) this.p1RoundWins += 1;
+      else if (roundWinnerNum === 2) this.p2RoundWins += 1;
+
+      const matchWinnerNum = this.p1RoundWins >= this.roundsToWin
+        ? 1
+        : (this.p2RoundWins >= this.roundsToWin ? 2 : 0);
+
+      if (this.roundsToWin > 1 && matchWinnerNum === 0) {
+        this.pendingRoundWinner = roundWinnerNum;
+        this.roundTransitionTimer = 1.35;
+        this.game.sfx.koFanfare();
+        const headline = reason === 'timeup' ? 'TIME UP!' : 'K.O.!!';
+        const sub = roundWinnerNum === 1
+          ? `${this.p1.shortEn || this.p1.short} TAKES ${SG.t('roundLabel') || 'ROUND'} ${this.roundNumber}!`
+          : (roundWinnerNum === 2
+            ? `${this.p2.shortEn || this.p2.short} TAKES ${SG.t('roundLabel') || 'ROUND'} ${this.roundNumber}!`
+            : (SG.currentLang === 'tr' ? 'BERABERE TUR!' : 'ROUND DRAW!'));
+        this.game.showBanner(headline, sub, 1.3);
+        return;
+      }
+
+      const finalWinner = matchWinnerNum || roundWinnerNum;
+      const outcome = finalWinner === 1
+        ? (this.is2P ? 'p1_win' : 'victory')
+        : (finalWinner === 2 ? (this.is2P ? 'p2_win' : 'defeat') : 'draw');
+      this.game.sfx.koFanfare();
+      this.game.showBanner(
+        reason === 'timeup' ? 'TIME UP!' : 'K.O.!!',
+        finalWinner === 1 ? `${this.p1.name} WINS!` : (finalWinner === 2 ? `${this.p2.name} WINS!` : 'DRAW!'),
+        2.2
+      );
+      this.game.scheduleEndDay(outcome, reason === 'timeup' ? 1.0 : 1.25);
+    }
+
+    beginNextRound(lastRoundWinnerNum) {
+      this.roundNumber += 1;
+      const nextFloor = this.roundRotation[(this.roundNumber - 1) % this.roundRotation.length];
+      this.arenaFloor = nextFloor;
+      this.buildStage();
+
+      const p1KeepGrudge = lastRoundWinnerNum === 2 ? Math.max(25, this.p1.grudge) : 25;
+      const p2KeepGrudge = lastRoundWinnerNum === 1 ? Math.max(25, this.p2.grudge) : 25;
+      const boothSpawns = this.boothMode && SG.Booth && typeof SG.Booth.getBoothSpawnPositions === 'function'
+        ? SG.Booth.getBoothSpawnPositions(this.startSeed, STAGE_W)
+        : null;
+      const p1X = boothSpawns ? boothSpawns.p1X : (STAGE_W / 2 - 150);
+      const p2X = boothSpawns ? boothSpawns.p2X : (STAGE_W / 2 + 150);
+
+      this.p1 = this.createSideFighter(this.p1SpawnTemplate, 1, p1X, nextFloor, 1);
+      this.p2 = this.createSideFighter(this.p2SpawnTemplate, this.is2P ? 2 : 0, p2X, nextFloor, -1);
+      this.p1.grudge = p1KeepGrudge;
+      this.p2.grudge = p2KeepGrudge;
+      this.projectiles = [];
+      this.particles = [];
+      this.popups = [];
+      this.roundTime = 0;
+      this.roundIntroTimer = 0.65;
+      this.camMergedX = STAGE_W / 2;
+      this.camZoom = 1.0;
+
+      const arenaName = (this.game && typeof this.game.getArenaLabel === 'function')
+        ? this.game.getArenaLabel(nextFloor)
+        : this.getFloorNames()[nextFloor];
+      const isFinal = this.p1RoundWins === this.roundsToWin - 1 && this.p2RoundWins === this.roundsToWin - 1;
+      const title = isFinal
+        ? (SG.t('finalRoundLabel') || 'FINAL ROUND')
+        : `${SG.t('roundLabel') || 'ROUND'} ${this.roundNumber}`;
+      this.game.showBanner(title, arenaName, 1.4);
+      this.game.sfx.challenger();
+    }
+
     applyHit(attacker, defender, type, customDmg = null) {
       if (defender.ko || defender.invulnTimer > 0 || attacker.floor !== defender.floor) return;
 
-      const mult = attacker.powerMult * (attacker.grudge >= 70 ? 1.35 : (attacker.grudge < 35 ? 0.75 : 1.0));
+      const mult = attacker.powerMult * ((attacker.rageBreakTimer > 0 || attacker.grudge >= 70) ? 1.30 : (attacker.grudge < 20 ? 0.80 : 1.0));
       const baseTable = { punch: 10, uppercut: 22, shockwave: 24, cyclone: 20 };
       const rawBase = baseTable[type] || 16;
       const baseDamage = customDmg !== null ? customDmg : Math.round(rawBase * mult);
@@ -610,19 +719,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (canGuard && defender.parryWindow > 0) {
         if (this.isBannedFor(defender, 'parry')) {
           this.recordTel('banned_attempt');
-          this.spawnPopup(defender.x, defender.y - 128, 'PARRY BANNED!', '#ef4444', 0.95, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 196, 'PARRY BANNED!', '#ef4444', 0.95, defender.floor);
         } else {
           this.recordTel('parry');
           this.game.sfx.parry();
           this.game.hitstop = 0.09;
           this.game.screenFlash = 0.28;
           this.game.flashColor = 'rgba(255, 225, 53, ';
-          defender.grudge = Math.min(100, defender.grudge + 12);
+          defender.grudge = Math.min(100, defender.grudge + 18);
           defender.superMeter = Math.min(100, defender.superMeter + 24);
+          this.checkRageBreak(defender);
           attacker.hitstun = 0.55;
           attacker.vx = -attacker.facing * 240;
-          this.spawnPopup(defender.x, defender.y - 152, 'PARRY!!', '#ffe135', 1.3, defender.floor);
-          this.spawnParticles(defender.x, defender.y - 50, '#ffe135', 16, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 204, 'PARRY!!', '#ffe135', 1.3, defender.floor);
+          this.spawnParticles(defender.x, defender.y - 78, '#ffe135', 16, defender.floor);
           return;
         }
       }
@@ -634,8 +744,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         dmg = Math.max(2, Math.round(dmg * 0.22));
         this.game.sfx.block();
         defender.vx = attacker.facing * 140;
-        this.spawnPopup(defender.x, defender.y - 148, 'BLOCK!', '#38bdf8', 0.95, defender.floor);
-        this.spawnParticles(defender.x, defender.y - 50, '#93c5fd', 8, defender.floor);
+        defender.grudge = Math.min(100, defender.grudge + 10);
+        attacker.grudge = Math.min(100, attacker.grudge + 4);
+        this.spawnPopup(defender.x, defender.y - 196, 'BLOCK!', '#38bdf8', 0.95, defender.floor);
+        this.spawnParticles(defender.x, defender.y - 78, '#93c5fd', 8, defender.floor);
       } else {
         const heavy = (
           type === 'kick' || type === 'sweep' || type === 'uppercut' ||
@@ -647,16 +759,18 @@ window.StreetGrudge = window.StreetGrudge || {};
           this.shake = 12;
           this.game.hitstop = 0.065;
           const words = ['WHAM!!', 'KRAK!!', 'SMASH!!', 'POW!!'];
-          this.spawnPopup(defender.x, defender.y - 158, words[Math.floor(Math.random() * words.length)], '#ffe135', 1.25, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 206, words[Math.floor(Math.random() * words.length)], '#ffe135', 1.25, defender.floor);
         } else {
           this.game.sfx.hitLight();
           this.shake = 6;
           this.game.hitstop = 0.032;
-          this.spawnPopup(defender.x, defender.y - 148, 'POW!', '#fb923c', 1.0, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 196, 'POW!', '#fb923c', 1.0, defender.floor);
         }
-        this.spawnParticles(defender.x, defender.y - 50, '#fde047', 12, defender.floor);
+        this.spawnParticles(defender.x, defender.y - 78, '#fde047', 12, defender.floor);
         defender.hitstun = heavy ? 0.34 : 0.20;
         defender.vx = attacker.facing * (heavy ? 360 : 170);
+        defender.grudge = Math.min(100, defender.grudge + 12);
+        attacker.grudge = Math.min(100, attacker.grudge + 8);
         if (type === 'uppercut' || type === 'sweep' || type === 'shockwave') {
           defender.vy = type === 'uppercut' ? -460 : -240;
           defender.knockdown = 0.55;
@@ -666,9 +780,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       defender.hp = Math.max(0, defender.hp - dmg);
       defender.flashTimer = 0.14;
       this.recordTel('hit');
-      attacker.grudge = Math.min(100, attacker.grudge + 3.5);
       attacker.superMeter = Math.min(100, attacker.superMeter + (blocked ? 6 : 16));
       defender.superMeter = Math.min(100, defender.superMeter + 10);
+      this.checkRageBreak(attacker);
+      this.checkRageBreak(defender);
 
       if (attacker.playerNum === 1) {
         this.game.comboCount++;
@@ -689,12 +804,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.shake = 18;
         this.game.screenFlash = 0.45;
         this.game.flashColor = null;
-        this.game.sfx.koFanfare();
-        this.game.showBanner('K.O.!!', `${attacker.name} WINS!`, 2.2);
-        const outcome = this.is2P
-          ? (attacker === this.p1 ? 'p1_win' : 'p2_win')
-          : (attacker === this.p1 ? 'victory' : 'defeat');
-        this.game.scheduleEndDay(outcome, 1.25);
+        this.finishRound(attacker === this.p1 ? 1 : 2, 'ko');
       }
     }
 
@@ -706,6 +816,19 @@ window.StreetGrudge = window.StreetGrudge || {};
       // Update subway train
       this.subwayTrainX += 760 * dt;
       if (this.subwayTrainX > STAGE_W + 900) this.subwayTrainX = -900;
+
+      // Between-round KO pause (keeps grounded KO sprite visible before next arena)
+      if (this.roundTransitionTimer > 0) {
+        this.roundTransitionTimer = Math.max(0, this.roundTransitionTimer - dt);
+        this.p1.moveVelX = 0;
+        this.p2.moveVelX = 0;
+        if (this.roundTransitionTimer <= 0) {
+          const w = this.pendingRoundWinner;
+          this.pendingRoundWinner = 0;
+          this.beginNextRound(w);
+        }
+        return;
+      }
 
       // Round-start READY... FIGHT! combat lock (prevents cheap-shot hits on frame 1)
       if (this.roundIntroTimer > 0) {
@@ -780,21 +903,11 @@ window.StreetGrudge = window.StreetGrudge || {};
           }
           return;
         }
-        if (!this.game.pendingOutcome && !this.game.gameOver) {
+        if (!this.game.pendingOutcome && !this.game.gameOver && this.roundTransitionTimer <= 0) {
           const p1Pct = this.p1.maxHp > 0 ? this.p1.hp / this.p1.maxHp : 0;
           const p2Pct = this.p2.maxHp > 0 ? this.p2.hp / this.p2.maxHp : 0;
-          let outcome = 'draw';
-          let sub = SG.currentLang === 'tr' ? 'BERABERE!' : 'DRAW!';
-          if (p1Pct > p2Pct + 0.001) {
-            outcome = this.is2P ? 'p1_win' : 'victory';
-            sub = `${this.p1.name} WINS!`;
-          } else if (p2Pct > p1Pct + 0.001) {
-            outcome = this.is2P ? 'p2_win' : 'defeat';
-            sub = `${this.p2.name} WINS!`;
-          }
-          this.game.sfx.koFanfare();
-          this.game.showBanner('TIME UP!', sub, 2.0);
-          this.game.scheduleEndDay(outcome, 1.0);
+          const roundWinnerNum = p1Pct > p2Pct + 0.001 ? 1 : (p2Pct > p1Pct + 0.001 ? 2 : 0);
+          this.finishRound(roundWinnerNum, 'timeup');
           return;
         }
       }
@@ -863,7 +976,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
       }
 
-      // Projectiles (Hadoukens & Ultra Beams!)
+      // Projectiles (Energy Waves & Ultra Beams!)
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
         const pr = this.projectiles[i];
         pr.x += pr.vx * dt;
@@ -1026,9 +1139,16 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
       }
 
-      // GRUDGE / CALMING DOWN DRAIN!
-      const drainRate = this.merged ? 0.25 : 1.50;
-      f.grudge = Math.max(0, f.grudge - drainRate * dt);
+      // GRUDGE / RAGE BREAK DECAY!
+      if ((f.rageBreakTimer || 0) > 0) {
+        f.rageBreakTimer = Math.max(0, f.rageBreakTimer - dt);
+        if (f.rageBreakTimer === 0) {
+          f.grudge = 25;
+        }
+      } else {
+        const drainRate = this.merged ? 0.18 : 1.50;
+        f.grudge = Math.max(0, f.grudge - drainRate * dt);
+      }
 
       if (f.grudge < 35 && f.grudge > 0) {
         f.mutterTimer -= dt;
@@ -1535,7 +1655,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.p2.floor === floor) this.drawSideFighterSprite(ctx, this.p2, vx + vw / 2 + (this.p2.x - camX) + sx, groundScreenY);
       if (this.p1.floor === floor) this.drawSideFighterSprite(ctx, this.p1, vx + vw / 2 + (this.p1.x - camX) + sx, groundScreenY);
 
-      // Draw Hadouken Projectiles
+      // Draw Energy Wave Projectiles
       for (const pr of this.projectiles) {
         if (pr.floor !== floor) continue;
         const px = vx + vw / 2 + (pr.x - camX) + sx;
@@ -1605,74 +1725,30 @@ window.StreetGrudge = window.StreetGrudge || {};
       const fy = groundY + f.y;
       ctx.save();
 
-      // Grounded dual-contact shadow directly under boots
+      // Grounded dual-contact shadow directly under boots (1.42x arcade scale)
       const shadowScale = Math.max(0.42, 1 + f.y / 300);
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath();
-      ctx.ellipse(sx, groundY + 3, 44 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, groundY + 4, 58 * shadowScale, 13 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.52)';
       ctx.beginPath();
-      ctx.ellipse(sx, groundY + 1, 34 * shadowScale, 7.5 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, groundY + 2, 44 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.translate(sx, fy);
 
-      // Painted cel-shaded arcade sprite (3-part articulated rig: back leg, front leg, upper body)
+      // Painted cel-shaded arcade sprite (1.42x arcade scale + dedicated action poses)
       const sfSprite = (typeof SG.getFighterSprite === 'function') ? SG.getFighterSprite(f.id) : null;
       if (sfSprite) {
         const hitWhite = f.flashTimer > 0;
         const crouchScaleY = f.crouching ? 0.74 : 1.0;
         const tSec = performance.now() * 0.001;
         const pose = SideFighterEngine.computeRigPose(f, tSec);
+        const getAction = (act) => (typeof SG.getFighterActionSprite === 'function') ? SG.getFighterActionSprite(f.id, act) : null;
 
-        // Spawn subtle footstep dust on grounded walk beats
-        if (pose.isMoving) {
-          const beat = Math.floor(f.walkCycle / Math.PI);
-          if (beat !== f.lastStepBeat) {
-            f.lastStepBeat = beat;
-            this.particles.push({
-              x: f.x - f.facing * 14,
-              y: -2,
-              vx: -f.facing * (28 + Math.random() * 24),
-              vy: -18 - Math.random() * 22,
-              color: '#e2e8f0',
-              size: 3.5 + Math.random() * 2,
-              floor: f.floor,
-              life: 0.24,
-              maxLife: 0.24
-            });
-          }
-        }
-
-        // KO flat on floor
-        if (f.ko) {
-          ctx.save();
-          ctx.translate(-34, -18);
-          ctx.rotate(-Math.PI / 2);
-          ctx.globalAlpha = 0.88;
-          ctx.drawImage(sfSprite, -48, -96, 96, 102);
-          ctx.restore();
-          ctx.restore();
-          return;
-        }
-
-        ctx.scale(f.facing, 1);
-
-        // Rage Flame Aura when Grudge >= 70% (grounded under-feet floor ring; hidden in Booth mode for cleaner art)
-        if (!this.boothMode && f.grudge >= 70) {
-          const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
-          ctx.save();
-          ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
-          ctx.lineWidth = 3.5;
-          ctx.beginPath();
-          ctx.ellipse(0, 2, 42 * pulse, 9 * pulse, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        const sw = f.isBoss ? 142 : 128;
-        const sh = f.isBoss ? 150 : 136;
+        const sw = f.isBoss ? 198 : 182;
+        const sh = f.isBoss ? 210 : 194;
         const iw = sfSprite.naturalWidth || 256;
         const ih = sfSprite.naturalHeight || 256;
         const splitX = Math.round(iw * (122 / 256));
@@ -1687,18 +1763,84 @@ window.StreetGrudge = window.StreetGrudge || {};
         const backHipX = dx0 + 104 * kx;
         const frontHipX = dx0 + 140 * kx;
 
+        // Spawn subtle footstep dust on grounded walk beats
+        if (pose.isMoving) {
+          const beat = Math.floor(f.walkCycle / Math.PI);
+          if (beat !== f.lastStepBeat) {
+            f.lastStepBeat = beat;
+            this.particles.push({
+              x: f.x - f.facing * 18,
+              y: -2,
+              vx: -f.facing * (28 + Math.random() * 24),
+              vy: -18 - Math.random() * 22,
+              color: '#e2e8f0',
+              size: 3.5 + Math.random() * 2,
+              floor: f.floor,
+              life: 0.24,
+              maxLife: 0.24
+            });
+          }
+        }
+
+        // KO flat on floor — use real painted KO pose when available (zero -90° cardboard spin!)
+        if (f.ko) {
+          const koSprite = getAction('ko');
+          ctx.save();
+          ctx.scale(f.facing, 1);
+          if (koSprite) {
+            ctx.drawImage(koSprite, dx0, dy0, sw, sh);
+          } else {
+            ctx.translate(-46, -24);
+            ctx.rotate(-Math.PI / 2);
+            ctx.globalAlpha = 0.88;
+            ctx.drawImage(sfSprite, -68, -136, 136, 144);
+          }
+          ctx.restore();
+          ctx.restore();
+          return;
+        }
+
+        ctx.scale(f.facing, 1);
+
+        // Rage Break golden aura (always visible even in Booth mode) or standard aura outside Booth
+        if ((f.rageBreakTimer || 0) > 0) {
+          const pulse = 1 + Math.sin(performance.now() * 0.022) * 0.1;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.92)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 56 * pulse, 12 * pulse, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (!this.boothMode && f.grudge >= 70) {
+          const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
+          ctx.save();
+          ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, 52 * pulse, 11 * pulse, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const isKickMove = f.attackTimer > 0 && (f.attackType === 'kick' || f.attackType === 'sweep' || f.attackType === 'cyclone');
+        const dedicatedKickSprite = isKickMove ? getAction('kick') : null;
+        const hitSprite = (f.hitstun || 0) > 0 ? getAction('hit') : null;
+        const blockSprite = f.blocking ? getAction('block') : null;
         const dedicatedPunchSprite = (f.attackType === 'punch' && typeof SG.getFighterPunchSprite === 'function')
           ? SG.getFighterPunchSprite(f.id)
           : null;
         const punchSprite = (pose.punchPhase === 'active' && dedicatedPunchSprite)
           ? dedicatedPunchSprite
           : null;
+        const overrideSprite = hitSprite || blockSprite || dedicatedKickSprite || punchSprite;
 
         const renderRigPass = () => {
-          if (punchSprite) {
+          if (overrideSprite) {
             ctx.save();
-            ctx.translate(pose.torsoShiftX * 0.35, pose.bodyDropY);
-            ctx.drawImage(punchSprite, dx0, dy0, sw, sh);
+            const shiftX = hitSprite ? -8 : (punchSprite ? pose.torsoShiftX * 0.35 : (dedicatedKickSprite ? 8 : 0));
+            ctx.translate(shiftX, pose.bodyDropY);
+            ctx.drawImage(overrideSprite, dx0, dy0, sw, sh);
             ctx.restore();
             return;
           }
@@ -1754,15 +1896,15 @@ window.StreetGrudge = window.StreetGrudge || {};
           if (dedicatedPunchSprite) {
             // Painted punch fighter: NEVER overlay a yellow vector arm/fist block during windup/recover
             if (pose.punchPhase === 'active') {
-              const fx = 64;
-              const fyTip = -84 * crouchScaleY + pose.bodyDropY + pose.torsoBobY;
+              const fx = 86;
+              const fyTip = -118 * crouchScaleY + pose.bodyDropY + pose.torsoBobY;
               ctx.save();
               ctx.fillStyle = f.attackType === 'super' ? '#fde047' : '#ffffff';
               ctx.strokeStyle = '#fb923c';
-              ctx.lineWidth = 1.6;
+              ctx.lineWidth = 1.8;
               ctx.beginPath();
               for (let i = 0; i < 8; i++) {
-                const r = i % 2 === 0 ? 15 : 5;
+                const r = i % 2 === 0 ? 18 : 6;
                 const a = (i / 8) * Math.PI * 2;
                 const px = fx + Math.cos(a) * r;
                 const py = fyTip + Math.sin(a) * r;
@@ -1848,21 +1990,44 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         // Dynamic combat FX arcs over sprite
         if (f.attackTimer > 0 && (f.attackType === 'kick' || f.attackType === 'sweep' || f.attackType === 'cyclone')) {
-          ctx.save();
-          ctx.strokeStyle = f.attackType === 'cyclone' ? f.specialColor : '#fb923c';
-          ctx.lineWidth = 7;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.arc(22, f.attackType === 'sweep' ? -18 : -44, 42, -0.95, 0.85);
-          ctx.stroke();
-          ctx.restore();
+          if (dedicatedKickSprite) {
+            // Crisp foot-socket starburst on painted kick pose
+            const fx = 76;
+            const fyTip = -96 * crouchScaleY + pose.bodyDropY;
+            ctx.save();
+            ctx.fillStyle = f.attackType === 'cyclone' ? f.specialColor : '#fde047';
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+              const r = i % 2 === 0 ? 16 : 5;
+              const a = (i / 8) * Math.PI * 2;
+              const px = fx + Math.cos(a) * r;
+              const py = fyTip + Math.sin(a) * r;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.strokeStyle = f.attackType === 'cyclone' ? f.specialColor : '#fb923c';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(30, f.attackType === 'sweep' ? -24 : -64, 52, -0.95, 0.85);
+            ctx.stroke();
+            ctx.restore();
+          }
         } else if (f.attackTimer > 0 && f.attackType === 'uppercut') {
           ctx.save();
           ctx.strokeStyle = '#fb923c';
           ctx.lineWidth = 7;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.arc(16, -78, 34, -Math.PI * 0.85, -Math.PI * 0.05);
+          ctx.arc(24, -108, 44, -Math.PI * 0.85, -Math.PI * 0.05);
           ctx.stroke();
           ctx.restore();
         } else if (f.attackTimer > 0 && f.attackType === 'shockwave') {
@@ -1870,7 +2035,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.strokeStyle = f.specialColor || '#84cc16';
           ctx.lineWidth = 5;
           ctx.beginPath();
-          ctx.ellipse(24, -4, 72, 14, 0, 0, Math.PI * 2);
+          ctx.ellipse(34, -4, 92, 16, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         } else if (f.blocking) {
@@ -1878,7 +2043,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.strokeStyle = f.parryWindow > 0 ? '#ffe135' : '#38bdf8';
           ctx.lineWidth = f.parryWindow > 0 ? 6 : 4;
           ctx.beginPath();
-          ctx.arc(24, -54 * crouchScaleY, 30, -1.1, 1.1);
+          ctx.arc(34, -84 * crouchScaleY, 38, -1.0, 1.0);
           ctx.stroke();
           ctx.restore();
         }
@@ -1890,7 +2055,7 @@ window.StreetGrudge = window.StreetGrudge || {};
             ? 'P1'
             : (this.is2P && this.p2HumanJoined ? 'P2' : ((this.boothMode || this.is2P) ? 'P2 · AI' : 'CPU'));
           const badgeColor = f.playerNum === 1 ? '#38bdf8' : '#facc15';
-          const tagY = fy - (f.isBoss ? 156 : 142);
+          const tagY = fy - (f.isBoss ? 214 : 198);
           ctx.save();
           ctx.font = 'bold 10px "Trebuchet MS", "Segoe UI", sans-serif';
           const tw = ctx.measureText(badgeText).width;
@@ -1925,7 +2090,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
           const tw = ctx.measureText(f.speech).width;
           const bw = tw + 18, bh = 24;
-          const bx = sx - bw / 2, by = fy - 134;
+          const bx = sx - bw / 2, by = fy - 208;
           ctx.fillStyle = '#fff';
           ctx.strokeStyle = '#111';
           ctx.lineWidth = 2.5;
@@ -2038,7 +2203,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.fillStyle = gloveColor;
         ctx.beginPath(); ctx.arc(54, -58 + crouchOffset, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       } else if (f.attackTimer > 0 && f.attackType === 'uppercut') {
-        // Flaming Shoryuken Fist!
+        // Flaming Rising Uppercut Fist!
         ctx.fillStyle = '#fb923c';
         ctx.fillRect(6, -118 + crouchOffset, 16, 54);
         ctx.strokeRect(6, -118 + crouchOffset, 16, 54);

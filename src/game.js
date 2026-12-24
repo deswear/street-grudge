@@ -127,7 +127,11 @@ window.StreetGrudge = window.StreetGrudge || {};
         SG.getStageBg(1);
         SG.getStageBg(2);
       }
-      if (typeof SG.getFighterPunchSprite === 'function') {
+      if (typeof SG.getFighterActionSprite === 'function') {
+        ['zeynep', 'selin'].forEach((id) => {
+          ['punch', 'kick', 'block', 'hit', 'ko'].forEach((act) => SG.getFighterActionSprite(id, act));
+        });
+      } else if (typeof SG.getFighterPunchSprite === 'function') {
         SG.getFighterPunchSprite('zeynep');
         SG.getFighterPunchSprite('selin');
       }
@@ -217,7 +221,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=13';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=14';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');
@@ -915,7 +919,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           ? SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length]
           : (isBossMatch ? SG.BOSS_RIVAL : SG.RIVAL_ROSTER[Math.floor(Math.random() * SG.RIVAL_ROSTER.length)]);
 
-        this.sideEngine.start(this.mode === 'sf2p', p1Tpl, p2Tpl, { stageFloor: this.selectedArenaFloor });
+        this.sideEngine.start(this.mode === 'sf2p', p1Tpl, p2Tpl, { stageFloor: this.selectedArenaFloor, roundsToWin: 2 });
         this.syncTouchControls();
         document.getElementById('rivalChecklist').classList.add('hidden');
         if (isBossMatch) {
@@ -2308,6 +2312,24 @@ window.StreetGrudge = window.StreetGrudge || {};
         document.getElementById('rivalZoneHint').textContent = `${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       }
       document.getElementById('rivalGrudgeFill').style.width = `${p2.grudge}%`;
+      const renderRoundPips = (elId, wins, total, cls) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (total <= 1) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < total; i++) {
+          const pip = document.createElement('span');
+          pip.className = `round-pip${i < wins ? ` ${cls}` : ''}`;
+          frag.appendChild(pip);
+        }
+        el.replaceChildren(frag);
+      };
+      renderRoundPips('p1RoundPips', this.sideEngine.p1RoundWins || 0, this.sideEngine.roundsToWin || 1, 'won-p1');
+      renderRoundPips('p2RoundPips', this.sideEngine.p2RoundWins || 0, this.sideEngine.roundsToWin || 1, 'won-p2');
       const banStrip = document.getElementById('activeBanStrip');
       if (this.mode === 'booth' && this.activeDraft && this.activeDraft.bannedForPlayer) {
         const b1 = String(this.activeDraft.bannedForPlayer[1] || '-').toUpperCase();
@@ -2652,7 +2674,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         stageFloor: boothFloor,
         seed: this.boothMatchSeed,
         draft: resolved,
-        matchTimeLimit: SG.Booth.BOOTH_MATCH_DURATION_SEC,
+        matchTimeLimit: 35,
+        roundsToWin: 2,
         attractMode: false,
         telemetry: this.matchTelemetry
       });

@@ -397,7 +397,7 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.startDash(engine.p1);
   assert.equal(engine.p1.dashTimer, 0);
   assert.ok(events.popups.includes('DASH BANNED!'));
-  assert.equal(events.popupPositions.find((popup) => popup.text === 'DASH BANNED!').y, engine.p1.y - 128);
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'DASH BANNED!').y, engine.p1.y - 196);
   assert.equal(tel.bannedAttempts, 1);
 
   // Parry banned for P2 -> falls through to regular block/hit instead of parry
@@ -407,7 +407,7 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.p2.parryWindow = 0.2;
   engine.applyHit(engine.p1, engine.p2, 'punch', 12);
   assert.ok(events.popups.includes('PARRY BANNED!'));
-  assert.equal(events.popupPositions.find((popup) => popup.text === 'PARRY BANNED!').y, engine.p2.y - 128);
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'PARRY BANNED!').y, engine.p2.y - 196);
   assert.equal(tel.parries, 0);
   assert.equal(tel.hits, 1);
   assert.equal(tel.bannedAttempts, 2);
@@ -422,13 +422,13 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.startSpecial(engine.p1);
   assert.equal(engine.p1.attackType, null);
   assert.ok(events.popups.includes('SPECIAL BANNED!'));
-  assert.equal(events.popupPositions.find((popup) => popup.text === 'SPECIAL BANNED!').y, engine.p1.y - 128);
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'SPECIAL BANNED!').y, engine.p1.y - 196);
 
   engine.p2.superMeter = 100;
   engine.startSpecial(engine.p2);
   assert.equal(engine.p2.superMeter, 100);
   assert.ok(events.popups.includes('SUPER BANNED!'));
-  assert.equal(events.popupPositions.find((popup) => popup.text === 'SUPER BANNED!').y, engine.p2.y - 128);
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'SUPER BANNED!').y, engine.p2.y - 196);
   assert.equal(tel2.bannedAttempts, 2);
 });
 
@@ -765,4 +765,82 @@ test('AI_SHOWCASE.md documents JetBrains WebStorm/Junie workflow without live-pl
   assert.match(showcase, /WebStorm/i);
   assert.match(showcase, /Junie/i);
   assert.doesNotMatch(showcase, /No live browser kiosk session/i);
+});
+
+test('PR #42 action sprite manifest covers all 5 poses for Zeynep & Selin and all 10 PNGs exist', () => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'src', 'config.js'), 'utf8'), sandbox);
+  const SG = sandbox.window.StreetGrudge;
+  const actions = ['punch', 'kick', 'block', 'hit', 'ko'];
+  for (const id of ['zeynep', 'selin']) {
+    const map = SG.FIGHTER_ACTION_SPRITE_MAP[id];
+    assert.ok(map, `missing action sprite map for ${id}`);
+    for (const action of actions) {
+      const rel = map[action];
+      assert.ok(rel, `missing ${id}:${action} sprite path`);
+      const cleanRel = rel.split('?')[0];
+      assert.ok(fs.existsSync(path.join(ROOT, cleanRel)), `missing asset on disk: ${cleanRel}`);
+    }
+  }
+  const sideSrc = fs.readFileSync(path.join(ROOT, 'src', 'sidefighter.js'), 'utf8');
+  assert.doesNotMatch(sideSrc, /SHORYU/i);
+});
+
+test('PR #42 Rage Break starts at 25% grudge, triggers 6s burst at 100%, boosts damage, and resets to 25%', () => {
+  const { engine, game } = createSideEngineHarness();
+  game.mode = 'sf2p';
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+  engine.start(true, zeynep, selin, { mode: 'sf2p', seed: 'rage-test' });
+  assert.equal(engine.p1.grudge, 25);
+
+  // Trigger Rage Break at 100%
+  engine.p1.grudge = 100;
+  engine.checkRageBreak(engine.p1);
+  assert.equal(engine.p1.rageBreakTimer, 6.0);
+
+  // Damage boost (1.30x on base punch = 10 -> 13 in sf2p)
+  const before = engine.p2.hp;
+  engine.applyHit(engine.p1, engine.p2, 'punch');
+  assert.equal(before - engine.p2.hp, 13);
+
+  // Expire 6s timer -> resets grudge to 25
+  engine.roundIntroTimer = 0;
+  engine.updateFighter(engine.p1, engine.p2, 6.05);
+  assert.equal(engine.p1.rageBreakTimer, 0);
+  assert.equal(engine.p1.grudge, 25);
+});
+
+test('PR #42 Best-of-3 transitions Round 1 KO to Round 2 on Subway Station and carries loser grudge over', () => {
+  const { engine, events } = createSideEngineHarness();
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+  engine.start(true, zeynep, selin, { mode: 'booth', roundsToWin: 2, matchTimeLimit: 35, seed: 'bo3-test' });
+
+  assert.equal(engine.roundNumber, 1);
+  assert.equal(engine.arenaFloor, 1); // Main Street
+  engine.roundIntroTimer = 0;
+
+  // KO P2 in Round 1 with grudge built up (78 + 12 hit gain = 90 carried over)
+  engine.p2.hp = 1;
+  engine.p2.grudge = 78;
+  engine.applyHit(engine.p1, engine.p2, 'punch', 20);
+  assert.equal(engine.p1RoundWins, 1);
+  assert.equal(engine.p2RoundWins, 0);
+  assert.equal(events.outcomes.length, 0, 'must not end match after only 1 round win in Bo3');
+  assert.ok(engine.roundTransitionTimer > 0);
+
+  // Advance past 1.35s KO transition
+  engine.update(1.4);
+  assert.equal(engine.roundNumber, 2);
+  assert.equal(engine.arenaFloor, 0); // Subway Station
+  assert.equal(engine.p2.grudge, 90, 'loser grudge (including final hit gain) must carry over into Round 2');
+  assert.equal(engine.p1.grudge, 25, 'winner grudge resets to 25%');
+
+  // KO P2 in Round 2 -> match ends
+  engine.roundIntroTimer = 0;
+  engine.p2.hp = 1;
+  engine.applyHit(engine.p1, engine.p2, 'punch', 20);
+  assert.equal(engine.p1RoundWins, 2);
+  assert.deepEqual(events.outcomes, ['p1_win']);
 });
