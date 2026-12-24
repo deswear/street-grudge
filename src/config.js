@@ -18,23 +18,46 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=10',
-    ryo: 'assets/fighter_kerem.png?v=10',
-    demir: 'assets/fighter_demir.png?v=10',
-    brutus: 'assets/fighter_demir.png?v=10',
-    zeynep: 'assets/fighter_zeynep.png?v=10',
-    chun: 'assets/fighter_zeynep.png?v=10',
-    kadir: 'assets/fighter_kadir.png?v=10',
-    kenji: 'assets/fighter_kadir.png?v=10',
-    dorado: 'assets/fighter_kadir.png?v=10',
-    selin: 'assets/fighter_selin.png?v=10',
-    bison: 'assets/fighter_selin.png?v=10',
-    boss_tarik: 'assets/fighter_tarik.png?v=10'
+    kerem: 'assets/fighter_kerem.png?v=11',
+    ryo: 'assets/fighter_kerem.png?v=11',
+    demir: 'assets/fighter_demir.png?v=11',
+    brutus: 'assets/fighter_demir.png?v=11',
+    zeynep: 'assets/fighter_zeynep.png?v=11',
+    chun: 'assets/fighter_zeynep.png?v=11',
+    kadir: 'assets/fighter_kadir.png?v=11',
+    kenji: 'assets/fighter_kadir.png?v=11',
+    dorado: 'assets/fighter_kadir.png?v=11',
+    selin: 'assets/fighter_selin.png?v=11',
+    bison: 'assets/fighter_selin.png?v=11',
+    boss_tarik: 'assets/fighter_tarik.png?v=11'
   });
+  SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
+    zeynep: 'assets/fighter_zeynep_punch.png?v=11',
+    chun: 'assets/fighter_zeynep_punch.png?v=11',
+    selin: 'assets/fighter_selin_punch.png?v=11',
+    bison: 'assets/fighter_selin_punch.png?v=11'
+  });
+  SG.FIGHTER_PUNCH_SPRITES = {};
+  SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
+    const key = String(id || '').toLowerCase();
+    const src = SG.FIGHTER_PUNCH_SPRITE_MAP[key];
+    if (!src) return null;
+    if (!SG.FIGHTER_PUNCH_SPRITES[src] && typeof Image === 'function') {
+      const img = new Image();
+      img._ready = false;
+      img.onload = () => { img._ready = img.naturalWidth > 0; };
+      img.onerror = () => { img._ready = false; };
+      img.src = src;
+      SG.FIGHTER_PUNCH_SPRITES[src] = img;
+    }
+    const found = SG.FIGHTER_PUNCH_SPRITES[src];
+    return found && found._ready ? found : null;
+  };
+
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=10';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=11';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -49,9 +72,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=10',
-    1: 'assets/stage_street.jpg?v=10',
-    2: 'assets/stage_skybridge.jpg?v=10'
+    0: 'assets/stage_subway.jpg?v=11',
+    1: 'assets/stage_street.jpg?v=11',
+    2: 'assets/stage_skybridge.jpg?v=11'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -70,9 +93,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=10',
-    trash: 'assets/prop_trash.png?v=10',
-    espresso: 'assets/prop_espresso.png?v=10'
+    hydrant: 'assets/prop_hydrant.png?v=11',
+    trash: 'assets/prop_trash.png?v=11',
+    espresso: 'assets/prop_espresso.png?v=11'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -521,7 +544,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       mapLabel: 'MAP',
       startMetaNote: 'Chiptune BGM • Parry • Ultra Super • 3-Floor City',
       modeBooth: '🎪 BOOTH KIOSK (2P PICK/BAN • 75s)',
-      moreModesCollapsed: '+ More Modes (1v1, Arcade, 2P, Open World)',
+      moreModesCollapsed: '+ More Modes (1v1, Arcade, 2P)',
       moreModesExpanded: '− Hide Extra Modes',
       boothSubtitle: 'EVENT BOOTH DUEL — 10s PICK/BAN • 75s K.O.',
       boothPitch: 'Walk up, ban one rival mechanic in <b>10 seconds</b>, settle the petty grudge in a crisp <b>75s 1v1 duel</b> (solo vs drop-in AI or instant 2P), chase a <b>Winner-Stays</b> streak, and grab an offline <b>QR Victory Card</b>.',
@@ -696,7 +719,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       mapLabel: 'HARİTA',
       startMetaNote: 'Chiptune BGM • Parry • Ultra Süper • 3 Katlı Şehir',
       modeBooth: '🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)',
-      moreModesCollapsed: '+ Diğer Modlar (1v1, Arcade, 2P, Açık Dünya)',
+      moreModesCollapsed: '+ Diğer Modlar (1v1, Arcade, 2P)',
       moreModesExpanded: '− Diğer Modları Gizle',
       boothSubtitle: 'STANT DÜELLOSU — 10sn PICK/BAN • 75sn NAKAVT',
       boothPitch: 'Yaklaş, <b>10 saniyede</b> rakibin 1 yeteneğini yasakla, <b>75 saniyelik</b> 1v1 düelloyu oyna (tek kişi AI\'a karşı ya da anında 2P), <b>Kazanan Kalır</b> serisi yap ve çevrimdışı <b>QR Zafer Kartı</b> al.',

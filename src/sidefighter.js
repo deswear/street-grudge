@@ -1544,30 +1544,154 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      // Subtle floor-level transit threshold + proximity-only prompt below sidewalk (hidden in Booth mode & close 1v1 duels)
-      if (!this.boothMode && (!this.merged || Math.abs(this.p1.x - this.p2.x) > 420)) {
+      // Always-visible diegetic Metro stairwell & glass Elevator portals in multi-floor modes (hidden in Booth mode)
+      if (!this.boothMode) {
+        const showPrompt = !this.merged || Math.abs(this.p1.x - this.p2.x) > 420;
         for (const c of this.connectors) {
           if (c.from !== floor && c.to !== floor) continue;
           const cx = vx + vw / 2 + (c.x - camX) + sx;
           if (cx < vx - 90 || cx > vx + vw + 90) continue;
           const goUp = floor === c.from;
           const isMetro = c.kind === 'metro';
+          const p1Near = this.p1 && this.p1.floor === floor && Math.abs(this.p1.x - c.x) < 96;
+          const p2Near = this.p2 && this.p2.floor === floor && Math.abs(this.p2.x - c.x) < 96;
+          const near = p1Near || p2Near;
           ctx.save();
-          // Quiet sidewalk threshold mark
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-          ctx.fillRect(cx - 22, groundScreenY - 2, 44, 4);
 
-          const p1Near = this.p1 && this.p1.floor === floor && Math.abs(this.p1.x - c.x) < 88;
-          const p2Near = this.p2 && this.p2.floor === floor && Math.abs(this.p2.x - c.x) < 88;
-          if (p1Near || p2Near) {
+          if (isMetro) {
+            // Diegetic sidewalk stairwell opening + matte wrought-iron rail + cyan-rimmed M roundel
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#1e1c20';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 36, groundScreenY);
+            ctx.lineTo(cx + 36, groundScreenY);
+            ctx.lineTo(cx + 28, groundScreenY + 24);
+            ctx.lineTo(cx - 28, groundScreenY + 24);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Descending step lines
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            for (let s = 1; s <= 3; s++) {
+              const sy = groundScreenY + s * 6;
+              const hw = 34 - s * 2;
+              ctx.beginPath();
+              ctx.moveTo(cx - hw, sy);
+              ctx.lineTo(cx + hw, sy);
+              ctx.stroke();
+            }
+
+            // Left & right iron guardrails
+            ctx.strokeStyle = '#1e1c20';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx - 34, groundScreenY);
+            ctx.lineTo(cx - 34, groundScreenY - 18);
+            ctx.lineTo(cx + 34, groundScreenY - 18);
+            ctx.lineTo(cx + 34, groundScreenY);
+            ctx.stroke();
+            ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - 34, groundScreenY - 18);
+            ctx.lineTo(cx + 34, groundScreenY - 18);
+            ctx.stroke();
+
+            // M sign post & dark-slate roundel
+            const postX = cx - 36;
+            const signY = groundScreenY - 76;
+            ctx.strokeStyle = '#1e1c20';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(postX, groundScreenY);
+            ctx.lineTo(postX, signY + 11);
+            ctx.stroke();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(postX, groundScreenY);
+            ctx.lineTo(postX, signY + 11);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#1e1c20';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(postX, signY, 12.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = near ? '#7dd3fc' : '#38bdf8';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(postX, signY, 10.2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '900 12px "Trebuchet MS", "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('M', postX, signY + 0.5);
+          } else {
+            // Wall-flush brushed-slate glass elevator frame with sliding split doors
+            const fw = 52, fh = 92;
+            const fx = cx - fw / 2, fy = groundScreenY - fh;
+            const gap = near ? 6 : 0;
+            // Warm interior spill visible when doors slide open
+            ctx.fillStyle = near ? 'rgba(254, 243, 199, 0.36)' : 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = '#1e1c20';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(fx, fy, fw, fh);
+            ctx.strokeRect(fx, fy, fw, fh);
+
+            // Outer frame surround
+            ctx.strokeStyle = near ? '#38bdf8' : '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(fx + 2, fy + 2, fw - 4, fh - 4);
+
+            // Split glass-tinted sliding doors
+            const doorW = (fw - 10) / 2 - gap;
+            const doorTop = fy + 20;
+            const doorH = fh - 22;
+            if (doorW > 2) {
+              ctx.fillStyle = '#334155';
+              ctx.strokeStyle = '#1e1c20';
+              ctx.lineWidth = 1.8;
+              ctx.fillRect(fx + 5, doorTop, doorW, doorH);
+              ctx.strokeRect(fx + 5, doorTop, doorW, doorH);
+              ctx.fillRect(cx + gap, doorTop, doorW, doorH);
+              ctx.strokeRect(cx + gap, doorTop, doorW, doorH);
+              // Subtle diagonal glass highlight
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(fx + 8, doorTop + 14);
+              ctx.lineTo(fx + 5 + doorW - 2, doorTop + 4);
+              ctx.moveTo(cx + gap + 3, doorTop + 14);
+              ctx.lineTo(cx + gap + doorW - 2, doorTop + 4);
+              ctx.stroke();
+            }
+
+            // Compact top transom floor indicator plate
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(fx + 6, fy + 5, fw - 12, 12);
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 9.5px "Trebuchet MS", "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(goUp ? '▲ 2' : '▼ 1', cx, fy + 11.5);
+          }
+
+          if (near && showPrompt) {
             const arrow = goUp ? '▲' : '▼';
             const label = isMetro
               ? `${keyHint} METRO ${arrow}`
               : `${keyHint} ${SG.currentLang === 'tr' ? 'ASANSÖR' : 'ELEVATOR'} ${arrow}`;
-            const pw = 104, ph = 20, py = groundScreenY - 26;
-            ctx.fillStyle = 'rgba(11, 18, 32, 0.9)';
-            ctx.strokeStyle = isMetro ? 'rgba(56, 189, 248, 0.65)' : 'rgba(167, 139, 250, 0.65)';
-            ctx.lineWidth = 1;
+            const pw = 104, ph = 20, py = isMetro ? groundScreenY - 48 : groundScreenY - 118;
+            ctx.fillStyle = 'rgba(11, 18, 32, 0.92)';
+            ctx.strokeStyle = isMetro ? 'rgba(56, 189, 248, 0.78)' : 'rgba(253, 224, 71, 0.78)';
+            ctx.lineWidth = 1.25;
             ctx.beginPath();
             if (ctx.roundRect) ctx.roundRect(cx - pw / 2, py, pw, ph, 4);
             else ctx.rect(cx - pw / 2, py, pw, ph);
@@ -1576,8 +1700,8 @@ window.StreetGrudge = window.StreetGrudge || {};
             ctx.fillStyle = '#f8fafc';
             ctx.font = 'bold 10px "Trebuchet MS", "Segoe UI", sans-serif';
             ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
             ctx.fillText(label, cx, py + 13.5);
-            ctx.textAlign = 'left';
           }
           ctx.restore();
         }
@@ -1681,17 +1805,36 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.beginPath(); ctx.arc(px + (pr.vx > 0 ? 5 : -5), py, pr.r * 0.48, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Particles
+      // Particles (inkless directional impact sparks & soft footstep dust)
       for (const pt of this.particles) {
         if (pt.floor !== floor) continue;
         const px = vx + vw / 2 + (pt.x - camX) + sx;
         const py = groundScreenY + pt.y;
+        const lifeRatio = Math.max(0, pt.life / pt.maxLife);
+        const speed = Math.hypot(pt.vx || 0, pt.vy || 0);
         ctx.save();
-        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-        ctx.fillStyle = pt.color;
-        ctx.strokeStyle = '#111';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(px, py, pt.size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (speed > 65) {
+          const ang = Math.atan2(pt.vy || 0, pt.vx || 0);
+          const len = Math.min(18, Math.max(6, speed * 0.045)) * (0.55 + lifeRatio * 0.45);
+          ctx.globalAlpha = lifeRatio;
+          ctx.strokeStyle = pt.color;
+          ctx.lineWidth = Math.max(1.5, pt.size * 0.52);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(px - Math.cos(ang) * len, py - Math.sin(ang) * len);
+          ctx.lineTo(px + Math.cos(ang) * (len * 0.3), py + Math.sin(ang) * (len * 0.3));
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1.1, pt.size * 0.25), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.globalAlpha = lifeRatio * 0.55;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1.5, pt.size * 0.8), 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -1801,7 +1944,20 @@ window.StreetGrudge = window.StreetGrudge || {};
         const backHipX = dx0 + 104 * kx;
         const frontHipX = dx0 + 140 * kx;
 
+        const punchSprite = (pose.punchPhase === 'active'
+          && f.attackType === 'punch'
+          && typeof SG.getFighterPunchSprite === 'function')
+          ? SG.getFighterPunchSprite(f.id)
+          : null;
+
         const renderRigPass = () => {
+          if (punchSprite) {
+            ctx.save();
+            ctx.translate(pose.torsoShiftX * 0.35, pose.bodyDropY);
+            ctx.drawImage(punchSprite, dx0, dy0, sw, sh);
+            ctx.restore();
+            return;
+          }
           // 1. Back Leg
           ctx.save();
           ctx.translate(backHipX + pose.backShiftX, hipY + pose.bodyDropY + pose.backLiftY);
@@ -1849,6 +2005,83 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
         ctx.restore();
 
+        // Extending cel-shaded punch forearm + gloved fist + comic smear & starburst
+        if (pose.punchPhase !== 'none' && pose.punchReach > 6) {
+          const shX = 10 + pose.torsoShiftX * 0.85;
+          const shY = -82 * crouchScaleY + pose.bodyDropY + pose.torsoBobY;
+          ctx.save();
+          ctx.translate(shX, shY);
+          ctx.rotate(pose.punchAngle);
+
+          // Tapered comic smear wedge during active punch frames
+          if (pose.punchPhase === 'active') {
+            ctx.fillStyle = f.attackType === 'super' ? 'rgba(254, 240, 138, 0.65)' : 'rgba(254, 240, 138, 0.48)';
+            ctx.beginPath();
+            ctx.moveTo(4, -10);
+            ctx.lineTo(pose.punchReach + 12, -3);
+            ctx.lineTo(pose.punchReach + 12, 3);
+            ctx.lineTo(4, 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(8, 0);
+            ctx.lineTo(pose.punchReach + 16, 0);
+            ctx.stroke();
+          }
+
+          if (!punchSprite) {
+            // Forearm sleeve
+            ctx.fillStyle = f.giColor || '#38bdf8';
+            ctx.strokeStyle = '#1e1c20';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(0, -6.5, pose.punchReach - 4, 13, 4);
+            else ctx.rect(0, -6.5, pose.punchReach - 4, 13);
+            ctx.fill();
+            ctx.stroke();
+
+            // Skin wrist cuff
+            ctx.fillStyle = f.skinColor || '#f5cfa0';
+            ctx.fillRect(Math.max(4, pose.punchReach - 10), -5, 6, 10);
+
+            // Clenched gloved/taped fist
+            ctx.fillStyle = f.bandanaColor || f.trimColor || '#fde047';
+            ctx.strokeStyle = '#1e1c20';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(pose.punchReach - 5, -8.5, 16, 17, 5);
+            else ctx.rect(pose.punchReach - 5, -8.5, 16, 17);
+            ctx.fill();
+            ctx.stroke();
+            // Knuckle highlight
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.fillRect(pose.punchReach + 6, -5.5, 3, 7);
+          }
+
+          // Sharp 4-point comic starburst right at the fist tip on active snap
+          if (pose.punchPhase === 'active') {
+            const fx = pose.punchReach + 12;
+            ctx.fillStyle = f.attackType === 'super' ? '#fde047' : '#ffffff';
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+              const r = i % 2 === 0 ? 15 : 5;
+              const a = (i / 8) * Math.PI * 2;
+              const px = fx + Math.cos(a) * r;
+              const py = Math.sin(a) * r;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
         // Dynamic combat FX arcs over sprite
         if (f.attackTimer > 0 && (f.attackType === 'kick' || f.attackType === 'sweep' || f.attackType === 'cyclone')) {
           ctx.save();
@@ -1859,19 +2092,11 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.arc(22, f.attackType === 'sweep' ? -18 : -44, 42, -0.95, 0.85);
           ctx.stroke();
           ctx.restore();
-        } else if (f.attackTimer > 0 && (f.attackType === 'punch' || f.attackType === 'fireball' || f.attackType === 'super')) {
-          ctx.save();
-          ctx.strokeStyle = f.attackType === 'super' ? '#ffe135' : '#ffffff';
-          ctx.lineWidth = 6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.arc(32, -58 * crouchScaleY, 26, -0.8, 0.8);
-          ctx.stroke();
-          ctx.restore();
         } else if (f.attackTimer > 0 && f.attackType === 'uppercut') {
           ctx.save();
           ctx.strokeStyle = '#fb923c';
-          ctx.lineWidth = 9;
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.arc(16, -78, 34, -Math.PI * 0.85, -Math.PI * 0.05);
           ctx.stroke();
@@ -2161,6 +2386,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       let torsoShiftX = 0;
       let torsoScaleX = 1;
       let torsoScaleY = 1;
+      let punchReach = 0;
+      let punchAngle = 0;
+      let punchPhase = 'none';
 
       if ((f.hitstun || 0) > 0) {
         torsoLean = -0.18;
@@ -2168,7 +2396,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         frontLiftY = -3;
       } else if ((f.attackTimer || 0) > 0) {
         const dur = Math.max(0.15, f.attackDuration || 0.28);
-        const p = Math.sin(Math.max(0, Math.min(1, 1 - f.attackTimer / dur)) * Math.PI);
+        const u = Math.max(0, Math.min(1, 1 - f.attackTimer / dur));
+        const p = Math.sin(u * Math.PI);
         const type = f.attackType || 'punch';
         if (type === 'kick' || type === 'cyclone') {
           frontAngle = -0.95 * p;
@@ -2185,12 +2414,40 @@ window.StreetGrudge = window.StreetGrudge || {};
           backAngle = 0.22 * p;
           torsoLean = -0.16 * p;
         } else {
-          frontAngle = -0.22 * p;
-          frontShiftX = 7 * p;
-          backAngle = 0.20 * p;
-          torsoLean = 0.14 * p;
-          torsoShiftX = 10 * p;
-          torsoBobY = type === 'uppercut' ? -7 * p : 0;
+          // 3-phase snappy punch / uppercut / special kinematics
+          const peakReach = type === 'uppercut' ? 36 : 46;
+          punchAngle = type === 'uppercut' ? -0.92 : -0.08;
+          if (u < 0.22) {
+            const t = u / 0.22;
+            punchPhase = 'windup';
+            punchReach = -6 * t;
+            torsoShiftX = -6 * t;
+            torsoLean = -0.10 * t;
+            frontAngle = 0.08 * t;
+            backAngle = -0.06 * t;
+          } else if (u <= 0.62) {
+            const t = Math.min(1, (u - 0.22) / 0.14);
+            punchPhase = 'active';
+            punchReach = peakReach * t;
+            torsoShiftX = 18 * t;
+            torsoLean = (type === 'uppercut' ? -0.08 : 0.26) * t;
+            torsoScaleX = 1 + 0.11 * t;
+            torsoBobY = type === 'uppercut' ? -11 * t : 2 * t;
+            frontAngle = -0.28 * t;
+            frontShiftX = 10 * t;
+            backAngle = 0.26 * t;
+          } else {
+            const t = Math.max(0, 1 - (u - 0.62) / 0.38);
+            punchPhase = 'recover';
+            punchReach = peakReach * t;
+            torsoShiftX = 18 * t;
+            torsoLean = (type === 'uppercut' ? -0.08 : 0.26) * t;
+            torsoScaleX = 1 + 0.11 * t;
+            torsoBobY = type === 'uppercut' ? -11 * t : 2 * t;
+            frontAngle = -0.28 * t;
+            frontShiftX = 10 * t;
+            backAngle = 0.26 * t;
+          }
         }
       } else if (!grounded) {
         frontAngle = -0.35;
@@ -2250,7 +2507,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         torsoLean,
         torsoShiftX,
         torsoScaleX,
-        torsoScaleY
+        torsoScaleY,
+        punchReach,
+        punchAngle,
+        punchPhase
       };
     }
   }
