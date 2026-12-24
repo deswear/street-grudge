@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-K07hEnvwAq/cEeT1uw2+rbNmNTOULM1OVqNWlQVJZp8='; style-src 'self' 'sha256-6cDHxGt+AHfzfCyHbhZbYMWifZ8d+eqthgFE5YyTvsk='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hIIeQaiLhF6EbiIo0LjJ+fiuX0wKDbJp8DWiI/XrAtI='; style-src 'self' 'sha256-T8rPy8HBQGgo5pNzCYK9V8dCVq34sH4e+yGKhfZgydg='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -1258,6 +1258,11 @@ body.booth-active .score-text {
 
 body.booth-active .bar-overlay-text.dark,
 body.booth-active .bar-overlay-text.light {
+  color: #0f172a;
+  text-shadow: none;
+}
+
+body.booth-active #rivalZoneHint {
   color: #0f172a;
   text-shadow: none;
 }
@@ -7445,8 +7450,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         ctx.scale(f.facing, 1);
 
-        // Rage Flame Aura when Grudge >= 70%
-        if (f.grudge >= 70) {
+        // Rage Flame Aura when Grudge >= 70% (hidden in Booth mode for cleaner art)
+        if (!this.boothMode && f.grudge >= 70) {
           const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
           ctx.save();
           ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
@@ -7556,8 +7561,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const hitWhite = f.flashTimer > 0;
       const stride = Math.sin(f.walkCycle) * 14;
 
-      // Fuming Rage Flame Aura when Grudge >= 70%
-      if (f.grudge >= 70) {
+      // Fuming Rage Flame Aura when Grudge >= 70% (hidden in Booth mode for cleaner art)
+      if (!this.boothMode && f.grudge >= 70) {
         ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.65)' : 'rgba(239,68,68,0.65)';
         ctx.lineWidth = 4;
         ctx.beginPath();

@@ -1238,6 +1238,11 @@ body.booth-active .bar-overlay-text.light {
   text-shadow: none;
 }
 
+body.booth-active #rivalZoneHint {
+  color: #0f172a;
+  text-shadow: none;
+}
+
 body.booth-active .center-badge-col {
   width: 84px;
   min-width: 84px;

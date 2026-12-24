@@ -1666,8 +1666,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         ctx.scale(f.facing, 1);
 
-        // Rage Flame Aura when Grudge >= 70%
-        if (f.grudge >= 70) {
+        // Rage Flame Aura when Grudge >= 70% (hidden in Booth mode for cleaner art)
+        if (!this.boothMode && f.grudge >= 70) {
           const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
           ctx.save();
           ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
@@ -1777,8 +1777,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const hitWhite = f.flashTimer > 0;
       const stride = Math.sin(f.walkCycle) * 14;
 
-      // Fuming Rage Flame Aura when Grudge >= 70%
-      if (f.grudge >= 70) {
+      // Fuming Rage Flame Aura when Grudge >= 70% (hidden in Booth mode for cleaner art)
+      if (!this.boothMode && f.grudge >= 70) {
         ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.65)' : 'rgba(239,68,68,0.65)';
         ctx.lineWidth = 4;
         ctx.beginPath();
