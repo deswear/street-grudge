@@ -18,6 +18,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     render(game) {
       const ctx = this.ctx;
+      this.boothMode = game.mode === 'booth';
       const vw = game.viewW;
       const vh = game.viewH;
       ctx.clearRect(0, 0, vw, vh);
@@ -34,7 +35,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.drawComicSpeedlines(ctx, vw, vh, game.speedlineTimer);
       }
 
-      if (game.running && game.player) {
+      if (game.running && game.player && !(this.boothMode && !game.boothDebug)) {
         this.drawMinimap(game);
       }
 
@@ -130,8 +131,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.drawPickups(ctx, game.pickups);
       this.drawSoundRings(ctx, game.soundRings);
       this.drawAfterimages(ctx, game.afterimages);
-      this.drawPedestrians(ctx, game.pedestrians);
-      this.drawCars(ctx, game.cars, isEvening);
+      if (game.mode !== 'booth') {
+        this.drawPedestrians(ctx, game.pedestrians);
+        this.drawCars(ctx, game.cars, isEvening);
+      }
 
       for (const r of game.rivals) this.drawFighter(ctx, r, game.showAiDebug);
       if (game.mallCop && !game.mallCop.ko) this.drawFighter(ctx, game.mallCop, game.showAiDebug);
@@ -586,7 +589,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
-      if (!f.ko && f.grudge >= 70 && (f.isPlayer || f.aiState === SG.AI_STATES.COMBAT)) {
+      if (!this.boothMode && !f.ko && f.grudge >= 70 && (f.isPlayer || f.aiState === SG.AI_STATES.COMBAT)) {
         const pulse = 1 + Math.sin(performance.now() * 0.015) * 0.12;
         ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56, 189, 248, 0.78)' : 'rgba(239, 68, 68, 0.75)';
         ctx.lineWidth = 3;

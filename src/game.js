@@ -2190,13 +2190,18 @@ window.StreetGrudge = window.StreetGrudge || {};
         document.getElementById('rivalZoneHint').textContent = `${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       }
       document.getElementById('rivalGrudgeFill').style.width = `${p2.grudge}%`;
+      const banStrip = document.getElementById('activeBanStrip');
       if (this.mode === 'booth' && this.activeDraft && this.activeDraft.bannedForPlayer) {
         const b1 = String(this.activeDraft.bannedForPlayer[1] || '-').toUpperCase();
         const b2 = String(this.activeDraft.bannedForPlayer[2] || '-').toUpperCase();
-        document.getElementById('grudgeReasonHud').textContent = `BAN • P1:${b1} | P2:${b2}`;
+        if (banStrip) {
+          banStrip.textContent = `BAN • P1:${b1} | P2:${b2}`;
+          banStrip.classList.remove('hidden');
+        }
       } else {
-        document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
+        if (banStrip) banStrip.classList.add('hidden');
       }
+      document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
 
       const comboBox = document.getElementById('comboBox');
       if (this.comboCount >= 2) {

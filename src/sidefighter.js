@@ -317,7 +317,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.ko || f.hitstun > 0 || f.knockdown > 0 || f.dashTimer > 0 || f.dashCd > 0) return;
       if (this.isBannedFor(f, 'dash')) {
         this.recordTel('banned_attempt');
-        this.spawnPopup(f.x, f.y - 96, 'DASH BANNED!', '#ef4444', 1.0, f.floor);
+        this.spawnPopup(f.x, f.y - 128, 'DASH BANNED!', '#ef4444', 1.0, f.floor);
         return;
       }
       f.dashDir = f.facing;
@@ -360,7 +360,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.superMeter >= 100) {
         if (this.isBannedFor(f, 'super')) {
           this.recordTel('banned_attempt');
-          this.spawnPopup(f.x, f.y - 104, 'SUPER BANNED!', '#ef4444', 1.05, f.floor);
+          this.spawnPopup(f.x, f.y - 128, 'SUPER BANNED!', '#ef4444', 1.05, f.floor);
           return;
         }
         this.recordTel('special');
@@ -399,7 +399,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (f.specialCd > 0) return;
       if (this.isBannedFor(f, 'special')) {
         this.recordTel('banned_attempt');
-        this.spawnPopup(f.x, f.y - 100, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
+        this.spawnPopup(f.x, f.y - 128, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
         return;
       }
       if (f.isPlayer && f.grudge < 40) {
@@ -576,7 +576,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (canGuard && defender.parryWindow > 0) {
         if (this.isBannedFor(defender, 'parry')) {
           this.recordTel('banned_attempt');
-          this.spawnPopup(defender.x, defender.y - 98, 'PARRY BANNED!', '#ef4444', 0.95, defender.floor);
+          this.spawnPopup(defender.x, defender.y - 128, 'PARRY BANNED!', '#ef4444', 0.95, defender.floor);
         } else {
           this.recordTel('parry');
           this.game.sfx.parry();
@@ -1234,29 +1234,31 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.restore();
         } else if (floor === 1) {
           // Sleek low-profile cel-shaded cars cruising on the foreground asphalt lane!
-          for (const car of this.bgCars) {
-            const cx = vx + vw / 2 + (car.x - camX) + sx;
-            if (cx < vx - 130 || cx > vx + vw + 130) continue;
-            ctx.save();
-            ctx.fillStyle = 'rgba(0,0,0,0.28)';
-            ctx.beginPath(); ctx.ellipse(cx, groundScreenY + 86, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(cx - 50, groundScreenY + 56, 100, 26, 8);
-            else ctx.rect(cx - 50, groundScreenY + 56, 100, 26);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#bae6fd';
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(cx - 26, groundScreenY + 42, 52, 18, 6);
-            else ctx.rect(cx - 26, groundScreenY + 42, 52, 18);
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#111';
-            ctx.beginPath(); ctx.arc(cx - 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.arc(cx + 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fef08a';
-            ctx.fillRect(cx + 44, groundScreenY + 63, 7, 8);
-            ctx.fillStyle = '#ef4444';
-            ctx.fillRect(cx - 51, groundScreenY + 63, 5, 8);
-            ctx.restore();
+          if (!this.boothMode) {
+            for (const car of this.bgCars) {
+              const cx = vx + vw / 2 + (car.x - camX) + sx;
+              if (cx < vx - 130 || cx > vx + vw + 130) continue;
+              ctx.save();
+              ctx.fillStyle = 'rgba(0,0,0,0.28)';
+              ctx.beginPath(); ctx.ellipse(cx, groundScreenY + 86, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(cx - 50, groundScreenY + 56, 100, 26, 8);
+              else ctx.rect(cx - 50, groundScreenY + 56, 100, 26);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#bae6fd';
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(cx - 26, groundScreenY + 42, 52, 18, 6);
+              else ctx.rect(cx - 26, groundScreenY + 42, 52, 18);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#111';
+              ctx.beginPath(); ctx.arc(cx - 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.arc(cx + 28, groundScreenY + 82, 10, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#fef08a';
+              ctx.fillRect(cx + 44, groundScreenY + 63, 7, 8);
+              ctx.fillStyle = '#ef4444';
+              ctx.fillRect(cx - 51, groundScreenY + 63, 5, 8);
+              ctx.restore();
+            }
           }
         }
       } else if (floor === 0) {
@@ -1429,16 +1431,18 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
 
         // Background Street Cars zooming behind the sidewalk!
-        for (const car of this.bgCars) {
-          const cx = vx + vw / 2 + (car.x - camX) + sx;
-          if (cx < vx - 120 || cx > vx + vw + 120) continue;
-          ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
-          ctx.fillRect(cx - 46, groundScreenY - 46, 92, 34); ctx.strokeRect(cx - 46, groundScreenY - 46, 92, 34);
-          ctx.fillStyle = '#bae6fd';
-          ctx.fillRect(cx - 26, groundScreenY - 64, 52, 20); ctx.strokeRect(cx - 26, groundScreenY - 64, 52, 20);
-          ctx.fillStyle = '#111';
-          ctx.beginPath(); ctx.arc(cx - 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(cx + 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
+        if (!this.boothMode) {
+          for (const car of this.bgCars) {
+            const cx = vx + vw / 2 + (car.x - camX) + sx;
+            if (cx < vx - 120 || cx > vx + vw + 120) continue;
+            ctx.fillStyle = car.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
+            ctx.fillRect(cx - 46, groundScreenY - 46, 92, 34); ctx.strokeRect(cx - 46, groundScreenY - 46, 92, 34);
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(cx - 26, groundScreenY - 64, 52, 20); ctx.strokeRect(cx - 26, groundScreenY - 64, 52, 20);
+            ctx.fillStyle = '#111';
+            ctx.beginPath(); ctx.arc(cx - 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 26, groundScreenY - 12, 10, 0, Math.PI * 2); ctx.fill();
+          }
         }
 
         // Perspective Sidewalk Tiles + Asphalt Road with Dashed Lane!
@@ -1494,17 +1498,19 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       // Draw Floor Pedestrians
-      for (const ped of this.peds) {
-        if (ped.floor !== floor) continue;
-        const px = vx + vw / 2 + (ped.x - camX) + sx;
-        if (px < vx - 40 || px > vx + vw + 40) continue;
-        ctx.fillStyle = ped.color;
-        ctx.strokeStyle = '#111';
-        ctx.lineWidth = 2;
-        ctx.fillRect(px - 10, groundScreenY - 46, 20, 28);
-        ctx.strokeRect(px - 10, groundScreenY - 46, 20, 28);
-        ctx.fillStyle = '#f5cfa0';
-        ctx.beginPath(); ctx.arc(px, groundScreenY - 56, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (!this.boothMode) {
+        for (const ped of this.peds) {
+          if (ped.floor !== floor) continue;
+          const px = vx + vw / 2 + (ped.x - camX) + sx;
+          if (px < vx - 40 || px > vx + vw + 40) continue;
+          ctx.fillStyle = ped.color;
+          ctx.strokeStyle = '#111';
+          ctx.lineWidth = 2;
+          ctx.fillRect(px - 10, groundScreenY - 46, 20, 28);
+          ctx.strokeRect(px - 10, groundScreenY - 46, 20, 28);
+          ctx.fillStyle = '#f5cfa0';
+          ctx.beginPath(); ctx.arc(px, groundScreenY - 56, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
       }
 
       // Draw Props on this floor (Painted RGBA Sprites with Procedural Fallback!)
@@ -1881,7 +1887,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.restore();
 
       // Speech bubble (unflipped!)
-      if (f.speechTimer > 0 && f.speech) {
+      if (!this.boothMode && f.speechTimer > 0 && f.speech) {
         ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
         const tw = ctx.measureText(f.speech).width;
         const bw = tw + 18, bh = 24;

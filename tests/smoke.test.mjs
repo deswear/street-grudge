@@ -170,6 +170,23 @@ test('side-view intro speaks through the engine helper and input ignores key rep
   assert.match(game, /togglePause/);
 });
 
+test('Booth HUD isolates active bans and hides non-painted street décor', () => {
+  const indexHtml = read('index.html');
+  const styles = read('styles.css');
+  const game = read('src', 'game.js');
+  const sidefighter = read('src', 'sidefighter.js');
+  const renderer = read('src', 'renderer.js');
+
+  assert.match(indexHtml, /id="activeBanStrip" class="hidden active-ban-strip font-pixel"/);
+  assert.match(game, /banStrip\.textContent = `BAN • P1:\$\{b1\} \| P2:\$\{b2\}`/);
+  assert.match(styles, /\.active-ban-strip\s*\{[^}]*background:\s*#0f172a/s);
+  assert.match(styles, /body\.booth-active #draftModal/);
+  assert.match(styles, /body\.booth-active \.bar-overlay-text\.dark,\s*body\.booth-active \.bar-overlay-text\.light\s*\{[^}]*color:\s*#0f172a/s);
+  assert.match(sidefighter, /if \(!this\.boothMode\)\s*\{\s*for \(const car of this\.bgCars\)/);
+  assert.match(sidefighter, /if \(!this\.boothMode\)\s*\{\s*for \(const ped of this\.peds\)/);
+  assert.match(renderer, /if \(game\.mode !== 'booth'\)\s*\{\s*this\.drawPedestrians/);
+});
+
 test('TR and EN catalogs expose the same keys, including localized controls', () => {
   const sandbox = { window: {} };
   vm.runInNewContext(read('src', 'config.js'), sandbox);

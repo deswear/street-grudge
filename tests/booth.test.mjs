@@ -221,7 +221,7 @@ function createSideEngineHarness() {
     vm.runInNewContext(code, sandbox, { filename: rel });
   }
 
-  const events = { outcomes: [], banners: [], popups: [] };
+  const events = { outcomes: [], banners: [], popups: [], popupPositions: [] };
   const game = {
     mode: 'booth',
     viewW: 1280,
@@ -267,6 +267,7 @@ function createSideEngineHarness() {
   const origSpawnPopup = engine.spawnPopup.bind(engine);
   engine.spawnPopup = (x, y, text, color, scale, floor) => {
     events.popups.push(text);
+    events.popupPositions.push({ x, y, text });
     return origSpawnPopup(x, y, text, color, scale, floor);
   };
 
@@ -288,6 +289,7 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.startDash(engine.p1);
   assert.equal(engine.p1.dashTimer, 0);
   assert.ok(events.popups.includes('DASH BANNED!'));
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'DASH BANNED!').y, engine.p1.y - 128);
   assert.equal(tel.bannedAttempts, 1);
 
   // Parry banned for P2 -> falls through to regular block/hit instead of parry
@@ -297,6 +299,7 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.p2.parryWindow = 0.2;
   engine.applyHit(engine.p1, engine.p2, 'punch', 12);
   assert.ok(events.popups.includes('PARRY BANNED!'));
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'PARRY BANNED!').y, engine.p2.y - 128);
   assert.equal(tel.parries, 0);
   assert.equal(tel.hits, 1);
   assert.equal(tel.bannedAttempts, 2);
@@ -311,11 +314,13 @@ test('SideFighterEngine enforces dash, special, super, and parry bans and record
   engine.startSpecial(engine.p1);
   assert.equal(engine.p1.attackType, null);
   assert.ok(events.popups.includes('SPECIAL BANNED!'));
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'SPECIAL BANNED!').y, engine.p1.y - 128);
 
   engine.p2.superMeter = 100;
   engine.startSpecial(engine.p2);
   assert.equal(engine.p2.superMeter, 100);
   assert.ok(events.popups.includes('SUPER BANNED!'));
+  assert.equal(events.popupPositions.find((popup) => popup.text === 'SUPER BANNED!').y, engine.p2.y - 128);
   assert.equal(tel2.bannedAttempts, 2);
 });
 
