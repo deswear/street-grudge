@@ -1,37 +1,46 @@
-# AI_SHOWCASE — JetBrains + Junie Workflow Story
+# AI_SHOWCASE — Cloud9 x JetBrains Booth Workflow
 
-> Submission artifact for the **Best AI-Powered Workflow Story** bonus prize (`Cloud9 x JetBrains: Sky's The Limit Hackathon 2026`).
-> Keep every entry factual, diff-backed, and concise. Document real mistakes and how tests caught them.
+## Scope and guardrails
+- **Category:** Category 3 — offline Street Grudge Booth Kiosk; no third-party runtime packages, CDNs, game IP, or remote assets were added.
+- **Branch:** `feat/cloud9-finalist-polish`; work was committed in order and not pushed or merged to `main`.
+- **Validation command:** `node --test tests/*.test.js tests/*.test.mjs`; separate `src/*.js` syntax checks and the embedded HTML/CSP synchronization smoke test also ran.
 
-## Environment
-- **Target category:** Category 3 — Event Mini Game (Booth Kiosk Adaptation of `Street Grudge`)
-- **Primary IDE / Agent:** JetBrains WebStorm / Rider + Junie *(license activation queued via hackathon registration, Dec 24, 2026)*
-- **Hardware constraint:** 8 GB RAM Windows laptop, offline 60 FPS HTML5 Canvas, zero external dependencies
-- **Verification baseline:** `node --test tests/*.test.js tests/*.test.mjs`
+## Ordered milestones
+1. **Kiosk launch and fast start** — commit `3962cada0487d9ff95206195e02baf33225086aa`: `?mode=booth` preference handling, bounded seed parsing, English default, clean/debug visibility switch, original ZEYNEP/SELIN Floor 1 spawn, compact controls, and no Booth shout narration.
+2. **HUD and combat visuals** — commit `9546da1c09593a642f96589a8f96d3f307dc9643`: Booth décor suppression, elevated ban popups, dedicated ban strip, readable health HUD, and sky-blue/navy draft styling.
+3. **Victory card and Ban Meta** — commit `1f8fdf4c9d25a77870c3647c4b09d8b424514356`: Canvas PNG card, local safe-storage ban rates, deterministic in-repo QR matrix, replay seed, and end-modal preview/download.
+4. **Telemetry and balance** — commit `4920f8be408e675ceff6ea2ed81b3af34bcc23a6`: deterministic VM simulation of 30 ZEYNEP-vs-SELIN AI matches, five ability bans, and a Booth-only `0.5x` damage scale to address the measured short baseline rounds.
 
-## Milestone 1 — Deterministic Booth Core (`src/booth.js`)
-- **Prompt / Goal:** Extract a pure, zero-dependency module implementing the 10-second pre-match ability Pick/Ban draft, 75-second booth kiosk loop, Winner-Stays streak tracker, date-scoped daily leaderboard (top 10, 3-char sanitized initials), idle Attract Mode trigger (`15s`), and structured match telemetry collector.
-- **Guardrail enforced from `.junie/guidelines.md`:** Zero direct `localStorage` calls outside `src/security.js` (checked automatically by `tests/smoke.test.mjs`).
-- **Commit / Verification:** *(fill exact commit hash & test output after running)*
+## Telemetry evidence
+The script `node scripts/booth-telemetry-sim.js` runs the actual `SideFighterEngine` in a seeded Node VM and aggregates two ban-picker outcomes per match. Each ability appears in 12 ban selections in this 30-match sample.
 
-## Milestone 2 — Live UI Integration & Kiosk Loop *(Pending JetBrains IDE + Junie session)*
-- Record `prompt → diff → test pass` for:
-  1. 10-second Pick/Ban overlay in `index.html` / `src/sidefighter.js`
-  2. Live Attract Mode AI-vs-AI demo loop when idle >= 15s
-  3. Winner-Stays streak banner + daily leaderboard modal
-  4. Telemetry-driven balance tweak (round length, combo scaling, ban impact)
+| Metric | Before Booth damage tuning | After `0.5x` Booth damage |
+| --- | ---: | ---: |
+| Matches | 30 | 30 |
+| Average duration | 5.67s | 11.04s |
+| KO rate | 30/30 (100%) | 30/30 (100%) |
+| Average recorded hits | 10.70 | 21.43 |
+| Average specials | 1.03 | 1.93 |
 
-## Honest AI Mistakes & Fixes Log
-*(Record at least two real mistakes caught by tests, code review, or live playtesting.)*
+Ban-picker win rates (`wins / appearances`, rounded):
 
-1. **Mistake #1:** *(TBD during Milestone 2 Junie run — include exact failing test or diff excerpt)*
-   - **Root cause:** ...
-   - **Fix & regression test:** ...
-2. **Mistake #2:** *(TBD during Milestone 2 Junie run)*
-   - **Root cause:** ...
-   - **Fix & regression test:** ...
+| Banned ability | Before | After |
+| --- | ---: | ---: |
+| `special` | 6/12 (50.0%) | 6/12 (50.0%) |
+| `super` | 6/12 (50.0%) | 8/12 (66.7%) |
+| `parry` | 7/12 (58.3%) | 4/12 (33.3%) |
+| `dash` | 6/12 (50.0%) | 9/12 (75.0%) |
+| `hydrant` | 5/12 (41.7%) | 3/12 (25.0%) |
 
-## Demo Video Snippet Checklist (< 30s)
-- [ ] Show `.junie/guidelines.md` inside JetBrains IDE
-- [ ] Show a real failing `node --test` run turned green by a Junie-assisted diff
-- [ ] Show real match telemetry JSON influencing one concrete balance adjustment
+The longer rounds produced more recorded hits/specials while retaining KOs within the `75s` cap. Non-Booth damage is unchanged and is covered by `Booth balance scales incoming damage without changing non-Booth damage`.
+
+## Verification
+- Final required suite: **61 passed, 0 failed, 0 skipped** (`node --test tests/*.test.js tests/*.test.mjs`).
+- Syntax pass: `Get-ChildItem src\*.js | ForEach-Object { node --check $_.FullName }` completed with exit code `0`.
+- The smoke suite verified the single-file package embeds `index.html`, `styles.css`, and all `src/*.js` in exact script order with refreshed CSP hashes.
+- No live browser kiosk session or demo video was recorded; balance numbers are headless VM measurements, not hardware/FPS measurements.
+
+## Honest mistakes and test-driven fixes
+1. **VM realm mismatch:** The first deterministic comparison failed `deepStrictEqual` even though telemetry values printed identically; `bans` came from the VM realm. The simulator now copies that array into the host realm, and the test compares two full 30-match runs.
+2. **Damage test fixture floor mismatch:** The non-Booth damage assertion first observed `0` instead of `20` because fighters spawned on different floors and the engine correctly ignored the hit. The test now places both fighters on Floor 1 and proves `10` Booth damage versus `20` outside Booth.
+3. **CSS matcher order:** A smoke assertion expected `.light` before `.dark`, but the valid stylesheet listed `.dark` first. The matcher was corrected to reflect the actual selector order; no UI CSS change was needed for that test failure.
