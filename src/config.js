@@ -18,23 +18,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=4',
-    ryo: 'assets/fighter_kerem.png?v=4',
-    demir: 'assets/fighter_demir.png?v=4',
-    brutus: 'assets/fighter_demir.png?v=4',
-    zeynep: 'assets/fighter_zeynep.png?v=4',
-    chun: 'assets/fighter_zeynep.png?v=4',
-    kadir: 'assets/fighter_kadir.png?v=4',
-    kenji: 'assets/fighter_kadir.png?v=4',
-    dorado: 'assets/fighter_kadir.png?v=4',
-    selin: 'assets/fighter_selin.png?v=4',
-    bison: 'assets/fighter_selin.png?v=4',
-    boss_tarik: 'assets/fighter_tarik.png?v=4'
+    kerem: 'assets/fighter_kerem.png?v=5',
+    ryo: 'assets/fighter_kerem.png?v=5',
+    demir: 'assets/fighter_demir.png?v=5',
+    brutus: 'assets/fighter_demir.png?v=5',
+    zeynep: 'assets/fighter_zeynep.png?v=5',
+    chun: 'assets/fighter_zeynep.png?v=5',
+    kadir: 'assets/fighter_kadir.png?v=5',
+    kenji: 'assets/fighter_kadir.png?v=5',
+    dorado: 'assets/fighter_kadir.png?v=5',
+    selin: 'assets/fighter_selin.png?v=5',
+    bison: 'assets/fighter_selin.png?v=5',
+    boss_tarik: 'assets/fighter_tarik.png?v=5'
   });
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=4';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=5';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -49,9 +49,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=4',
-    1: 'assets/stage_street.jpg?v=4',
-    2: 'assets/stage_skybridge.jpg?v=4'
+    0: 'assets/stage_subway.jpg?v=5',
+    1: 'assets/stage_street.jpg?v=5',
+    2: 'assets/stage_skybridge.jpg?v=5'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -70,9 +70,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=4',
-    trash: 'assets/prop_trash.png?v=4',
-    espresso: 'assets/prop_espresso.png?v=4'
+    hydrant: 'assets/prop_hydrant.png?v=5',
+    trash: 'assets/prop_trash.png?v=5',
+    espresso: 'assets/prop_espresso.png?v=5'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -227,8 +227,8 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.RIVAL_ROSTER = [
     {
       id: 'ryo',
-      name: 'RYO "COMMUTER"',
-      short: 'RYO',
+      name: 'EMRE "COMMUTER"',
+      short: 'EMRE',
       giColor: '#facc15',
       trimColor: '#111111',
       skinColor: '#f5cfa0',

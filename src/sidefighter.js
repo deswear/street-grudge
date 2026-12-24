@@ -176,6 +176,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         invulnTimer: 0,
         floorSwitchCd: 0,
         walkCycle: 0,
+        moveVelX: 0,
         landSquash: 0,
         lastStepBeat: 0,
 
@@ -688,6 +689,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (ped.x < 120 || ped.x > STAGE_W - 120) ped.dir *= -1;
       }
 
+      const p1PrevX = this.p1.x;
+      const p2PrevX = this.p2.x;
+
       if (this.attractMode) {
         this.updateAiRival(this.p1, this.p2, dt);
         this.updateAiRival(this.p2, this.p1, dt);
@@ -696,6 +700,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (this.is2P) this.updateFighter(this.p2, this.p1, dt);
         else this.updateAiRival(this.p2, this.p1, dt);
       }
+
+      const safeDt = Math.max(dt, 0.001);
+      this.p1.moveVelX = (this.p1.x - p1PrevX) / safeDt;
+      this.p2.moveVelX = (this.p2.x - p2PrevX) / safeDt;
 
       if (this.matchTimeLimit > 0 && this.roundTime >= this.matchTimeLimit) {
         if (this.attractMode) {
@@ -1657,25 +1665,16 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       ctx.translate(sx, fy);
 
-      // Painted cel-shaded arcade sprite (soles pinned to groundY — zero floating!)
+      // Painted cel-shaded arcade sprite (3-part articulated rig: back leg, front leg, upper body)
       const sfSprite = (typeof SG.getFighterSprite === 'function') ? SG.getFighterSprite(f.id) : null;
       if (sfSprite) {
         const hitWhite = f.flashTimer > 0;
         const crouchScaleY = f.crouching ? 0.74 : 1.0;
-        const grounded = f.y >= -1;
-        const moving = Math.abs(f.vx || 0) > 12 && grounded && !f.crouching;
         const tSec = performance.now() * 0.001;
-        const breath = grounded && !moving ? Math.sin(tSec * 4.2 + (f.playerNum || 1) * 1.4) : 0;
-        const stepWave = moving ? Math.sin(f.walkCycle) : 0;
-        const stepAbs = Math.abs(stepWave);
-        const landSq = f.landSquash || 0;
-        const soleScaleY = (crouchScaleY) * (1 - landSq) * (moving ? (1 - stepAbs * 0.055) : (1 + breath * 0.022));
-        const soleScaleX = (1 + landSq * 0.9) * (moving ? (1 + stepAbs * 0.03) : (1 - breath * 0.014));
-        const strideSkew = moving ? (stepWave * 0.08 + Math.sign(f.vx * f.facing) * 0.04) : (f.attackTimer > 0 ? 0.09 : 0);
-        const lungeX = (f.attackTimer > 0 && f.attackType !== 'block') ? 14 : 0;
+        const pose = SideFighterEngine.computeRigPose(f, tSec);
 
         // Spawn subtle footstep dust on grounded walk beats
-        if (moving) {
+        if (pose.isMoving) {
           const beat = Math.floor(f.walkCycle / Math.PI);
           if (beat !== f.lastStepBeat) {
             f.lastStepBeat = beat;
@@ -1721,16 +1720,65 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const sw = f.isBoss ? 118 : 106;
         const sh = f.isBoss ? 124 : 112;
+        const iw = sfSprite.naturalWidth || 256;
+        const ih = sfSprite.naturalHeight || 256;
+        const splitX = Math.round(iw * (122 / 256));
+        const legSrcY = Math.round(ih * (152 / 256));
+        const legSrcH = ih - legSrcY;
+        const upperSrcH = Math.round(ih * (160 / 256));
+        const kx = sw / iw;
+        const ky = sh / ih;
+        const dx0 = -sw / 2;
+        const dy0 = -sh + 2;
+        const hipY = dy0 + 156 * ky;
+        const backHipX = dx0 + 104 * kx;
+        const frontHipX = dx0 + 140 * kx;
+
+        const renderRigPass = () => {
+          // 1. Back Leg
+          ctx.save();
+          ctx.translate(backHipX + pose.backShiftX, hipY + pose.bodyDropY + pose.backLiftY);
+          ctx.rotate(pose.backAngle);
+          ctx.scale(1, pose.legScaleY);
+          ctx.drawImage(
+            sfSprite,
+            0, legSrcY, splitX, legSrcH,
+            dx0 - backHipX, dy0 + legSrcY * ky - hipY, splitX * kx, legSrcH * ky
+          );
+          ctx.restore();
+
+          // 2. Front Leg
+          ctx.save();
+          ctx.translate(frontHipX + pose.frontShiftX, hipY + pose.bodyDropY + pose.frontLiftY);
+          ctx.rotate(pose.frontAngle);
+          ctx.scale(1, pose.legScaleY);
+          ctx.drawImage(
+            sfSprite,
+            splitX, legSrcY, iw - splitX, legSrcH,
+            dx0 + splitX * kx - frontHipX, dy0 + legSrcY * ky - hipY, (iw - splitX) * kx, legSrcH * ky
+          );
+          ctx.restore();
+
+          // 3. Upper Body (drawn on top of hips to seal joints cleanly)
+          ctx.save();
+          ctx.translate(pose.torsoShiftX, hipY + pose.bodyDropY + pose.torsoBobY);
+          ctx.rotate(pose.torsoLean);
+          ctx.scale(pose.torsoScaleX, pose.torsoScaleY);
+          ctx.drawImage(
+            sfSprite,
+            0, 0, iw, upperSrcH,
+            dx0, dy0 - hipY, sw, upperSrcH * ky
+          );
+          ctx.restore();
+        };
+
         ctx.save();
-        ctx.translate(lungeX, 0);
-        // Sole-pivoted transform: feet remain planted firmly at y = 0
-        ctx.transform(soleScaleX, 0, strideSkew, soleScaleY, 0, 0);
         if (hitWhite) ctx.globalAlpha = 0.72;
-        ctx.drawImage(sfSprite, -sw / 2, -sh + 2, sw, sh);
+        renderRigPass();
         if (hitWhite) {
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = 0.45;
-          ctx.drawImage(sfSprite, -sw / 2, -sh + 2, sw, sh);
+          renderRigPass();
         }
         ctx.restore();
 
@@ -1990,6 +2038,117 @@ window.StreetGrudge = window.StreetGrudge || {};
       };
       drawDot(this.p2, '#ef4444');
       drawDot(this.p1, '#ffe135');
+    }
+
+    static computeRigPose(f, tSec = 0) {
+      const grounded = (f.y || 0) >= -1;
+      const velX = Number.isFinite(f.moveVelX) ? f.moveVelX : (f.vx || 0);
+      const isMoving = Math.abs(velX) > 15 && grounded && !f.crouching && (f.hitstun || 0) <= 0;
+
+      let backAngle = 0;
+      let frontAngle = 0;
+      let backLiftY = 0;
+      let frontLiftY = 0;
+      let backShiftX = 0;
+      let frontShiftX = 0;
+      let legScaleY = 1;
+      let bodyDropY = 0;
+      let torsoBobY = 0;
+      let torsoLean = 0;
+      let torsoShiftX = 0;
+      let torsoScaleX = 1;
+      let torsoScaleY = 1;
+
+      if ((f.hitstun || 0) > 0) {
+        torsoLean = -0.18;
+        frontAngle = -0.15;
+        frontLiftY = -3;
+      } else if ((f.attackTimer || 0) > 0) {
+        const dur = Math.max(0.15, f.attackDuration || 0.28);
+        const p = Math.sin(Math.max(0, Math.min(1, 1 - f.attackTimer / dur)) * Math.PI);
+        const type = f.attackType || 'punch';
+        if (type === 'kick' || type === 'cyclone') {
+          frontAngle = -0.95 * p;
+          frontLiftY = -8 * p;
+          frontShiftX = 6 * p;
+          backAngle = 0.14 * p;
+          torsoLean = -0.14 * p;
+          torsoShiftX = 4 * p;
+        } else if (type === 'sweep') {
+          bodyDropY = 14 * p;
+          legScaleY = 1 - 0.18 * p;
+          frontAngle = -0.62 * p;
+          frontShiftX = 11 * p;
+          backAngle = 0.22 * p;
+          torsoLean = -0.16 * p;
+        } else {
+          frontAngle = -0.22 * p;
+          frontShiftX = 7 * p;
+          backAngle = 0.20 * p;
+          torsoLean = 0.14 * p;
+          torsoShiftX = 10 * p;
+          torsoBobY = type === 'uppercut' ? -7 * p : 0;
+        }
+      } else if (!grounded) {
+        frontAngle = -0.35;
+        frontLiftY = -8;
+        backAngle = 0.22;
+        backLiftY = -4;
+        torsoLean = 0.08;
+      } else if (f.crouching) {
+        bodyDropY = 16;
+        legScaleY = 0.65;
+        backAngle = 0.16;
+        frontAngle = -0.16;
+        torsoScaleY = 0.94;
+        torsoLean = 0.12;
+      } else if (isMoving) {
+        const w = f.walkCycle || 0;
+        const stride = Math.sin(w);
+        const lift = Math.cos(w);
+        const forwardDir = (velX * (f.facing || 1)) >= 0 ? 1 : -1;
+        backAngle = -stride * 0.44 - 0.18;
+        frontAngle = stride * 0.44 + 0.16;
+        backLiftY = -Math.max(0, lift * forwardDir) * 8.5;
+        frontLiftY = -Math.max(0, -lift * forwardDir) * 8.5;
+        backShiftX = stride * 8.5;
+        frontShiftX = -stride * 8.5;
+        torsoBobY = -Math.abs(stride) * 3.8;
+        torsoLean = (forwardDir > 0 ? 0.09 : -0.05) + stride * 0.04;
+      } else {
+        const b = Math.sin(tSec * 5.2 + (f.playerNum || 1) * 1.4);
+        backAngle = b * 0.035;
+        frontAngle = -b * 0.035;
+        backLiftY = 0;
+        frontLiftY = 0;
+        torsoBobY = b * 1.8;
+        torsoScaleY = 1 + b * 0.018;
+        torsoScaleX = 1 - b * 0.012;
+      }
+
+      const landSq = f.landSquash || 0;
+      if (landSq > 0) {
+        bodyDropY += landSq * 14;
+        legScaleY *= (1 - landSq * 0.35);
+        torsoScaleX *= (1 + landSq * 0.4);
+      }
+
+      return {
+        isMoving,
+        backAngle,
+        frontAngle,
+        backLiftY,
+        frontLiftY,
+        backShiftX,
+        frontShiftX,
+        legScaleY,
+        bodyDropY,
+        torsoBobY,
+        torsoLean,
+        torsoShiftX,
+        torsoScaleX,
+        torsoScaleY
+      };
     }
   }
 
