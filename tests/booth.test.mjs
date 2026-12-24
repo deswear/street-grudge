@@ -698,12 +698,44 @@ test('Victory Card appends Ban Meta sample size (n=X) when matches > 0 and prese
   assert.ok(texts.some((t) => t.includes('NO PARRY') && t.includes('50% META') && !t.includes('(n=')));
 });
 
-test('index.html focuses bare / on Booth hero mode and collapses extra modes inside drawer', () => {
+test('index.html focuses bare / on Booth hero mode and collapses 3 extra modes without Open-World', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /class="mode-hero-row"[\s\S]*id="btnModeBooth"/);
   assert.match(html, /id="btnMoreModes"[^>]*aria-expanded="false"/);
-  assert.match(html, /id="extraModesDrawer" class="hidden mode-row mode-4"[\s\S]*id="btnModeSF1P"[\s\S]*id="btnModeArcade"[\s\S]*id="btnModeSF2P"[\s\S]*id="btnModeTopDown"/);
+  assert.match(html, /id="extraModesDrawer" class="hidden mode-row mode-3"[\s\S]*id="btnModeSF1P"[\s\S]*id="btnModeArcade"[\s\S]*id="btnModeSF2P"/);
+  assert.doesNotMatch(html, /id="btnModeTopDown"/);
   assert.doesNotMatch(html, /kine geri dön/i);
+});
+
+test('SideFighterEngine.computeRigPose drives 3-phase punch windup, active snap reach, and uppercut angle', () => {
+  const { engine } = createSideEngineHarness();
+  const computeRigPose = engine.constructor.computeRigPose;
+
+  // u = 0.11 -> windup pullback
+  const windup = computeRigPose({ y: 0, attackType: 'punch', attackTimer: 0.25, attackDuration: 0.28 }, 0);
+  assert.equal(windup.punchPhase, 'windup');
+  assert.ok(windup.punchReach < 0, `expected negative windup pullback, got ${windup.punchReach}`);
+  assert.ok(windup.torsoShiftX < 0, `expected torso lean-back during windup, got ${windup.torsoShiftX}`);
+
+  // u = 0.46 -> active snap full extension
+  const active = computeRigPose({ y: 0, attackType: 'punch', attackTimer: 0.15, attackDuration: 0.28 }, 0);
+  assert.equal(active.punchPhase, 'active');
+  assert.ok(active.punchReach >= 35, `expected strong forward punch reach >= 35, got ${active.punchReach}`);
+  assert.ok(active.torsoShiftX >= 14, `expected forward torso lunge >= 14, got ${active.torsoShiftX}`);
+
+  // uppercut angles sharply upward
+  const upper = computeRigPose({ y: 0, attackType: 'uppercut', attackTimer: 0.15, attackDuration: 0.28 }, 0);
+  assert.equal(upper.punchPhase, 'active');
+  assert.ok(upper.punchAngle < -0.5, `expected upward uppercut angle < -0.5, got ${upper.punchAngle}`);
+});
+
+test('Multi-floor connectors draw architectural Metro/Elevator doors in sf1p and stay hidden in Booth', () => {
+  const { engine } = createSideEngineHarness();
+  const src = fs.readFileSync(path.join(ROOT, 'src', 'sidefighter.js'), 'utf8');
+  assert.match(src, /if \(!this\.boothMode\)\s*\{\s*const showPrompt = !this\.merged \|\| Math\.abs\(this\.p1\.x - this\.p2\.x\) > 420;/);
+  assert.match(src, /ctx\.fillText\('M', postX, signY \+ 0\.5\)/);
+  assert.match(src, /goUp \? '▲ 2' : '▼ 1'/);
+  assert.equal(typeof engine.renderSideViewport, 'function');
 });
 
 test('AI_SHOWCASE.md documents JetBrains WebStorm/Junie workflow without live-playtest contradiction', () => {

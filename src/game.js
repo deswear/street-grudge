@@ -120,6 +120,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.renderBoothLeaderboard();
       this.initPreviewScene();
       if (typeof SG.getStageBg === 'function') SG.getStageBg(1);
+      if (typeof SG.getFighterPunchSprite === 'function') {
+        SG.getFighterPunchSprite('zeynep');
+        SG.getFighterPunchSprite('selin');
+      }
 
       this.lastTime = performance.now();
       requestAnimationFrame((ts) => this.loop(ts));
@@ -206,7 +210,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=10';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=11';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');
@@ -306,7 +310,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const btnModeArcade = document.getElementById('btnModeArcade');
       if (btnModeArcade) btnModeArcade.addEventListener('click', () => this.selectMode('arcade', true));
       document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p', true));
-      document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown', true));
+      const btnModeTopDown = document.getElementById('btnModeTopDown');
+      if (btnModeTopDown) btnModeTopDown.addEventListener('click', () => this.selectMode('topdown', true));
       const btnModeBooth = document.getElementById('btnModeBooth');
       if (btnModeBooth) btnModeBooth.addEventListener('click', () => this.selectMode('booth', true));
       const btnMoreModes = document.getElementById('btnMoreModes');
@@ -527,7 +532,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       const btnArcade = document.getElementById('btnModeArcade');
       if (btnArcade) btnArcade.classList.toggle('mode-active', m === 'arcade');
       document.getElementById('btnModeSF2P').classList.toggle('mode-active', m === 'sf2p');
-      document.getElementById('btnModeTopDown').classList.toggle('mode-active', m === 'topdown');
+      const btnTopDown = document.getElementById('btnModeTopDown');
+      if (btnTopDown) btnTopDown.classList.toggle('mode-active', m === 'topdown');
       const btnBooth = document.getElementById('btnModeBooth');
       if (btnBooth) btnBooth.classList.toggle('mode-active', m === 'booth');
       if (m !== 'booth') this.toggleExtraModes(true);
