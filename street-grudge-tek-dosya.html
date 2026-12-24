@@ -17,8 +17,9 @@
   <meta name="twitter:title" content="Street Grudge" />
   <meta name="twitter:description" content="Satirical arcade fighter. Hunt your rival across town before you forget why you were mad." />
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJTdHJlZXQgR3J1ZGdlIj4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzExMTExMSIvPgogIDxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjgiIGZpbGw9IiNmZmUxMzUiIHN0cm9rZT0iIzExMTExMSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHRleHQgeD0iMzIiIHk9IjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iSW1wYWN0LCBBcmlhbCBCbGFjaywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZmlsbD0iI2VmNDQ0NCI+U0c8L3RleHQ+Cjwvc3ZnPg==" type="image/svg+xml" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tsZVVyFVEn5A/95q389rXT4lZXis6F2ApN769FKCNhg='; style-src 'self' 'sha256-iXNLzUxZ0qNVqxIFvU3ycAfhFAvSabWNAvpzo8uJLg8='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon.ico" sizes="32x32" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TeB7ORCs7KNGC/zGzSv4AJd45+CT6kDdrgWOFwSSW+E='; style-src 'self' 'sha256-RNwVkBOB0E5NUPpKA00/QecxCKeU/FC+OoxkRCr0dXc='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -1015,9 +1016,203 @@ button:focus-visible {
   box-shadow: 0 0 0 3px #f59e0b, 6px 6px 0px #111111;
 }
 
+.mode-row.mode-5 {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.mode-row.mode-5 .mode-btn {
+  font-size: 12.5px;
+  padding: 9px 8px;
+  line-height: 1.22;
+}
+.mode-row.mode-5 .mode-btn.mode-booth {
+  grid-column: 1 / -1;
+}
+
+/* Booth leaderboard, Pick/Ban draft & Attract banner (flat hairline rows) */
+.booth-lb-panel {
+  margin-top: 10px;
+  padding: 8px 2px 4px;
+  border-top: 2px solid #111111;
+}
+.booth-lb-heading {
+  font-size: 11px;
+  color: #b91c1c;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+  text-align: left;
+}
+.booth-lb-rows {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  font-size: 11px;
+  color: #1e293b;
+}
+.booth-lb-row {
+  display: grid;
+  grid-template-columns: 32px 54px 56px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 2px;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+.booth-lb-row:last-child { border-bottom: none; }
+.booth-lb-rank { color: #b91c1c; font-weight: 900; }
+.booth-lb-name { font-weight: 900; color: #111111; }
+.booth-lb-streak { color: #0369a1; }
+.booth-lb-ko { color: #475569; font-size: 10px; }
+
+.booth-end-section {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid #111111;
+  text-align: left;
+}
+.booth-king-line {
+  font-size: 12px;
+  color: #b91c1c;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.booth-save-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.booth-initials-input {
+  width: 88px;
+  padding: 7px 10px;
+  font-size: 20px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  background: #ffffff;
+  color: #111111;
+  border: 2.5px solid #111111;
+  border-radius: 6px;
+}
+.booth-save-btn {
+  flex: 1;
+  padding: 8px 12px;
+  background: #ffe135;
+  color: #111111;
+  font-size: 15px;
+  border-radius: 6px;
+}
+.booth-telemetry-line {
+  margin-top: 6px;
+  font-size: 10px;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-card {
+  max-width: 660px;
+  text-align: left;
+}
+.draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #111111;
+}
+.draft-title {
+  margin: 0;
+  font-size: 28px;
+  color: #f97316;
+}
+.draft-timer {
+  font-size: 32px;
+  color: #b91c1c;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.draft-sub {
+  margin: 8px 0 12px;
+  font-size: 12px;
+  color: #1e293b;
+}
+.draft-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.draft-col-head {
+  font-size: 14px;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  border-bottom: 2px solid #111111;
+}
+.draft-col-head.p1 { color: #b45309; }
+.draft-col-head.p2 { color: #0369a1; }
+.draft-pool {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.draft-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: left;
+}
+.draft-btn.draft-picked-p1 {
+  background: #fef08a;
+  color: #991b1b;
+  text-decoration: line-through;
+}
+.draft-btn.draft-picked-p2 {
+  background: #bae6fd;
+  color: #0c4a6e;
+  text-decoration: line-through;
+}
+.draft-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.draft-status {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(17, 17, 17, 0.25);
+  font-size: 11px;
+  color: #334155;
+}
+
+.attract-banner {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 10px 22px;
+  background: rgba(17, 17, 17, 0.88);
+  color: #ffe135;
+  border-top: 3px solid #ffe135;
+  border-bottom: 3px solid #ffe135;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 @media (max-width: 760px) {
   .mode-row.mode-3,
-  .mode-row.mode-4 { grid-template-columns: 1fr; }
+  .mode-row.mode-4,
+  .mode-row.mode-5 { grid-template-columns: 1fr; }
+  .draft-cols { grid-template-columns: 1fr; }
+  .attract-banner { font-size: 12px; padding: 8px 12px; max-width: 94vw; white-space: normal; text-align: center; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
 }
 </style>
@@ -1146,7 +1341,7 @@ button:focus-visible {
         <div id="rivalChecklist" class="hidden rival-checklist font-pixel"></div>
         <div class="minimap-frame comic-border">
           <canvas id="minimapCanvas" width="196" height="144"></canvas>
-          <div id="radarLabel" class="minimap-title font-pixel text-outline-sm">RADAR</div>
+        <div id="radarLabel" class="minimap-title font-pixel text-outline-sm">RADAR</div>
           <div id="mapLabel" class="minimap-zones font-pixel">MAP</div>
         </div>
       </div>
@@ -1190,13 +1385,19 @@ button:focus-visible {
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
 
-      <!-- 4 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER (DEFAULT!) + ARCADE LADDER + 2P + TOP-DOWN -->
-      <div class="mode-row mode-4">
+      <!-- 5 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER + ARCADE + 2P + TOP-DOWN + BOOTH KIOSK -->
+      <div class="mode-row mode-5">
         <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)</button>
         <button id="btnModeArcade" class="mode-btn comic-border-sm font-arcade">🏆 ARCADE TURNUVA (5 RAKİP + BOSS)</button>
         <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)</button>
         <button id="btnModeTopDown" class="mode-btn comic-border-sm font-arcade">🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)</button>
+        <button id="btnModeBooth" class="mode-btn mode-booth comic-border-sm font-arcade">🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)</button>
       </div>
+
+      <section id="boothLeaderboardPanel" class="hidden booth-lb-panel" aria-live="polite">
+        <div id="boothLeaderboardTitle" class="font-pixel booth-lb-heading">GÜNÜN STANT LİDERLERİ</div>
+        <div id="boothLeaderboardRows" class="booth-lb-rows font-pixel"></div>
+      </section>
 
       <!-- PLAYABLE FIGHTER ROSTER PICKER -->
       <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÜŞÇÜNÜ SEÇ:</div>
@@ -1245,13 +1446,53 @@ button:focus-visible {
 
       <div id="endForgottenReason" class="font-pixel end-reason"></div>
 
+      <section id="boothEndSection" class="hidden booth-end-section">
+        <div id="boothKingBadge" class="font-pixel booth-king-line"></div>
+        <div class="booth-save-row">
+          <input id="boothInitialsInput" class="booth-initials-input font-arcade" type="text" maxlength="3" autocomplete="off" placeholder="AAA" aria-label="3-letter initials" />
+          <button id="btnSaveBoothScore" class="booth-save-btn comic-border-sm font-arcade">SKORU KAYDET</button>
+        </div>
+        <div id="boothEndLeaderboard" class="booth-lb-rows font-pixel"></div>
+        <div id="boothTelemetryLine" class="booth-telemetry-line font-pixel"></div>
+      </section>
+
       <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">YENİ KİN BAŞLAT [R]</button>
       <button id="btnBackTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ</button>
     </div>
   </div>
 
+  <!-- =========================================================================
+       10-SECOND BOOTH PICK / BAN DRAFT OVERLAY
+       ========================================================================= -->
+  <div id="draftModal" class="hidden modal-backdrop">
+    <div class="modal-card compact draft-card comic-border halftone-bg">
+      <div class="draft-head">
+        <h2 id="draftTitle" class="font-arcade text-outline draft-title">10 SN TAKTİKSEL PICK / BAN</h2>
+        <div id="draftTimer" class="font-arcade draft-timer">10.0s</div>
+      </div>
+      <p id="draftSub" class="font-pixel draft-sub"></p>
+      <div class="draft-cols">
+        <div class="draft-col">
+          <div class="font-arcade draft-col-head p1">P1 → BAN FOR P2 [1–5]</div>
+          <div id="draftP1Pool" class="draft-pool"></div>
+        </div>
+        <div class="draft-col">
+          <div class="font-arcade draft-col-head p2">P2 → BAN FOR P1 [6–0]</div>
+          <div id="draftP2Pool" class="draft-pool"></div>
+        </div>
+      </div>
+      <div id="draftStatus" class="font-pixel draft-status"></div>
+      <button id="btnDraftLock" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">KİLİTLE &amp; DÖVÜŞ!</button>
+    </div>
+  </div>
+
+  <!-- ATTRACT MODE BANNER (15s IDLE AI-VS-AI SHOWCASE) -->
+  <div id="attractBanner" class="hidden attract-banner font-arcade text-outline-sm" role="status" aria-live="polite">
+    STANT DEMO MODU — OYNAMAK İÇİN HERHANGİ BİR TUŞA BAS VEYA TIKLA
+  </div>
+
   <!-- MODULAR ENGINE SCRIPTS (100% Offline, Zero Server Needed) -->
-  <script>
+<script>
 /* === src/security.js === */
 /**
  * Street Grudge v3 — Frontend Security & Safe Storage Helpers
@@ -1421,7 +1662,7 @@ button:focus-visible {
 
   const SETTINGS_KEY = 'street_grudge_settings';
   const ALLOWED_LANGS = new Set(['tr', 'en']);
-  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown', 'arcade']);
+  const ALLOWED_MODES = new Set(['sf1p', 'sf2p', 'topdown', 'arcade', 'booth']);
   const MAX_QUERY_LENGTH = 512;
   const MAX_SETTINGS_BYTES = 2048;
 
@@ -2437,6 +2678,16 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'MAP',
+      modeBooth: '🎪 BOOTH KIOSK (2P PICK/BAN • 75s)',
+      draftTitle: '10s TACTICAL PICK / BAN',
+      draftSub: 'P1 bans for P2 [1-5] • P2 bans for P1 [6-0]!',
+      draftLockBtn: 'LOCK & FIGHT!',
+      attractBanner: 'BOOTH ATTRACT DEMO — PRESS ANY KEY OR CLICK TO PLAY',
+      boothLeaderboardTitle: "TODAY'S BOOTH LEADERBOARD",
+      boothKingLabel: 'WINNER STAYS',
+      boothSaveBtn: 'SAVE TO BOARD',
+      boothDrawTitle: 'TIME UP — DRAW!',
+      boothDrawQuote: 'Dead heat at the buzzer. Next challenger up!',
       distractionLines: [
         'Ooh, 40% off sneakers...',
         'Wait, that latte smells good...',
@@ -2584,6 +2835,16 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'HARİTA',
+      modeBooth: '🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)',
+      draftTitle: '10 SN TAKTİKSEL PICK / BAN',
+      draftSub: 'P1 rakibi için [1-5], P2 rakibi için [6-0] ile 1 yetenek yasakla!',
+      draftLockBtn: 'KİLİTLE & DÖVÜŞ!',
+      attractBanner: 'STANT DEMO MODU — OYNAMAK İÇİN HERHANGİ BİR TUŞA BAS VEYA TIKLA',
+      boothLeaderboardTitle: 'GÜNÜN STANT LİDERLERİ',
+      boothKingLabel: 'KAZANAN KALIR',
+      boothSaveBtn: 'SKORU KAYDET',
+      boothDrawTitle: 'SÜRE DOLDU — BERABERE!',
+      boothDrawQuote: 'İki dövüşçü de eşit kaldı. Sıradaki meydan okuyan gelsin!',
       distractionLines: [
         'Ooo ayakkabıda %40 indirim...',
         'Şu latte çok güzel koktu ya...',
@@ -4948,9 +5209,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.peds = [];
       this.subwayTrainX = -600;
       this.roundTime = 0;
+      this.activeDraft = null;
+      this.matchTimeLimit = 0;
+      this.attractMode = false;
+      this.telemetry = null;
     }
 
-    start(is2P, p1Template, p2Template) {
+    start(is2P, p1Template, p2Template, options = {}) {
       this.active = true;
       this.is2P = is2P;
       this.merged = false;
@@ -4958,6 +5223,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.mergeFlash = 0;
       this.shake = 0;
       this.roundTime = 0;
+      this.activeDraft = options && options.draft ? options.draft : null;
+      this.matchTimeLimit = options && typeof options.matchTimeLimit === 'number' && options.matchTimeLimit > 0
+        ? options.matchTimeLimit
+        : 0;
+      this.attractMode = !!(options && options.attractMode);
+      this.telemetry = options && options.telemetry ? options.telemetry : null;
       this.projectiles = [];
       this.particles = [];
       this.popups = [];
@@ -5188,8 +5459,24 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
+    recordTel(type, payload) {
+      if (SG.Booth && this.telemetry) {
+        SG.Booth.recordTelemetryEvent(this.telemetry, type, payload);
+      }
+    }
+
+    isBannedFor(f, abilityId) {
+      if (!SG.Booth || !this.activeDraft || !f) return false;
+      return SG.Booth.isAbilityBanned(this.activeDraft, f.playerNum, abilityId);
+    }
+
     startDash(f) {
       if (f.ko || f.hitstun > 0 || f.knockdown > 0 || f.dashTimer > 0 || f.dashCd > 0) return;
+      if (this.isBannedFor(f, 'dash')) {
+        this.recordTel('banned_attempt');
+        this.spawnPopup(f.x, f.y - 96, 'DASH BANNED!', '#ef4444', 1.0, f.floor);
+        return;
+      }
       f.dashDir = f.facing;
       f.dashTimer = 0.16;
       f.dashCd = 0.58;
@@ -5228,6 +5515,12 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // ULTRA PETTY SUPER ART when Super Meter == 100%!
       if (f.superMeter >= 100) {
+        if (this.isBannedFor(f, 'super')) {
+          this.recordTel('banned_attempt');
+          this.spawnPopup(f.x, f.y - 104, 'SUPER BANNED!', '#ef4444', 1.05, f.floor);
+          return;
+        }
+        this.recordTel('special');
         f.superMeter = 0;
         f.attackType = 'super';
         f.attackDuration = 0.52;
@@ -5261,10 +5554,16 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       if (f.specialCd > 0) return;
+      if (this.isBannedFor(f, 'special')) {
+        this.recordTel('banned_attempt');
+        this.spawnPopup(f.x, f.y - 100, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
+        return;
+      }
       if (f.isPlayer && f.grudge < 40) {
         this.say(f, SG.currentLang === 'tr' ? 'Öfkem yetmiyor! (>%40)' : 'Not mad enough! (>40%)', 1.5);
         return;
       }
+      this.recordTel('special');
 
       f.specialCd = 2.1;
       // Holding UP or jumping -> SHORYUKEN RISING UPPERCUT!
@@ -5431,17 +5730,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // PERFECT PARRY CHECK!
       if (canGuard && defender.parryWindow > 0) {
-        this.game.sfx.parry();
-        this.game.hitstop = 0.09;
-        this.game.screenFlash = 0.28;
-        this.game.flashColor = 'rgba(255, 225, 53, ';
-        defender.grudge = Math.min(100, defender.grudge + 12);
-        defender.superMeter = Math.min(100, defender.superMeter + 24);
-        attacker.hitstun = 0.55;
-        attacker.vx = -attacker.facing * 240;
-        this.spawnPopup(defender.x, defender.y - 95, 'PARRY!!', '#ffe135', 1.35, defender.floor);
-        this.spawnParticles(defender.x, defender.y - 50, '#ffe135', 16, defender.floor);
-        return;
+        if (this.isBannedFor(defender, 'parry')) {
+          this.recordTel('banned_attempt');
+          this.spawnPopup(defender.x, defender.y - 98, 'PARRY BANNED!', '#ef4444', 0.95, defender.floor);
+        } else {
+          this.recordTel('parry');
+          this.game.sfx.parry();
+          this.game.hitstop = 0.09;
+          this.game.screenFlash = 0.28;
+          this.game.flashColor = 'rgba(255, 225, 53, ';
+          defender.grudge = Math.min(100, defender.grudge + 12);
+          defender.superMeter = Math.min(100, defender.superMeter + 24);
+          attacker.hitstun = 0.55;
+          attacker.vx = -attacker.facing * 240;
+          this.spawnPopup(defender.x, defender.y - 95, 'PARRY!!', '#ffe135', 1.35, defender.floor);
+          this.spawnParticles(defender.x, defender.y - 50, '#ffe135', 16, defender.floor);
+          return;
+        }
       }
 
       // Guard / Block check (Sweeps & ground shockwaves hit low unless crouching block!)
@@ -5482,6 +5787,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       defender.hp = Math.max(0, defender.hp - dmg);
       defender.flashTimer = 0.14;
+      this.recordTel('hit');
       attacker.grudge = Math.min(100, attacker.grudge + 3.5);
       attacker.superMeter = Math.min(100, attacker.superMeter + (blocked ? 6 : 16));
       defender.superMeter = Math.min(100, defender.superMeter + 10);
@@ -5494,6 +5800,12 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       if (defender.hp <= 0) {
         defender.ko = true;
+        if (this.attractMode) {
+          if (typeof this.game.restartAttractDemo === 'function') {
+            this.game.restartAttractDemo();
+          }
+          return;
+        }
         this.game.hitstop = 0.18;
         this.shake = 18;
         this.game.screenFlash = 0.45;
@@ -5527,9 +5839,40 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (ped.x < 120 || ped.x > STAGE_W - 120) ped.dir *= -1;
       }
 
-      this.updateFighter(this.p1, this.p2, dt);
-      if (this.is2P) this.updateFighter(this.p2, this.p1, dt);
-      else this.updateAiRival(this.p2, this.p1, dt);
+      if (this.attractMode) {
+        this.updateAiRival(this.p1, this.p2, dt);
+        this.updateAiRival(this.p2, this.p1, dt);
+      } else {
+        this.updateFighter(this.p1, this.p2, dt);
+        if (this.is2P) this.updateFighter(this.p2, this.p1, dt);
+        else this.updateAiRival(this.p2, this.p1, dt);
+      }
+
+      if (this.matchTimeLimit > 0 && this.roundTime >= this.matchTimeLimit) {
+        if (this.attractMode) {
+          if (typeof this.game.restartAttractDemo === 'function') {
+            this.game.restartAttractDemo();
+          }
+          return;
+        }
+        if (!this.game.pendingOutcome && !this.game.gameOver) {
+          const p1Pct = this.p1.maxHp > 0 ? this.p1.hp / this.p1.maxHp : 0;
+          const p2Pct = this.p2.maxHp > 0 ? this.p2.hp / this.p2.maxHp : 0;
+          let outcome = 'draw';
+          let sub = SG.currentLang === 'tr' ? 'BERABERE!' : 'DRAW!';
+          if (p1Pct > p2Pct + 0.001) {
+            outcome = this.is2P ? 'p1_win' : 'victory';
+            sub = `${this.p1.name} WINS!`;
+          } else if (p2Pct > p1Pct + 0.001) {
+            outcome = this.is2P ? 'p2_win' : 'defeat';
+            sub = `${this.p2.name} WINS!`;
+          }
+          this.game.sfx.koFanfare();
+          this.game.showBanner('TIME UP!', sub, 2.0);
+          this.game.scheduleEndDay(outcome, 1.0);
+          return;
+        }
+      }
 
       // Check Split-Screen <-> Merged Street Fighter Arena transition (with hysteresis!)
       const sameFloor = this.p1.floor === this.p2.floor;
@@ -5582,6 +5925,12 @@ window.StreetGrudge = window.StreetGrudge || {};
           // Active Hydrant Geyser launches nearby grounded fighters into an Air Juggle!
           for (const f of [this.p1, this.p2]) {
             if (!f.ko && f.floor === pr.floor && f.y > -24 && (f.geyserCd || 0) <= 0 && Math.abs(f.x - pr.x) < 34) {
+              if (this.isBannedFor(f, 'hydrant')) {
+                f.geyserCd = 1.9;
+                this.recordTel('banned_attempt');
+                this.spawnPopup(f.x, -92, 'HYDRANT BANNED!', '#ef4444', 0.95, f.floor);
+                continue;
+              }
               f.geyserCd = 1.9;
               f.vy = -650;
               f.grudge = Math.min(100, f.grudge + 10);
@@ -6849,6 +7198,18 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.pendingOutcome = null;
       this.pendingOutcomeTimer = 0;
 
+      // Cloud9 Booth Kiosk Mode state (Pick/Ban, Attract Demo, Daily Leaderboard, Telemetry)
+      this.boothState = SG.Booth ? SG.Booth.createBoothState() : null;
+      this.draftSession = null;
+      this.activeDraft = null;
+      this.matchTelemetry = null;
+      this.lastTelemetrySummary = null;
+      this.idleSec = 0;
+      this.inAttractMode = false;
+      this.boothScoreSaved = false;
+      this.prevGamepadButtons = new Map();
+      this.loadDailyBoothLeaderboard();
+
       this.applyTrustedPreferences();
       this.resize();
       this.renderFighterPicker();
@@ -6856,6 +7217,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.selectMode(this.mode);
       this.syncAudioButtons();
       this.syncLanguageUI();
+      this.renderBoothLeaderboard();
       this.initPreviewScene();
 
       this.lastTime = performance.now();
@@ -6882,7 +7244,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       try {
         const settings = SEC.readSettings(SEC.getSafeStorage());
         if (settings.lang === 'tr' || settings.lang === 'en') SG.currentLang = settings.lang;
-        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown' || settings.mode === 'arcade') {
+        if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown' || settings.mode === 'arcade' || settings.mode === 'booth') {
           this.mode = settings.mode;
         }
         if (settings.fighter >= 0 && settings.fighter < SG.PLAYABLE_ROSTER.length) this.selectedFighterIdx = settings.fighter;
@@ -6956,6 +7318,18 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       window.addEventListener('keydown', (e) => {
         this.sfx.unlock();
+        if (this.inAttractMode) {
+          e.preventDefault();
+          this.exitAttractDemo();
+          return;
+        }
+        this.idleSec = 0;
+        if (this.draftSession && !this.draftSession.locked) {
+          if (this.handleDraftKey(e.code)) {
+            e.preventDefault();
+            return;
+          }
+        }
         const scrollKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code);
         if (this.running && !this.paused && !this.gameOver && (scrollKey || e.code === 'Enter')) {
           e.preventDefault();
@@ -6991,6 +7365,11 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.canvas.addEventListener('mousedown', (e) => {
         this.sfx.unlock();
+        if (this.inAttractMode) {
+          this.exitAttractDemo();
+          return;
+        }
+        this.idleSec = 0;
         if (!this.running || this.gameOver || this.paused) return;
         if (this.mode === 'sf1p' || this.mode === 'arcade') {
           if (e.button === 0) this.sideEngine.handleKeyDown('KeyJ');
@@ -7008,6 +7387,22 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (btnModeArcade) btnModeArcade.addEventListener('click', () => this.selectMode('arcade', true));
       document.getElementById('btnModeSF2P').addEventListener('click', () => this.selectMode('sf2p', true));
       document.getElementById('btnModeTopDown').addEventListener('click', () => this.selectMode('topdown', true));
+      const btnModeBooth = document.getElementById('btnModeBooth');
+      if (btnModeBooth) btnModeBooth.addEventListener('click', () => this.selectMode('booth', true));
+      const btnDraftLock = document.getElementById('btnDraftLock');
+      if (btnDraftLock) btnDraftLock.addEventListener('click', () => this.lockBoothDraft());
+      const btnSaveBoothScore = document.getElementById('btnSaveBoothScore');
+      if (btnSaveBoothScore) btnSaveBoothScore.addEventListener('click', () => this.saveBoothScore());
+      const initialsInput = document.getElementById('boothInitialsInput');
+      if (initialsInput) {
+        initialsInput.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.code === 'Enter') {
+            e.preventDefault();
+            this.saveBoothScore();
+          }
+        });
+      }
 
       document.getElementById('btnStartGame').addEventListener('click', () => {
         this.sfx.unlock();
@@ -7024,10 +7419,17 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('btnBackTitle').addEventListener('click', () => {
         document.getElementById('endModal').classList.add('hidden');
         document.getElementById('hud').classList.add('hidden');
+        const draftModal = document.getElementById('draftModal');
+        if (draftModal) draftModal.classList.add('hidden');
+        const attractBanner = document.getElementById('attractBanner');
+        if (attractBanner) attractBanner.classList.add('hidden');
         document.getElementById('startModal').classList.remove('hidden');
         this.running = false;
         this.gameOver = false;
         this.paused = false;
+        this.inAttractMode = false;
+        this.draftSession = null;
+        this.idleSec = 0;
         this.arcadeCanAdvance = false;
         this.lastOutcome = null;
         this.pendingOutcome = null;
@@ -7038,6 +7440,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.sideEngine.active = false;
         this.releaseHeldKeys();
         this.syncTouchControls();
+        this.renderBoothLeaderboard();
         document.getElementById('hiScoreStart').textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
         const pauseModal = document.getElementById('pauseModal');
         if (pauseModal) pauseModal.classList.add('hidden');
@@ -7073,7 +7476,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     dispatchGameAction(code) {
       if (!this.running || this.gameOver || this.paused) return;
-      if (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade') {
+      if (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth') {
         this.sideEngine.handleKeyDown(code);
         return;
       }
@@ -7135,7 +7538,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     syncTouchControls() {
-      const on = !!(this.running && !this.gameOver && this.mode !== 'sf2p');
+      const on = !!(this.running && !this.gameOver && !this.inAttractMode && this.mode !== 'sf2p' && this.mode !== 'booth');
       const touch = document.getElementById('touchControls');
       const hud = document.getElementById('hud');
       if (touch) touch.classList.toggle('active', on);
@@ -7158,11 +7561,14 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     selectMode(m, persist) {
       this.mode = m;
+      this.idleSec = 0;
       document.getElementById('btnModeSF1P').classList.toggle('mode-active', m === 'sf1p');
       const btnArcade = document.getElementById('btnModeArcade');
       if (btnArcade) btnArcade.classList.toggle('mode-active', m === 'arcade');
       document.getElementById('btnModeSF2P').classList.toggle('mode-active', m === 'sf2p');
       document.getElementById('btnModeTopDown').classList.toggle('mode-active', m === 'topdown');
+      const btnBooth = document.getElementById('btnModeBooth');
+      if (btnBooth) btnBooth.classList.toggle('mode-active', m === 'booth');
       this.updateControlsLegend();
       if (persist) this.persistSettings();
     }
@@ -7197,7 +7603,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       if (this.mode === 'sf1p' || this.mode === 'arcade') {
         t('controlsSf1p').forEach(([k, d]) => addItem(k, d));
-      } else if (this.mode === 'sf2p') {
+      } else if (this.mode === 'sf2p' || this.mode === 'booth') {
         addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
         addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
       } else {
@@ -7284,6 +7690,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (modeArcade) modeArcade.textContent = t('modeArcade');
       if (mode2p) mode2p.textContent = t('modeSf2pBtn');
       if (modeTop) modeTop.textContent = t('modeTopBtn');
+      const modeBooth = document.getElementById('btnModeBooth');
+      if (modeBooth) modeBooth.textContent = t('modeBooth');
+      const draftTitle = document.getElementById('draftTitle');
+      if (draftTitle) draftTitle.textContent = t('draftTitle');
+      const draftSub = document.getElementById('draftSub');
+      if (draftSub) draftSub.textContent = t('draftSub');
+      const draftLock = document.getElementById('btnDraftLock');
+      if (draftLock) draftLock.textContent = t('draftLockBtn');
+      const attractBanner = document.getElementById('attractBanner');
+      if (attractBanner) attractBanner.textContent = t('attractBanner');
+      const lbTitle = document.getElementById('boothLeaderboardTitle');
+      if (lbTitle) lbTitle.textContent = t('boothLeaderboardTitle');
+      const saveBtn = document.getElementById('btnSaveBoothScore');
+      if (saveBtn) saveBtn.textContent = t('boothSaveBtn');
       const restartHud = document.getElementById('btnRestartHud');
       if (restartHud) restartHud.textContent = t('pauseRestart');
       const backTitle = document.getElementById('btnBackTitle');
@@ -7304,9 +7724,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       } else {
         document.getElementById('btnPlayAgain').textContent = t('playAgainBtn');
       }
-      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade')) {
+      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth')) {
         this.updateSideHUD();
       }
+      this.renderBoothLeaderboard();
       this.updateControlsLegend();
     }
 
@@ -7446,9 +7867,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.arcadeStage = 1;
       this.arcadeClearedStages = 0;
       this.arcadeCanAdvance = false;
+      this.inAttractMode = false;
+      this.idleSec = 0;
+      this.boothScoreSaved = false;
+      this.lastTelemetrySummary = null;
+      const attractBanner = document.getElementById('attractBanner');
+      if (attractBanner) attractBanner.classList.add('hidden');
       this.prepareRoundOverlay();
 
       const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+
+      if (this.mode === 'booth' && SG.Booth) {
+        this.openBoothDraft();
+        return;
+      }
 
       if (this.mode === 'arcade') {
         this.arcadeLadder = SG.buildArcadeLadder();
@@ -8045,7 +8477,19 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       const totalArcade = SG.ARCADE_TOTAL_STAGES || 6;
       const isArcade = this.mode === 'arcade';
-      const isSide = this.mode === 'sf1p' || this.mode === 'sf2p';
+      const isBooth = this.mode === 'booth';
+      const isSide = this.mode === 'sf1p' || this.mode === 'sf2p' || isBooth;
+
+      if (isBooth && SG.Booth && this.matchTelemetry) {
+        const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
+        const reason = this.sideEngine && this.sideEngine.roundTime >= SG.Booth.BOOTH_MATCH_DURATION_SEC ? 'timeup' : 'ko';
+        this.lastTelemetrySummary = SG.Booth.finalizeTelemetry(this.matchTelemetry, {
+          winner: winnerNum,
+          reason,
+          durationSec: this.sideEngine ? this.sideEngine.roundTime : 0
+        });
+        this.matchTelemetry = null;
+      }
 
       if (isArcade) {
         if (outcome === 'victory') {
@@ -8086,7 +8530,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const modal = document.getElementById('endModal');
       const kos = isArcade
         ? this.arcadeClearedStages
-        : (isSide ? (outcome === 'forgot' || outcome === 'defeat' ? 0 : 1) : this.rivals.filter((r) => r.ko).length);
+        : (isSide ? (outcome === 'forgot' || outcome === 'defeat' || outcome === 'draw' ? 0 : 1) : this.rivals.filter((r) => r.ko).length);
       const total = isArcade ? totalArcade : (isSide ? 1 : this.rivals.length);
       document.getElementById('statScore').textContent = this.score.toLocaleString();
       document.getElementById('statKos').textContent = `${kos} / ${total}`;
@@ -8100,6 +8544,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       this.syncEndModalTexts(outcome);
+      this.syncBoothEndSection(outcome);
       modal.classList.remove('hidden');
     }
 
@@ -8127,6 +8572,13 @@ window.StreetGrudge = window.StreetGrudge || {};
         title.style.color = '#ef4444'; title.textContent = t('defeatTitle');
         quote.textContent = t('defeatQuote');
         playAgainBtn.textContent = isArcade ? t('arcadeRetryBtn') : t('playAgainBtn');
+      } else if (outcome === 'draw') {
+        badge.style.background = '#64748b';
+        badge.textContent = 'BOOTH TIME UP';
+        title.style.color = '#475569';
+        title.textContent = t('boothDrawTitle');
+        quote.textContent = t('boothDrawQuote');
+        playAgainBtn.textContent = t('playAgainBtn');
       } else if (outcome === 'p1_win' || outcome === 'p2_win') {
         badge.style.background = outcome === 'p1_win' ? '#f59e0b' : '#0284c7';
         badge.textContent = 'STREET FIGHTER K.O.!';
@@ -8174,10 +8626,28 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
       }
 
+      if (this.draftSession && !this.draftSession.locked && SG.Booth) {
+        SG.Booth.tickDraft(this.draftSession, dt);
+        const timerEl = document.getElementById('draftTimer');
+        if (timerEl) timerEl.textContent = `${this.draftSession.remainingSec.toFixed(1)}s`;
+        if (this.draftSession.locked) {
+          this.launchBoothMatch();
+        }
+        return;
+      }
+
+      this.pollGamepads();
+
       if (!this.running || this.gameOver) {
         this.updateTrafficAndPedestrians(dt);
         this.cam.x = 1480 + Math.sin(performance.now() * 0.00025) * 320;
         this.cam.y = 1040 + Math.cos(performance.now() * 0.0002) * 220;
+        if (!this.running && !this.gameOver && !this.inAttractMode && SG.Booth) {
+          this.idleSec += dt;
+          if (SG.Booth.shouldStartAttractMode(this.idleSec, this.running, Boolean(this.draftSession))) {
+            this.startAttractDemo();
+          }
+        }
         return;
       }
 
@@ -8193,7 +8663,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       this.dayMinutes += dt * 1.8;
 
-      if (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade') {
+      if (this.inAttractMode || this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth') {
         this.sideEngine.update(dt);
         this.updateSideHUD();
         return;
@@ -8778,9 +9248,14 @@ window.StreetGrudge = window.StreetGrudge || {};
         zoneBadge.style.borderColor = this.sideEngine.merged ? '#ef4444' : '#ffe135';
       }
 
-      const hrs = Math.floor(this.dayMinutes / 60) % 24;
-      const mins = Math.floor(this.dayMinutes % 60);
-      document.getElementById('clockText').textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+      if (this.mode === 'booth' && this.sideEngine.matchTimeLimit > 0) {
+        const rem = Math.max(0, Math.ceil(this.sideEngine.matchTimeLimit - this.sideEngine.roundTime));
+        document.getElementById('clockText').textContent = `${String(rem).padStart(2, '0')}s`;
+      } else {
+        const hrs = Math.floor(this.dayMinutes / 60) % 24;
+        const mins = Math.floor(this.dayMinutes % 60);
+        document.getElementById('clockText').textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+      }
 
       // Right panel: P2 / AI Rival
       document.getElementById('rivalName').textContent = p2.name;
@@ -8789,14 +9264,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       document.getElementById('rivalHealthTrail').style.width = `${hp2}%`;
       document.getElementById('rivalHpText').textContent = `${Math.ceil(p2.hp)}/${p2.maxHp}`;
       document.getElementById('rivalStateTag').textContent = flNames[p2.floor];
-      if (this.mode === 'sf2p') {
+      if (this.mode === 'sf2p' || this.mode === 'booth') {
         const p2Sup = p2.superMeter >= 100 ? '⚡ULTRA [U]!' : `SUP ${Math.floor(p2.superMeter)}%`;
         document.getElementById('rivalZoneHint').textContent = `${p2Sup} • ${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       } else {
         document.getElementById('rivalZoneHint').textContent = `${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       }
       document.getElementById('rivalGrudgeFill').style.width = `${p2.grudge}%`;
-      document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
+      if (this.mode === 'booth' && this.activeDraft && this.activeDraft.bannedForPlayer) {
+        const b1 = String(this.activeDraft.bannedForPlayer[1] || '-').toUpperCase();
+        const b2 = String(this.activeDraft.bannedForPlayer[2] || '-').toUpperCase();
+        document.getElementById('grudgeReasonHud').textContent = `BAN • P1:${b1} | P2:${b2}`;
+      } else {
+        document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
+      }
 
       const comboBox = document.getElementById('comboBox');
       if (this.comboCount >= 2) {
@@ -8916,12 +9397,359 @@ window.StreetGrudge = window.StreetGrudge || {};
       const dt = Math.max(0, Math.min(0.05, (ts - this.lastTime) / 1000));
       this.lastTime = ts;
       this.update(dt);
-      if (this.running && (this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade')) {
+      if (this.running && (this.inAttractMode || this.mode === 'sf1p' || this.mode === 'sf2p' || this.mode === 'arcade' || this.mode === 'booth')) {
         this.sideEngine.render(this.renderer.ctx, this.viewW, this.viewH);
       } else {
         this.renderer.render(this);
       }
       requestAnimationFrame((nextTs) => this.loop(nextTs));
+    }
+
+    /* =======================================================================
+       BOOTH KIOSK MODE: 10s PICK/BAN, ATTRACT DEMO, LEADERBOARD & GAMEPAD
+       ======================================================================= */
+    loadDailyBoothLeaderboard() {
+      if (!SG.Booth || !this.boothState) return [];
+      const day = SG.Booth.normalizeDateKey();
+      const loaded = SG.Booth.readDailyLeaderboard(SEC.getSafeStorage(), day);
+      this.boothState.dailyLeaderboards[day] = loaded;
+      return loaded;
+    }
+
+    renderLeaderboardRows(container, entries) {
+      if (!container) return;
+      const frag = document.createDocumentFragment();
+      entries.slice(0, 10).forEach((entry, idx) => {
+        const row = document.createElement('div');
+        row.className = 'booth-lb-row';
+
+        const rank = document.createElement('span');
+        rank.className = 'booth-lb-rank';
+        rank.textContent = `#${idx + 1}`;
+
+        const name = document.createElement('span');
+        name.className = 'booth-lb-name';
+        name.textContent = entry.initials;
+
+        const streak = document.createElement('span');
+        streak.className = 'booth-lb-streak';
+        streak.textContent = `x${entry.streak}`;
+
+        const score = document.createElement('span');
+        score.textContent = `${Number(entry.score || 0).toLocaleString()}`;
+
+        const ko = document.createElement('span');
+        ko.className = 'booth-lb-ko';
+        ko.textContent = `${entry.fastestKoSec}s`;
+
+        row.append(rank, name, streak, score, ko);
+        frag.appendChild(row);
+      });
+      container.replaceChildren(frag);
+    }
+
+    renderBoothLeaderboard() {
+      const panel = document.getElementById('boothLeaderboardPanel');
+      const rows = document.getElementById('boothLeaderboardRows');
+      if (!panel || !rows || !SG.Booth || !this.boothState) return;
+      const day = SG.Booth.normalizeDateKey();
+      const entries = this.boothState.dailyLeaderboards[day] || [];
+      if (entries.length === 0) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      this.renderLeaderboardRows(rows, entries);
+    }
+
+    openBoothDraft() {
+      this.running = false;
+      this.activeDraft = null;
+      this.draftSession = SG.Booth.createDraftSession({
+        durationSec: SG.Booth.DRAFT_DEFAULT_DURATION_SEC,
+        mode: 'sf2p',
+        seed: `${Date.now()}-${(this.boothState && this.boothState.matchesPlayed) || 0}`
+      });
+      const hud = document.getElementById('hud');
+      if (hud) hud.classList.add('hidden');
+      const modal = document.getElementById('draftModal');
+      if (modal) modal.classList.remove('hidden');
+      this.renderDraftModal();
+    }
+
+    renderDraftModal() {
+      if (!this.draftSession || !SG.Booth) return;
+      const timerEl = document.getElementById('draftTimer');
+      if (timerEl) timerEl.textContent = `${this.draftSession.remainingSec.toFixed(1)}s`;
+      const p1Pool = document.getElementById('draftP1Pool');
+      const p2Pool = document.getElementById('draftP2Pool');
+      const status = document.getElementById('draftStatus');
+
+      const buildPool = (container, actor, keyLabels) => {
+        if (!container) return;
+        const frag = document.createDocumentFragment();
+        SG.Booth.BAN_POOL.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          const pickedByThis = this.draftSession.bansByActor[actor] === item.id;
+          const otherActor = actor === 1 ? 2 : 1;
+          const pickedByOther = this.draftSession.bansByActor[otherActor] === item.id;
+          btn.className = `draft-btn font-pixel${pickedByThis ? (actor === 1 ? ' draft-picked-p1' : ' draft-picked-p2') : ''}`;
+          btn.disabled = this.draftSession.locked || pickedByOther;
+
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = SG.currentLang === 'tr' ? item.labelTr : item.labelEn;
+          const keySpan = document.createElement('span');
+          keySpan.className = 'keycap';
+          keySpan.textContent = keyLabels[idx];
+
+          btn.append(nameSpan, keySpan);
+          btn.addEventListener('click', () => {
+            if (!this.draftSession || this.draftSession.locked) return;
+            SG.Booth.applyBan(this.draftSession, actor, item.id);
+            if (this.draftSession.locked) {
+              this.launchBoothMatch();
+            } else {
+              this.renderDraftModal();
+            }
+          });
+          frag.appendChild(btn);
+        });
+        container.replaceChildren(frag);
+      };
+
+      buildPool(p1Pool, 1, ['1', '2', '3', '4', '5']);
+      buildPool(p2Pool, 2, ['6', '7', '8', '9', '0']);
+
+      if (status) {
+        const b1 = this.draftSession.bansByActor[1] ? this.draftSession.bansByActor[1].toUpperCase() : '...';
+        const b2 = this.draftSession.bansByActor[2] ? this.draftSession.bansByActor[2].toUpperCase() : '...';
+        status.textContent = `P1 bans for P2: ${b1}  |  P2 bans for P1: ${b2}`;
+      }
+    }
+
+    handleDraftKey(code) {
+      if (!this.draftSession || this.draftSession.locked || !SG.Booth) return false;
+      const p1Keys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
+      const p2Keys = ['Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'];
+      const i1 = p1Keys.indexOf(code);
+      if (i1 !== -1) {
+        SG.Booth.applyBan(this.draftSession, 1, SG.Booth.BAN_POOL[i1].id);
+        if (this.draftSession.locked) this.launchBoothMatch();
+        else this.renderDraftModal();
+        return true;
+      }
+      const i2 = p2Keys.indexOf(code);
+      if (i2 !== -1) {
+        SG.Booth.applyBan(this.draftSession, 2, SG.Booth.BAN_POOL[i2].id);
+        if (this.draftSession.locked) this.launchBoothMatch();
+        else this.renderDraftModal();
+        return true;
+      }
+      if (code === 'Enter' || code === 'Space') {
+        this.lockBoothDraft();
+        return true;
+      }
+      return false;
+    }
+
+    lockBoothDraft() {
+      if (!this.draftSession || !SG.Booth) return;
+      SG.Booth.resolveDraft(this.draftSession);
+      this.launchBoothMatch();
+    }
+
+    launchBoothMatch() {
+      const resolved = this.draftSession ? this.draftSession.resolved : null;
+      this.draftSession = null;
+      this.activeDraft = resolved;
+      const draftModal = document.getElementById('draftModal');
+      if (draftModal) draftModal.classList.add('hidden');
+      const hud = document.getElementById('hud');
+      if (hud) hud.classList.remove('hidden');
+
+      this.running = true;
+      const p1Tpl = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+      const p2Tpl = SG.PLAYABLE_ROSTER[(this.selectedFighterIdx + 1) % SG.PLAYABLE_ROSTER.length];
+      this.matchTelemetry = SG.Booth.createMatchTelemetry({
+        mode: 'booth',
+        p1Fighter: p1Tpl.id,
+        p2Fighter: p2Tpl.id,
+        bans: resolved ? resolved.allBanned : []
+      });
+
+      this.sideEngine.start(true, p1Tpl, p2Tpl, {
+        draft: resolved,
+        matchTimeLimit: SG.Booth.BOOTH_MATCH_DURATION_SEC,
+        attractMode: false,
+        telemetry: this.matchTelemetry
+      });
+      this.syncTouchControls();
+      const checklist = document.getElementById('rivalChecklist');
+      if (checklist) checklist.classList.add('hidden');
+      const b1 = resolved ? String(resolved.bannedForPlayer[1]).toUpperCase() : '-';
+      const b2 = resolved ? String(resolved.bannedForPlayer[2]).toUpperCase() : '-';
+      this.showBanner(
+        `BOOTH MATCH — ${SG.Booth.BOOTH_MATCH_DURATION_SEC}s!`,
+        `P1 NO ${b1} • P2 NO ${b2}`,
+        2.6
+      );
+      this.sfx.challenger();
+    }
+
+    syncBoothEndSection(outcome) {
+      const sec = document.getElementById('boothEndSection');
+      if (!sec) return;
+      if (this.mode !== 'booth' || !SG.Booth || !this.boothState) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      const kingBadge = document.getElementById('boothKingBadge');
+      const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
+      const nextStreak = winnerNum > 0
+        ? (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak + 1 : 1)
+        : this.boothState.kingStreak;
+      if (kingBadge) {
+        kingBadge.textContent = winnerNum > 0
+          ? `${t('boothKingLabel')}: P${winnerNum} • STREAK x${nextStreak}`
+          : `${t('boothKingLabel')}: ${this.boothState.kingPlayer ? `P${this.boothState.kingPlayer} x${this.boothState.kingStreak}` : '-'}`;
+      }
+      const saveRow = sec.querySelector('.booth-save-row');
+      if (saveRow) saveRow.classList.toggle('hidden', winnerNum === 0 || this.boothScoreSaved);
+      const input = document.getElementById('boothInitialsInput');
+      if (input && winnerNum > 0 && !this.boothScoreSaved) {
+        input.value = this.boothState.kingInitials && this.boothState.kingPlayer === winnerNum
+          ? this.boothState.kingInitials
+          : `P${winnerNum}`;
+      }
+      const day = SG.Booth.normalizeDateKey();
+      this.renderLeaderboardRows(
+        document.getElementById('boothEndLeaderboard'),
+        this.boothState.dailyLeaderboards[day] || []
+      );
+      const telEl = document.getElementById('boothTelemetryLine');
+      if (telEl && this.lastTelemetrySummary) {
+        const s = this.lastTelemetrySummary;
+        telEl.textContent = `TEL • ${s.durationSec}s • HITS:${s.hits} • PARRY:${s.parries} • SPEC:${s.specials} • BAN-TRY:${s.bannedAttempts}`;
+      }
+    }
+
+    saveBoothScore() {
+      if (this.boothScoreSaved || !SG.Booth || !this.boothState) return;
+      const winnerNum = this.lastOutcome === 'p1_win' ? 1 : (this.lastOutcome === 'p2_win' ? 2 : 0);
+      if (winnerNum === 0) return;
+      const input = document.getElementById('boothInitialsInput');
+      const initials = SG.Booth.sanitizeInitials(input ? input.value : '', `P${winnerNum}`);
+      const day = SG.Booth.normalizeDateKey();
+      const koSec = this.lastTelemetrySummary ? this.lastTelemetrySummary.durationSec : SG.Booth.BOOTH_MATCH_DURATION_SEC;
+      const res = SG.Booth.recordBoothMatch(this.boothState, {
+        winnerPlayerNum: winnerNum,
+        winnerInitials: initials,
+        score: this.score,
+        koSec,
+        dateKey: day
+      });
+      SG.Booth.writeDailyLeaderboard(SEC.getSafeStorage(), day, res.leaderboard);
+      this.boothScoreSaved = true;
+      this.syncBoothEndSection(this.lastOutcome);
+      this.renderBoothLeaderboard();
+    }
+
+    startAttractDemo() {
+      if (this.running || this.draftSession || !SG.PLAYABLE_ROSTER || SG.PLAYABLE_ROSTER.length < 2) return;
+      this.inAttractMode = true;
+      this.running = true;
+      document.getElementById('startModal').classList.add('hidden');
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      const banner = document.getElementById('attractBanner');
+      if (banner) banner.classList.remove('hidden');
+      this.launchAttractPair();
+      this.syncTouchControls();
+    }
+
+    launchAttractPair() {
+      const i1 = Math.floor(Math.random() * SG.PLAYABLE_ROSTER.length);
+      const i2 = (i1 + 1 + Math.floor(Math.random() * (SG.PLAYABLE_ROSTER.length - 1))) % SG.PLAYABLE_ROSTER.length;
+      this.sideEngine.start(false, SG.PLAYABLE_ROSTER[i1], SG.PLAYABLE_ROSTER[i2], {
+        matchTimeLimit: 25,
+        attractMode: true
+      });
+    }
+
+    restartAttractDemo() {
+      if (!this.inAttractMode) return;
+      this.launchAttractPair();
+    }
+
+    exitAttractDemo() {
+      this.inAttractMode = false;
+      this.running = false;
+      this.idleSec = 0;
+      this.sideEngine.active = false;
+      this.sideEngine.attractMode = false;
+      const banner = document.getElementById('attractBanner');
+      if (banner) banner.classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('startModal').classList.remove('hidden');
+      this.renderBoothLeaderboard();
+      this.syncTouchControls();
+    }
+
+    pollGamepads() {
+      if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
+      let pads = [];
+      try {
+        pads = navigator.getGamepads() || [];
+      } catch (_) {
+        return;
+      }
+      const mapPad = (pad, idx) => {
+        if (!pad || !pad.buttons) return;
+        const prev = this.prevGamepadButtons.get(idx) || [];
+        const pressedNow = (b) => Boolean(pad.buttons[b] && pad.buttons[b].pressed);
+        const edge = (b) => pressedNow(b) && !prev[b];
+
+        const anyPressed = pad.buttons.some((btn) => btn && btn.pressed);
+        if (anyPressed) {
+          this.idleSec = 0;
+          if (this.inAttractMode) {
+            this.exitAttractDemo();
+            this.prevGamepadButtons.set(idx, pad.buttons.map((btn) => Boolean(btn && btn.pressed)));
+            return;
+          }
+        }
+
+        if (this.running && !this.gameOver && !this.paused) {
+          const is2P = this.mode === 'sf2p' || this.mode === 'booth';
+          const ax = (pad.axes && typeof pad.axes[0] === 'number') ? pad.axes[0] : 0;
+          const ay = (pad.axes && typeof pad.axes[1] === 'number') ? pad.axes[1] : 0;
+          if (idx === 0) {
+            this.keys['KeyA'] = ax < -0.35 || pressedNow(14);
+            this.keys['KeyD'] = ax > 0.35 || pressedNow(15);
+            this.keys['KeyS'] = ay > 0.45 || pressedNow(13);
+            this.keys[is2P ? 'KeyH' : 'KeyL'] = pressedNow(4);
+            if (edge(12) || edge(3)) this.dispatchGameAction('KeyW');
+            if (edge(0)) this.dispatchGameAction(is2P ? 'KeyF' : 'KeyJ');
+            if (edge(1)) this.dispatchGameAction(is2P ? 'KeyG' : 'KeyK');
+            if (edge(2)) this.dispatchGameAction(is2P ? 'KeyT' : 'KeyU');
+            if (edge(5)) this.dispatchGameAction('Space');
+          } else if (idx === 1 && is2P) {
+            this.keys['ArrowLeft'] = ax < -0.35 || pressedNow(14);
+            this.keys['ArrowRight'] = ax > 0.35 || pressedNow(15);
+            this.keys['ArrowDown'] = ay > 0.45 || pressedNow(13);
+            this.keys['KeyL'] = pressedNow(4);
+            if (edge(12) || edge(3)) this.dispatchGameAction('ArrowUp');
+            if (edge(0)) this.dispatchGameAction('KeyJ');
+            if (edge(1)) this.dispatchGameAction('KeyK');
+            if (edge(2)) this.dispatchGameAction('KeyU');
+            if (edge(5)) this.dispatchGameAction('Enter');
+          }
+        }
+        this.prevGamepadButtons.set(idx, pad.buttons.map((btn) => Boolean(btn && btn.pressed)));
+      };
+      if (pads[0]) mapPad(pads[0], 0);
+      if (pads[1]) mapPad(pads[1], 1);
     }
   }
 

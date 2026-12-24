@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -189,4 +191,148 @@ test('Match telemetry tracks events accurately and locks after finalize', () => 
 
   assert.equal(Booth.recordTelemetryEvent(tel, 'hit', { count: 5 }), false);
   assert.equal(tel.hits, 4);
+});
+
+function createSideEngineHarness() {
+  const noop = () => {};
+  const sandbox = {
+    window: {},
+    Math,
+    Date,
+    Number,
+    String,
+    Array,
+    Object,
+    Set,
+    Map,
+    JSON,
+    console
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  sandbox.window.StreetGrudge = {
+    AI_STATES: { WANDER: 'WANDER', SEARCH: 'SEARCH', COMBAT: 'COMBAT', CALMED: 'CALMED' },
+    currentLang: 'en',
+    t: (k) => (k === 'superBanner' ? 'ULTRA!' : k === 'mergedBanner' ? 'FIGHT!' : k === 'mergedSub' ? 'MERGED!' : [])
+  };
+
+  for (const rel of ['src/security.js', 'src/booth.js', 'src/sidefighter.js']) {
+    const code = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    vm.runInNewContext(code, sandbox, { filename: rel });
+  }
+
+  const events = { outcomes: [], banners: [], popups: [] };
+  const game = {
+    viewW: 1280,
+    viewH: 720,
+    keys: Object.create(null),
+    score: 0,
+    comboCount: 0,
+    comboTimer: 0,
+    hitstop: 0,
+    screenFlash: 0,
+    flashColor: null,
+    speedlineTimer: 0,
+    pendingOutcome: null,
+    gameOver: false,
+    sfx: {
+      dash: noop,
+      punchSwing: noop,
+      special: noop,
+      ultraSuper: noop,
+      shockwave: noop,
+      parry: noop,
+      block: noop,
+      hitHeavy: noop,
+      hitLight: noop,
+      koFanfare: noop,
+      challenger: noop,
+      updateMusic: noop,
+      hydrant: noop,
+      pickup: noop,
+      subway: noop,
+      shout: noop
+    },
+    showBanner(title, sub) { events.banners.push({ title, sub }); },
+    showSoundCue: noop,
+    scheduleEndDay(outcome) {
+      events.outcomes.push(outcome);
+      this.pendingOutcome = outcome;
+    },
+    restartAttractDemo() { events.outcomes.push('attract_restart'); }
+  };
+
+  const engine = new sandbox.window.StreetGrudge.SideFighterEngine(game);
+  const origSpawnPopup = engine.spawnPopup.bind(engine);
+  engine.spawnPopup = (x, y, text, color, scale, floor) => {
+    events.popups.push(text);
+    return origSpawnPopup(x, y, text, color, scale, floor);
+  };
+
+  return { engine, game, events, Booth: sandbox.window.StreetGrudge.Booth };
+}
+
+test('SideFighterEngine enforces dash, special, super, and parry bans and records telemetry', () => {
+  const { engine, events, Booth: SandboxBooth } = createSideEngineHarness();
+  const tpl1 = { id: 'kerem', name: 'KEREM', short: 'KER', maxHp: 120, speed: 260, specialKind: 'fireball' };
+  const tpl2 = { id: 'demir', name: 'DEMIR', short: 'DEM', maxHp: 140, speed: 230, specialKind: 'shockwave' };
+
+  const draftDash = SandboxBooth.createDraftSession({ seed: 't1' });
+  SandboxBooth.applyBan(draftDash, 1, 'parry');   // bans parry for P2
+  SandboxBooth.applyBan(draftDash, 2, 'dash');    // bans dash for P1
+
+  const tel = SandboxBooth.createMatchTelemetry({ mode: 'booth', p1Fighter: 'kerem', p2Fighter: 'demir', bans: draftDash.resolved.allBanned });
+  engine.start(true, tpl1, tpl2, { draft: draftDash.resolved, matchTimeLimit: 75, telemetry: tel });
+
+  engine.startDash(engine.p1);
+  assert.equal(engine.p1.dashTimer, 0);
+  assert.ok(events.popups.includes('DASH BANNED!'));
+  assert.equal(tel.bannedAttempts, 1);
+
+  // Parry banned for P2 -> falls through to regular block/hit instead of parry
+  engine.p1.floor = 1;
+  engine.p2.floor = 1;
+  engine.p2.blocking = true;
+  engine.p2.parryWindow = 0.2;
+  engine.applyHit(engine.p1, engine.p2, 'punch', 12);
+  assert.ok(events.popups.includes('PARRY BANNED!'));
+  assert.equal(tel.parries, 0);
+  assert.equal(tel.hits, 1);
+  assert.equal(tel.bannedAttempts, 2);
+
+  // Test special and super bans on a second draft
+  const draftSpec = SandboxBooth.createDraftSession({ seed: 't2' });
+  SandboxBooth.applyBan(draftSpec, 2, 'special'); // bans special for P1
+  SandboxBooth.applyBan(draftSpec, 1, 'super');   // bans super for P2
+  const tel2 = SandboxBooth.createMatchTelemetry({ mode: 'booth', p1Fighter: 'kerem', p2Fighter: 'demir', bans: draftSpec.resolved.allBanned });
+  engine.start(true, tpl1, tpl2, { draft: draftSpec.resolved, matchTimeLimit: 75, telemetry: tel2 });
+
+  engine.startSpecial(engine.p1);
+  assert.equal(engine.p1.attackType, null);
+  assert.ok(events.popups.includes('SPECIAL BANNED!'));
+
+  engine.p2.superMeter = 100;
+  engine.startSpecial(engine.p2);
+  assert.equal(engine.p2.superMeter, 100);
+  assert.ok(events.popups.includes('SUPER BANNED!'));
+  assert.equal(tel2.bannedAttempts, 2);
+});
+
+test('SideFighterEngine resolves 75s booth time-up by HP percentage (p1_win, p2_win, draw)', () => {
+  const tpl1 = { id: 'kerem', name: 'KEREM', short: 'KER', maxHp: 100, speed: 260 };
+  const tpl2 = { id: 'demir', name: 'DEMIR', short: 'DEM', maxHp: 200, speed: 230 };
+
+  for (const [hp1, hp2, expected] of [
+    [80, 120, 'p1_win'], // 80% > 60%
+    [40, 150, 'p2_win'], // 40% < 75%
+    [50, 100, 'draw']    // 50% == 50%
+  ]) {
+    const { engine, events } = createSideEngineHarness();
+    engine.start(true, tpl1, tpl2, { matchTimeLimit: 75 });
+    engine.p1.hp = hp1;
+    engine.p2.hp = hp2;
+    engine.roundTime = 75.01;
+    engine.update(0.016);
+    assert.deepEqual(events.outcomes, [expected]);
+  }
 });

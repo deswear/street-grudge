@@ -191,13 +191,19 @@
 
       <div id="startPitch" class="pitch-box comic-border-sm"></div>
 
-      <!-- 4 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER (DEFAULT!) + ARCADE LADDER + 2P + TOP-DOWN -->
-      <div class="mode-row mode-4">
+      <!-- 5 MODES: SIDE-VIEW 2-SCREEN STREET FIGHTER + ARCADE + 2P + TOP-DOWN + BOOTH KIOSK -->
+      <div class="mode-row mode-5">
         <button id="btnModeSF1P" class="mode-btn mode-active comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (1P → vs AI ←)</button>
         <button id="btnModeArcade" class="mode-btn comic-border-sm font-arcade">🏆 ARCADE TURNUVA (5 RAKİP + BOSS)</button>
         <button id="btnModeSF2P" class="mode-btn comic-border-sm font-arcade">🥊 STREET FIGHTER: 2 EKRAN (2P YEREL)</button>
         <button id="btnModeTopDown" class="mode-btn comic-border-sm font-arcade">🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)</button>
+        <button id="btnModeBooth" class="mode-btn mode-booth comic-border-sm font-arcade">🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)</button>
       </div>
+
+      <section id="boothLeaderboardPanel" class="hidden booth-lb-panel" aria-live="polite">
+        <div id="boothLeaderboardTitle" class="font-pixel booth-lb-heading">GÜNÜN STANT LİDERLERİ</div>
+        <div id="boothLeaderboardRows" class="booth-lb-rows font-pixel"></div>
+      </section>
 
       <!-- PLAYABLE FIGHTER ROSTER PICKER -->
       <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÜŞÇÜNÜ SEÇ:</div>
@@ -246,9 +252,49 @@
 
       <div id="endForgottenReason" class="font-pixel end-reason"></div>
 
+      <section id="boothEndSection" class="hidden booth-end-section">
+        <div id="boothKingBadge" class="font-pixel booth-king-line"></div>
+        <div class="booth-save-row">
+          <input id="boothInitialsInput" class="booth-initials-input font-arcade" type="text" maxlength="3" autocomplete="off" placeholder="AAA" aria-label="3-letter initials" />
+          <button id="btnSaveBoothScore" class="booth-save-btn comic-border-sm font-arcade">SKORU KAYDET</button>
+        </div>
+        <div id="boothEndLeaderboard" class="booth-lb-rows font-pixel"></div>
+        <div id="boothTelemetryLine" class="booth-telemetry-line font-pixel"></div>
+      </section>
+
       <button id="btnPlayAgain" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">YENİ KİN BAŞLAT [R]</button>
       <button id="btnBackTitle" class="secondary-cta comic-border-sm font-pixel">ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ</button>
     </div>
+  </div>
+
+  <!-- =========================================================================
+       10-SECOND BOOTH PICK / BAN DRAFT OVERLAY
+       ========================================================================= -->
+  <div id="draftModal" class="hidden modal-backdrop">
+    <div class="modal-card compact draft-card comic-border halftone-bg">
+      <div class="draft-head">
+        <h2 id="draftTitle" class="font-arcade text-outline draft-title">10 SN TAKTİKSEL PICK / BAN</h2>
+        <div id="draftTimer" class="font-arcade draft-timer">10.0s</div>
+      </div>
+      <p id="draftSub" class="font-pixel draft-sub"></p>
+      <div class="draft-cols">
+        <div class="draft-col">
+          <div class="font-arcade draft-col-head p1">P1 → BAN FOR P2 [1–5]</div>
+          <div id="draftP1Pool" class="draft-pool"></div>
+        </div>
+        <div class="draft-col">
+          <div class="font-arcade draft-col-head p2">P2 → BAN FOR P1 [6–0]</div>
+          <div id="draftP2Pool" class="draft-pool"></div>
+        </div>
+      </div>
+      <div id="draftStatus" class="font-pixel draft-status"></div>
+      <button id="btnDraftLock" class="primary-cta comic-border font-arcade text-outline-sm play-again-btn">KİLİTLE &amp; DÖVÜŞ!</button>
+    </div>
+  </div>
+
+  <!-- ATTRACT MODE BANNER (15s IDLE AI-VS-AI SHOWCASE) -->
+  <div id="attractBanner" class="hidden attract-banner font-arcade text-outline-sm" role="status" aria-live="polite">
+    STANT DEMO MODU — OYNAMAK İÇİN HERHANGİ BİR TUŞA BAS VEYA TIKLA
   </div>
 
   <!-- MODULAR ENGINE SCRIPTS (100% Offline, Zero Server Needed) -->
