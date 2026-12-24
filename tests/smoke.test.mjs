@@ -187,6 +187,17 @@ test('Booth HUD isolates active bans and hides non-painted street décor', () =>
   assert.match(renderer, /if \(game\.mode !== 'booth'\)\s*\{\s*this\.drawPedestrians/);
 });
 
+test('Booth end screen has the Canvas preview, PNG download and persistent ban result wiring', () => {
+  const indexHtml = read('index.html');
+  const game = read('src', 'game.js');
+  assert.match(indexHtml, /id="boothVictoryCanvas"[^>]*aria-label="Booth victory card preview"/);
+  assert.match(indexHtml, /id="btnDownloadBoothCard"[^>]*>DOWNLOAD VICTORY CARD \(PNG\)<\/button>/);
+  assert.match(game, /SG\.Booth\.recordBanMetaResult\(/);
+  assert.match(game, /this\.renderBoothVictoryPreview\(outcome, nextStreak\)/);
+  assert.match(game, /canvas\.toDataURL\('image\/png'\)/);
+  assert.doesNotMatch(game, /\.innerHTML\s*=/);
+});
+
 test('TR and EN catalogs expose the same keys, including localized controls', () => {
   const sandbox = { window: {} };
   vm.runInNewContext(read('src', 'config.js'), sandbox);

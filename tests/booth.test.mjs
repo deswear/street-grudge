@@ -78,6 +78,99 @@ test('sanitizeInitials strips XSS/special characters and clamps to 3 uppercase A
   assert.equal(Booth.sanitizeInitials('', 'P2'), 'P2');
 });
 
+test('Ban Meta persists safe per-ability win rates through Security storage', () => {
+  const storage = createMemoryStorage();
+  const empty = Booth.readBanMeta(storage);
+  assert.equal(Booth.getBanMetaPercent(empty, 'dash'), null);
+
+  const after = Booth.recordBanMetaResult(storage, { 1: 'dash', 2: 'parry' }, 2);
+  assert.deepEqual(after.dash, { wins: 0, matches: 1 });
+  assert.deepEqual(after.parry, { wins: 1, matches: 1 });
+  assert.equal(Booth.getBanMetaPercent(after, 'parry'), 100);
+  assert.deepEqual(Booth.readBanMeta(storage), after);
+
+  storage.setItem(Booth.BAN_META_STORAGE_KEY, '{"__proto__":{"polluted":true},"dash":{"wins":9,"matches":1}}');
+  const sanitized = Booth.readBanMeta(storage);
+  assert.equal(Object.hasOwn(sanitized, '__proto__'), false);
+  assert.deepEqual(sanitized.dash, { wins: 1, matches: 1 });
+});
+
+test('zero-dependency QR matrix encodes replay URLs deterministically within QR version 6-L capacity', () => {
+  const replayUrl = Booth.createBoothReplayUrl('finals-42', 'https://deswear.github.io/street-grudge/');
+  assert.equal(replayUrl, 'https://deswear.github.io/street-grudge/?mode=booth&lang=en&seed=finals-42');
+  const matrix = Booth.generateQrMatrix(replayUrl);
+  assert.equal(matrix.length, 41);
+  assert.ok(matrix.every((row) => row.length === 41 && row.every((cell) => cell === 0 || cell === 1)));
+  assert.deepEqual(matrix[0].slice(0, 7), [1, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual(matrix, Booth.generateQrMatrix(replayUrl));
+  assert.notDeepEqual(matrix, Booth.generateQrMatrix(`${replayUrl}-other`));
+  let firstFormat = 0;
+  let secondFormat = 0;
+  for (let i = 0; i < 6; i += 1) firstFormat |= matrix[i][8] << i;
+  firstFormat |= matrix[7][8] << 6;
+  firstFormat |= matrix[8][8] << 7;
+  firstFormat |= matrix[8][7] << 8;
+  for (let i = 9; i < 15; i += 1) firstFormat |= matrix[8][14 - i] << i;
+  for (let i = 0; i < 8; i += 1) secondFormat |= matrix[8][matrix.length - 1 - i] << i;
+  for (let i = 8; i < 15; i += 1) secondFormat |= matrix[matrix.length - 15 + i][8] << i;
+  assert.equal(firstFormat, secondFormat);
+  const rawFormat = firstFormat ^ 0x5412;
+  const formatData = rawFormat >>> 10;
+  let formatRemainder = formatData;
+  for (let i = 0; i < 10; i += 1) {
+    formatRemainder = (formatRemainder << 1) ^ (((formatRemainder >>> 9) & 1) * 0x537);
+  }
+  assert.equal(formatData >>> 3, 1);
+  assert.equal(rawFormat & 0x3ff, formatRemainder);
+  assert.throws(() => Booth.generateQrMatrix('x'.repeat(135)), /QR version 6-L capacity/);
+});
+
+test('Victory Card draws winner, streak, score, Ban Meta and QR onto a local canvas', () => {
+  const texts = [];
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext() {
+      return {
+        fillRect() {},
+        strokeRect() {},
+        fillText(text) { texts.push(String(text)); },
+        measureText(text) { return { width: String(text).length * 9 }; }
+      };
+    }
+  };
+  const result = Booth.renderBoothVictoryCard(canvas, {
+    winnerInitials: 'zeynep',
+    winnerName: 'ZEYNEP',
+    streak: 3,
+    score: 12500,
+    bans: [{ id: 'dash', metaPercent: 67 }, { id: 'parry', metaPercent: 42 }],
+    summary: 'K.O. with NO DASH in 28.4s',
+    replayUrl: '?mode=booth&lang=en&seed=card-01'
+  });
+
+  assert.equal(canvas.width, 760);
+  assert.equal(canvas.height, 460);
+  assert.equal(result.qrMatrix.length, 41);
+  assert.ok(texts.some((text) => text.includes('ZEY')));
+  assert.ok(texts.some((text) => text.includes('x3')));
+  assert.ok(texts.some((text) => text.includes('12,500')));
+  assert.ok(texts.some((text) => text.includes('NO DASH') && text.includes('67%')));
+  assert.ok(texts.some((text) => text.includes('K.O. with NO DASH')));
+  assert.ok(texts.some((text) => text.includes('SCAN')));
+});
+
+test('Victory summary chooses deterministic KO and time-up lines', () => {
+  assert.equal(
+    Booth.createBoothVictorySummary({ winnerPlayerNum: 1, durationSec: 28.4, reason: 'ko', bans: ['dash'] }),
+    'K.O. with NO DASH in 28.4s'
+  );
+  assert.equal(
+    Booth.createBoothVictorySummary({ winnerPlayerNum: 2, durationSec: 41, reason: 'timeup' }),
+    'P2 forgot why they were mad at 0:41'
+  );
+});
+
 test('Winner-stays streak increments on consecutive wins and resets on challenger upset', () => {
   const state = Booth.createBoothState();
   const day = '2026-12-24';

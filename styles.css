@@ -1086,6 +1086,27 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.booth-card-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.booth-card-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid #38bdf8;
+  border-radius: 6px;
+  background: #0f172a;
+}
+.booth-card-download {
+  padding: 9px 12px;
+  background: #38bdf8;
+  color: #0f172a;
+  font-size: 13px;
+}
+
 .draft-card {
   max-width: 660px;
   text-align: left;

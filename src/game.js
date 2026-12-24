@@ -101,6 +101,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.activeDraft = null;
       this.matchTelemetry = null;
       this.lastTelemetrySummary = null;
+      this.lastBanMetaSummary = null;
       this.idleSec = 0;
       this.inAttractMode = false;
       this.boothScoreSaved = false;
@@ -297,8 +298,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (btnDraftLock) btnDraftLock.addEventListener('click', () => this.lockBoothDraft());
       const btnSaveBoothScore = document.getElementById('btnSaveBoothScore');
       if (btnSaveBoothScore) btnSaveBoothScore.addEventListener('click', () => this.saveBoothScore());
+      const btnDownloadBoothCard = document.getElementById('btnDownloadBoothCard');
+      if (btnDownloadBoothCard) btnDownloadBoothCard.addEventListener('click', () => this.downloadBoothVictoryCard());
       const initialsInput = document.getElementById('boothInitialsInput');
       if (initialsInput) {
+        initialsInput.addEventListener('input', () => this.renderBoothVictoryPreview(this.lastOutcome));
         initialsInput.addEventListener('keydown', (e) => {
           e.stopPropagation();
           if (e.code === 'Enter') {
@@ -1407,6 +1411,13 @@ window.StreetGrudge = window.StreetGrudge || {};
           reason,
           durationSec: this.sideEngine ? this.sideEngine.roundTime : 0
         });
+        if (this.activeDraft && this.activeDraft.bansByActor) {
+          this.lastBanMetaSummary = SG.Booth.recordBanMetaResult(
+            SEC.getSafeStorage(),
+            this.activeDraft.bansByActor,
+            winnerNum
+          );
+        }
         this.matchTelemetry = null;
       }
 
@@ -2485,6 +2496,9 @@ window.StreetGrudge = window.StreetGrudge || {};
     launchBoothMatch() {
       const resolved = this.draftSession ? this.draftSession.resolved : null;
       this.boothMatchSeed = this.draftSession ? this.draftSession.seed : (this.boothSeed || 'booth');
+      this.boothScoreSaved = false;
+      this.lastBanMetaSummary = null;
+      this.lastTelemetrySummary = null;
       this.draftSession = null;
       this.activeDraft = resolved;
       const draftModal = document.getElementById('draftModal');
@@ -2534,7 +2548,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       const kingBadge = document.getElementById('boothKingBadge');
       const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
       const nextStreak = winnerNum > 0
-        ? (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak + 1 : 1)
+        ? (this.boothScoreSaved
+          ? (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak : 1)
+          : (this.boothState.kingPlayer === winnerNum ? this.boothState.kingStreak + 1 : 1))
         : this.boothState.kingStreak;
       if (kingBadge) {
         kingBadge.textContent = winnerNum > 0
@@ -2545,9 +2561,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (saveRow) saveRow.classList.toggle('hidden', winnerNum === 0 || this.boothScoreSaved);
       const input = document.getElementById('boothInitialsInput');
       if (input && winnerNum > 0 && !this.boothScoreSaved) {
+        const winnerFighter = winnerNum === 1 ? this.sideEngine.p1 : this.sideEngine.p2;
         input.value = this.boothState.kingInitials && this.boothState.kingPlayer === winnerNum
           ? this.boothState.kingInitials
-          : `P${winnerNum}`;
+          : SG.Booth.sanitizeInitials(winnerFighter ? winnerFighter.short : '', `P${winnerNum}`);
       }
       const day = SG.Booth.normalizeDateKey();
       this.renderLeaderboardRows(
@@ -2558,6 +2575,62 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (telEl && this.lastTelemetrySummary) {
         const s = this.lastTelemetrySummary;
         telEl.textContent = `TEL • ${s.durationSec}s • HITS:${s.hits} • PARRY:${s.parries} • SPEC:${s.specials} • BAN-TRY:${s.bannedAttempts}`;
+      }
+      this.renderBoothVictoryPreview(outcome, nextStreak);
+    }
+
+    renderBoothVictoryPreview(outcome, streak) {
+      if (this.mode !== 'booth' || !SG.Booth || !this.sideEngine) return null;
+      const canvas = document.getElementById('boothVictoryCanvas');
+      if (!canvas) return null;
+      const winnerNum = outcome === 'p1_win' ? 1 : (outcome === 'p2_win' ? 2 : 0);
+      const winnerFighter = winnerNum === 1 ? this.sideEngine.p1 : this.sideEngine.p2;
+      const fallbackInitials = winnerNum > 0 && winnerFighter ? winnerFighter.short : 'DRW';
+      const initialsInput = document.getElementById('boothInitialsInput');
+      const initials = winnerNum > 0
+        ? SG.Booth.sanitizeInitials(initialsInput ? initialsInput.value : '', fallbackInitials)
+        : 'DRW';
+      const bans = this.activeDraft && Array.isArray(this.activeDraft.allBanned)
+        ? this.activeDraft.allBanned.slice(0, 2)
+        : [];
+      const storage = SEC.getSafeStorage();
+      const meta = SG.Booth.readBanMeta(storage);
+      const cardBans = bans.map((id) => ({ id, metaPercent: SG.Booth.getBanMetaPercent(meta, id) }));
+      const durationSec = this.lastTelemetrySummary ? this.lastTelemetrySummary.durationSec : 0;
+      const reason = this.lastTelemetrySummary ? this.lastTelemetrySummary.reason : 'ko';
+      const summary = SG.Booth.createBoothVictorySummary({
+        winnerPlayerNum: winnerNum,
+        durationSec,
+        reason,
+        bans
+      });
+      const pageUrl = typeof window !== 'undefined' && window.location && typeof window.location.href === 'string'
+        ? window.location.href.split(/[?#]/, 1)[0]
+        : '';
+      const replayUrl = SG.Booth.createBoothReplayUrl(this.boothMatchSeed || 'booth', pageUrl);
+      return SG.Booth.renderBoothVictoryCard(canvas, {
+        winnerInitials: initials,
+        streak,
+        score: this.score,
+        bans: cardBans,
+        summary,
+        replayUrl
+      });
+    }
+
+    downloadBoothVictoryCard() {
+      if (this.mode !== 'booth') return false;
+      const canvas = document.getElementById('boothVictoryCanvas');
+      if (!canvas || typeof canvas.toDataURL !== 'function') return false;
+      try {
+        const link = document.createElement('a');
+        link.href = canvas.toDataURL('image/png');
+        const input = document.getElementById('boothInitialsInput');
+        link.download = `street-grudge-${SG.Booth.sanitizeInitials(input ? input.value : '', 'DRW')}-victory.png`;
+        link.click();
+        return true;
+      } catch (_) {
+        return false;
       }
     }
 
