@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NinapP58VH9EgCQdbafEgZU/QbFqySNeaY3i8HnRtH4='; style-src 'self' 'sha256-GX3iaq8niERgc7qZwEITv9hIsBLJwaF1X5/UaGZLsFs='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rYF7QwPbbjCLI0SJKB/NjzNdOHgj5xE+L7zVjbmJlZs='; style-src 'self' 'sha256-s8QGNFpAnJHRTcaJL1nEECUqhC4IehMuT5K3Vmbibo8='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Split-Screen Street Fighter & Open-World</title>
   <style>
 /* =========================================================================
@@ -1283,6 +1283,8 @@ body.booth-active .ko-badge {
 
 body.booth-active .ko-badge-title {
   color: #0f172a;
+  font-size: 22px;
+  letter-spacing: 0.08em;
   text-shadow: none;
 }
 
@@ -1383,7 +1385,7 @@ body.booth-active #btnDraftLock {
 
   <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
     <div class="boot-card comic-border">
-      <img class="boot-emblem" src="assets/fighter_zeynep.png" alt="" />
+      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=4" alt="" />
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
@@ -2812,23 +2814,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png',
-    ryo: 'assets/fighter_kerem.png',
-    demir: 'assets/fighter_demir.png',
-    brutus: 'assets/fighter_demir.png',
-    zeynep: 'assets/fighter_zeynep.png',
-    chun: 'assets/fighter_zeynep.png',
-    kadir: 'assets/fighter_kadir.png',
-    kenji: 'assets/fighter_kadir.png',
-    dorado: 'assets/fighter_kadir.png',
-    selin: 'assets/fighter_selin.png',
-    bison: 'assets/fighter_selin.png',
-    boss_tarik: 'assets/fighter_tarik.png'
+    kerem: 'assets/fighter_kerem.png?v=4',
+    ryo: 'assets/fighter_kerem.png?v=4',
+    demir: 'assets/fighter_demir.png?v=4',
+    brutus: 'assets/fighter_demir.png?v=4',
+    zeynep: 'assets/fighter_zeynep.png?v=4',
+    chun: 'assets/fighter_zeynep.png?v=4',
+    kadir: 'assets/fighter_kadir.png?v=4',
+    kenji: 'assets/fighter_kadir.png?v=4',
+    dorado: 'assets/fighter_kadir.png?v=4',
+    selin: 'assets/fighter_selin.png?v=4',
+    bison: 'assets/fighter_selin.png?v=4',
+    boss_tarik: 'assets/fighter_tarik.png?v=4'
   });
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=4';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -2843,9 +2845,9 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg',
-    1: 'assets/stage_street.jpg',
-    2: 'assets/stage_skybridge.jpg'
+    0: 'assets/stage_subway.jpg?v=4',
+    1: 'assets/stage_street.jpg?v=4',
+    2: 'assets/stage_skybridge.jpg?v=4'
   });
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
@@ -2864,9 +2866,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png',
-    trash: 'assets/prop_trash.png',
-    espresso: 'assets/prop_espresso.png'
+    hydrant: 'assets/prop_hydrant.png?v=4',
+    trash: 'assets/prop_trash.png?v=4',
+    espresso: 'assets/prop_espresso.png?v=4'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -7000,7 +7002,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     renderSideViewport(ctx, vx, vy, vw, vh, camX, floor, keyHint = '[W]') {
       const sx = (Math.random() - 0.5) * this.shake;
       const sy = (Math.random() - 0.5) * this.shake;
-      const groundScreenY = vy + Math.floor(vh * (this.boothMode ? 0.85 : 0.81)) + sy;
+      const groundScreenY = vy + Math.floor(vh * 0.85) + sy;
 
       ctx.save();
       const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(floor) : null;
@@ -7492,14 +7494,14 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         ctx.scale(f.facing, 1);
 
-        // Rage Flame Aura when Grudge >= 70% (hidden in Booth mode for cleaner art)
+        // Rage Flame Aura when Grudge >= 70% (grounded under-feet floor ring; hidden in Booth mode for cleaner art)
         if (!this.boothMode && f.grudge >= 70) {
           const pulse = 1 + Math.sin(performance.now() * 0.016) * 0.08;
           ctx.save();
           ctx.strokeStyle = f.playerNum === 2 ? 'rgba(56,189,248,0.78)' : 'rgba(239,68,68,0.78)';
-          ctx.lineWidth = 4;
+          ctx.lineWidth = 3.5;
           ctx.beginPath();
-          ctx.ellipse(0, -48 * crouchScaleY, 38 * pulse, 52 * crouchScaleY * pulse, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 2, 42 * pulse, 9 * pulse, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
@@ -7976,7 +7978,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=4';
         portrait.alt = f.short;
 
         const nameEl = document.createElement('div');
