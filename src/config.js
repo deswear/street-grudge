@@ -102,23 +102,23 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.PLAYABLE_ROSTER = [
     {
       id: 'kerem',
-      name: 'KEREM "HADOU-KAHVE"',
+      name: 'KEREM "VOLT RUNNER"',
       short: 'KEREM',
-      roleTr: 'Dengeli Karateci • Ateş Topu',
-      roleEn: 'Balanced Karateka • Fireball',
-      giColor: '#f8fafc',
-      trimColor: '#111111',
+      roleTr: 'Dengeli Dövüşçü • Volt Dalgası',
+      roleEn: 'Balanced Brawler • Volt Pulse',
+      giColor: '#38bdf8',
+      trimColor: '#0f172a',
       skinColor: '#f5cfa0',
-      hairColor: '#271c15',
-      bandanaColor: '#ef4444',
+      hairColor: '#1e293b',
+      bandanaColor: '#38bdf8',
       r: 20,
       maxHp: 125,
       speed: 260,
       powerMult: 1.0,
       specialKind: 'fireball',
-      specialNameTr: 'KİN HADOU-DALGASI!!',
-      specialNameEn: 'PETTY HADOU-BLAST!!',
-      specialColor: '#f97316'
+      specialNameTr: 'VOLT DALGASI!!',
+      specialNameEn: 'VOLT PULSE!!',
+      specialColor: '#38bdf8'
     },
     {
       id: 'demir',
@@ -238,7 +238,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       maxHp: 115,
       speed: 196,
       specialKind: 'fireball',
-      specialName: 'COFFEE HADOUKEN!',
+      specialName: 'ESPRESSO SURGE!',
       specialColor: '#38bdf8',
       taunts: ['MY TRAIN WAS DELAYED!', 'TORN GI, FULL FURY!', 'DON\'T TOUCH MY BRIEFCASE!']
     },

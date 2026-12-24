@@ -1259,6 +1259,7 @@ body.booth-active .ko-badge {
 
 body.booth-active .ko-badge-title {
   color: #0f172a;
+  text-shadow: none;
 }
 
 body.booth-active .ko-badge-clock {

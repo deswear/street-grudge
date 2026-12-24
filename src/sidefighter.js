@@ -144,9 +144,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         hairColor: tpl.hairColor || '#1c1917',
         bandanaColor: tpl.bandanaColor || '#ef4444',
         specialKind: tpl.specialKind || 'fireball',
-        specialName: tpl.specialNameTr && SG.currentLang === 'tr' ? tpl.specialNameTr : (tpl.specialNameEn || tpl.specialName || 'HADOUKEN!'),
+        specialName: tpl.specialNameTr && SG.currentLang === 'tr' ? tpl.specialNameTr : (tpl.specialNameEn || tpl.specialName || 'VOLT PULSE!'),
         specialColor: tpl.specialColor || '#f97316',
-        taunts: tpl.taunts || ['NEREDESİN?!', 'BURAYA GEL!', 'HADOUKEN!!'],
+        taunts: tpl.taunts || ['NEREDESİN?!', 'BURAYA GEL!', 'VOLT PULSE!!'],
 
         grudge: 100,
         superMeter: 0,
@@ -176,6 +176,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         invulnTimer: 0,
         floorSwitchCd: 0,
         walkCycle: 0,
+        landSquash: 0,
+        lastStepBeat: 0,
 
         speech: '',
         speechTimer: 0,
@@ -613,7 +615,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (heavy) {
           this.game.sfx.hitHeavy();
           this.shake = 12;
-          this.game.hitstop = 0.06;
+          this.game.hitstop = 0.065;
           const words = ['WHAM!!', 'KRAK!!', 'SMASH!!', 'POW!!'];
           this.spawnPopup(defender.x, defender.y - 92, words[Math.floor(Math.random() * words.length)], '#ffe135', 1.3, defender.floor);
         } else {
@@ -652,7 +654,8 @@ window.StreetGrudge = window.StreetGrudge || {};
           }
           return;
         }
-        this.game.hitstop = 0.18;
+        this.game.hitstop = 0.14;
+        this.game.koSlowMoTimer = 0.40;
         this.shake = 18;
         this.game.screenFlash = 0.45;
         this.game.flashColor = null;
@@ -853,6 +856,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       f.caffeineTimer = Math.max(0, f.caffeineTimer - dt);
       f.geyserCd = Math.max(0, (f.geyserCd || 0) - dt);
       f.parryWindow = Math.max(0, f.parryWindow - dt);
+      f.landSquash = Math.max(0, (f.landSquash || 0) - dt * 0.9);
 
       if (f.playerNum === 1 && this.game.comboTimer > 0) {
         this.game.comboTimer -= dt;
@@ -1065,11 +1069,17 @@ window.StreetGrudge = window.StreetGrudge || {};
       f.x = Math.max(60, Math.min(STAGE_W - 60, f.x));
 
       if (f.y < 0 || f.vy !== 0) {
+        const wasAirborne = f.y < -4;
         f.y += f.vy * dt;
         f.vy += GRAVITY * dt;
         if (f.y >= 0) {
           f.y = 0;
           f.vy = 0;
+          if (wasAirborne) {
+            f.landSquash = 0.14;
+            this.spawnParticles(f.x - 12, -2, '#cbd5e1', 4, f.floor);
+            this.spawnParticles(f.x + 12, -2, '#cbd5e1', 4, f.floor);
+          }
         }
       }
     }
@@ -1205,7 +1215,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     renderSideViewport(ctx, vx, vy, vw, vh, camX, floor, keyHint = '[W]') {
       const sx = (Math.random() - 0.5) * this.shake;
       const sy = (Math.random() - 0.5) * this.shake;
-      const groundScreenY = vy + Math.floor(vh * 0.77) + sy;
+      const groundScreenY = vy + Math.floor(vh * (this.boothMode ? 0.85 : 0.81)) + sy;
 
       ctx.save();
       const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(floor) : null;
@@ -1634,28 +1644,59 @@ window.StreetGrudge = window.StreetGrudge || {};
       const fy = groundY + f.y;
       ctx.save();
 
-      // Ground shadow
-      const shadowScale = Math.max(0.45, 1 + f.y / 280);
-      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      // Grounded dual-contact shadow directly under boots
+      const shadowScale = Math.max(0.42, 1 + f.y / 300);
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath();
-      ctx.ellipse(sx, groundY + 4, 26 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, groundY + 3, 44 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.52)';
+      ctx.beginPath();
+      ctx.ellipse(sx, groundY + 1, 34 * shadowScale, 7.5 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.translate(sx, fy);
 
-      // Painted cel-shaded arcade sprite (with smooth animation FX & procedural fallback)
+      // Painted cel-shaded arcade sprite (soles pinned to groundY — zero floating!)
       const sfSprite = (typeof SG.getFighterSprite === 'function') ? SG.getFighterSprite(f.id) : null;
       if (sfSprite) {
         const hitWhite = f.flashTimer > 0;
         const crouchScaleY = f.crouching ? 0.74 : 1.0;
-        const bob = (Math.abs(f.vx || 0) > 12 && !f.crouching && f.y >= -1) ? Math.abs(Math.sin(f.walkCycle)) * 6 : Math.sin(performance.now() * 0.005 + (f.playerNum || 1)) * 2;
+        const grounded = f.y >= -1;
+        const moving = Math.abs(f.vx || 0) > 12 && grounded && !f.crouching;
+        const tSec = performance.now() * 0.001;
+        const breath = grounded && !moving ? Math.sin(tSec * 4.2 + (f.playerNum || 1) * 1.4) : 0;
+        const stepWave = moving ? Math.sin(f.walkCycle) : 0;
+        const stepAbs = Math.abs(stepWave);
+        const landSq = f.landSquash || 0;
+        const soleScaleY = (crouchScaleY) * (1 - landSq) * (moving ? (1 - stepAbs * 0.055) : (1 + breath * 0.022));
+        const soleScaleX = (1 + landSq * 0.9) * (moving ? (1 + stepAbs * 0.03) : (1 - breath * 0.014));
+        const strideSkew = moving ? (stepWave * 0.08 + Math.sign(f.vx * f.facing) * 0.04) : (f.attackTimer > 0 ? 0.09 : 0);
         const lungeX = (f.attackTimer > 0 && f.attackType !== 'block') ? 14 : 0;
-        const tilt = f.crouching ? 0.04 : (f.attackTimer > 0 ? 0.11 : (Math.abs(f.vx || 0) > 20 ? 0.05 : 0));
+
+        // Spawn subtle footstep dust on grounded walk beats
+        if (moving) {
+          const beat = Math.floor(f.walkCycle / Math.PI);
+          if (beat !== f.lastStepBeat) {
+            f.lastStepBeat = beat;
+            this.particles.push({
+              x: f.x - f.facing * 14,
+              y: -2,
+              vx: -f.facing * (28 + Math.random() * 24),
+              vy: -18 - Math.random() * 22,
+              color: '#e2e8f0',
+              size: 3.5 + Math.random() * 2,
+              floor: f.floor,
+              life: 0.24,
+              maxLife: 0.24
+            });
+          }
+        }
 
         // KO flat on floor
         if (f.ko) {
           ctx.save();
-          ctx.translate(-34, -20);
+          ctx.translate(-34, -18);
           ctx.rotate(-Math.PI / 2);
           ctx.globalAlpha = 0.88;
           ctx.drawImage(sfSprite, -48, -96, 96, 102);
@@ -1678,18 +1719,18 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.restore();
         }
 
-        const sw = f.isBoss ? 114 : 102;
-        const sh = f.isBoss ? 120 : 108;
+        const sw = f.isBoss ? 118 : 106;
+        const sh = f.isBoss ? 124 : 112;
         ctx.save();
-        ctx.translate(lungeX, -bob);
-        ctx.rotate(tilt);
-        ctx.scale(1, crouchScaleY);
+        ctx.translate(lungeX, 0);
+        // Sole-pivoted transform: feet remain planted firmly at y = 0
+        ctx.transform(soleScaleX, 0, strideSkew, soleScaleY, 0, 0);
         if (hitWhite) ctx.globalAlpha = 0.72;
-        ctx.drawImage(sfSprite, -sw / 2, -sh + 6, sw, sh);
+        ctx.drawImage(sfSprite, -sw / 2, -sh + 2, sw, sh);
         if (hitWhite) {
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = 0.45;
-          ctx.drawImage(sfSprite, -sw / 2, -sh + 6, sw, sh);
+          ctx.drawImage(sfSprite, -sw / 2, -sh + 2, sw, sh);
         }
         ctx.restore();
 
@@ -1739,8 +1780,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
         ctx.restore();
 
-        // Speech bubble (unflipped!)
-        if (f.speechTimer > 0 && f.speech) {
+        // Speech bubble (unflipped, hidden in Booth mode!)
+        if (!this.boothMode && f.speechTimer > 0 && f.speech) {
           ctx.font = 'bold 12px "Trebuchet MS", sans-serif';
           const tw = ctx.measureText(f.speech).width;
           const bw = tw + 18, bh = 24;
