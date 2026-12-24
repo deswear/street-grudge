@@ -545,16 +545,11 @@ test('Booth P2 runs drop-in AI until a P2 key is pressed and jumps instead of sw
   for (let i = 0; i < 72; i++) engine.update(0.05);
   assert.equal(engine.p2HumanJoined, false, 'expected idle P2 to return to AI autopilot');
 
-  // Standing directly on a floor connector in Booth mode must jump instead of switching floors
-  const connector = engine.connectors.find((c) => c.from === 1 || c.to === 1);
-  assert.ok(connector, 'expected at least one floor-1 connector');
-  engine.p1.floor = 1;
-  engine.p1.x = connector.x;
+  // Single-arena model: zero mid-street connectors; tryUseConnectorOrJump always jumps cleanly
+  assert.equal(engine.connectors.length, 0, 'expected zero connectors in dedicated 1440px arena');
   engine.p1.y = 0;
   engine.p1.vy = 0;
-  engine.p1.floorSwitchCd = 0;
   engine.tryUseConnectorOrJump(engine.p1);
-  assert.equal(engine.p1.floor, 1);
   assert.ok(engine.p1.vy < 0, `expected jump impulse vy < 0, got ${engine.p1.vy}`);
 });
 
@@ -729,29 +724,39 @@ test('SideFighterEngine.computeRigPose drives 3-phase punch windup, active snap 
   assert.ok(upper.punchAngle < -0.5, `expected upward uppercut angle < -0.5, got ${upper.punchAngle}`);
 });
 
-test('Multi-floor connectors draw side-entry Metro and steel Fire-Escape stairs with zero prop overlap', () => {
-  const { engine } = createSideEngineHarness();
-  engine.buildStage();
-  const src = fs.readFileSync(path.join(ROOT, 'src', 'sidefighter.js'), 'utf8');
-  assert.match(src, /if \(!this\.boothMode\)\s*\{\s*const showPrompt = !this\.merged \|\| Math\.abs\(this\.p1\.x - this\.p2\.x\) > 420;/);
-  assert.match(src, /ctx\.fillText\('M', postX, signY \+ 0\.5\)/);
-  assert.match(src, /ctx\.fillText\('▲ 2', cx, midY - 15\.5\)/);
-  assert.match(src, /ctx\.fillText\('▼ 1', cx, baseY - 50\.5\)/);
-  assert.match(src, /ROOF STAIRS/);
-  assert.doesNotMatch(src, /ELEVATOR/);
+test('Dedicated 1440px unmirrored arenas eliminate stairs, clamp walls, and trigger corner Wall-Bounce', () => {
+  const { engine, events } = createSideEngineHarness();
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 112, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 118, speed: 250 };
+  engine.start(false, zeynep, selin, { stageFloor: 0 });
 
-  // Guarantee zero Floor-1 hydrant/trash prop overlaps any Floor-1 connector
-  const f1Connectors = engine.connectors.filter((c) => c.from === 1 || c.to === 1);
-  const f1StreetProps = engine.props.filter((p) => p.floor === 1 && (p.type === 'hydrant' || p.type === 'trash'));
-  assert.ok(f1Connectors.length >= 8);
-  assert.ok(f1StreetProps.length >= 4);
-  for (const pr of f1StreetProps) {
-    for (const c of f1Connectors) {
-      assert.ok(
-        Math.abs(pr.x - c.x) >= 105,
-        `Floor-1 prop ${pr.type} at x=${pr.x} overlaps connector ${c.kind} at x=${c.x}`
-      );
-    }
+  assert.equal(engine.connectors.length, 0);
+  assert.equal(engine.props.length, 0, 'Subway arena should have zero street props');
+  assert.equal(engine.p1.floor, 0);
+  assert.equal(engine.p2.floor, 0);
+
+  // Wall clamp + Corner Wall-Bounce on heavy hitstun knockback
+  engine.p1.x = 70;
+  engine.p1.vx = -420;
+  engine.p1.hitstun = 0.25;
+  engine.applyPhysics(engine.p1, 0.016);
+  assert.equal(engine.p1.x, 72);
+  assert.ok(engine.p1.vx > 0, `expected wall bounce to reverse vx > 0, got ${engine.p1.vx}`);
+  assert.ok(engine.p1.vy < 0, `expected wall bounce vertical pop vy < 0, got ${engine.p1.vy}`);
+  assert.ok(events.popups.includes('WALL BOUNCE!'));
+
+  // Zero odd-tile mirroring, uses drawArenaStage
+  const src = fs.readFileSync(path.join(ROOT, 'src', 'sidefighter.js'), 'utf8');
+  assert.match(src, /drawArenaStage\(/);
+  assert.doesNotMatch(src, /ctx\.scale\(-1,\s*1\)/);
+
+  // SG.ARENAS exposes all 3 clean arenas with diacritic-free EN labels
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'src', 'config.js'), 'utf8'), sandbox);
+  const arenas = sandbox.window.StreetGrudge.ARENAS;
+  assert.deepEqual([...arenas].map((a) => a.id), ['street', 'subway', 'skybridge']);
+  for (const a of arenas) {
+    assert.doesNotMatch(a.labelEn, /[şğıİçöüŞĞÇÖÜ]/);
   }
 });
 

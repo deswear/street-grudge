@@ -90,10 +90,10 @@ canvas#gameCanvas {
 
 .hud-top-wrap {
   width: 100%;
-  max-width: 1060px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 10px 14px 18px;
-  background: linear-gradient(180deg, rgba(8, 12, 22, 0.84) 0%, rgba(8, 12, 22, 0.42) 72%, rgba(8, 12, 22, 0) 100%);
+  padding: 6px 14px 4px;
+  background: transparent;
 }
 
 #hud .comic-border,
@@ -161,8 +161,8 @@ canvas#gameCanvas {
 
 .bar-track {
   position: relative;
-  height: 24px;
-  background: #991b1b;
+  height: 20px;
+  background: rgba(15, 23, 42, 0.85);
   overflow: hidden;
 }
 .bar-track.rival-bg { background: #3f1d2e; }
@@ -222,8 +222,8 @@ canvas#gameCanvas {
 .grudge-track {
   position: relative;
   flex: 1;
-  height: 17px;
-  background: #1f2937;
+  height: 13px;
+  background: rgba(15, 23, 42, 0.85);
   overflow: hidden;
 }
 .grudge-fill {
@@ -542,9 +542,44 @@ canvas#gameCanvas {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.58), 5px 5px 0 #111111;
   animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.arena-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.arena-bar .pick-label {
+  margin-top: 0;
+  font-size: 10.5px;
+}
+.arena-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.arena-pill {
+  padding: 3px 10px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 5px;
+  font-size: 10px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+.arena-pill:hover {
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #f8fafc;
+}
+.arena-pill.arena-active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
 #startModal .modal-card,
 #bootSplash .boot-card {
-  padding: 12px 18px;
+  padding: 10px 18px;
   background: rgba(11, 18, 32, 0.94);
   color: #f8fafc;
   backdrop-filter: blur(12px);
@@ -562,9 +597,9 @@ canvas#gameCanvas {
 #startModal .mode-hero-row .mode-booth { padding: 8px 12px; font-size: 13px; }
 #startModal .more-modes-toggle { margin-top: 6px; padding: 4px 8px; }
 #startModal .pick-label { margin-top: 7px; }
-#startModal .fighter-portrait { width: 54px; height: 58px; }
-#startModal .cards-grid { margin-top: 8px; gap: 8px; }
-#startModal .info-card { padding: 7px 8px; font-size: 11px; }
+#startModal .fighter-portrait { width: 48px; height: 52px; }
+#startModal .cards-grid { margin-top: 6px; gap: 6px; }
+#startModal .info-card { padding: 6px 8px; font-size: 10.5px; }
 #startModal .info-card h3 { font-size: 12.5px; margin-bottom: 2px; }
 #startModal .start-controls-box { margin-top: 8px; padding: 6px 8px; gap: 4px 10px; font-size: 10.5px; }
 #startModal .cta-row { margin-top: 8px; padding-top: 8px; }

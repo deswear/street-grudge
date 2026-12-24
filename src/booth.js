@@ -57,8 +57,8 @@
     };
   }
 
-  function getBoothSpawnPositions(seed, stageWidth = 5000) {
-    const width = clampNumber(stageWidth, 5000, 1000, 50000);
+  function getBoothSpawnPositions(seed, stageWidth = 1440) {
+    const width = clampNumber(stageWidth, 1440, 1000, 50000);
     const spread = 160 + Math.floor(createSeededRandom(seed)() * 10);
     const center = width / 2;
     return { p1X: center - spread, p2X: center + spread, floor: 1 };
