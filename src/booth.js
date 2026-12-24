@@ -29,7 +29,7 @@
     Object.freeze({ id: 'super', labelTr: 'Ultra Süper', labelEn: 'Ultra Super', hintTr: '%100 Ultra bitiriciyi kilitler', hintEn: 'Locks 100% Ultra finisher' }),
     Object.freeze({ id: 'parry', labelTr: 'Kusursuz Parry', labelEn: 'Perfect Parry', hintTr: '0.22sn karşı sersemletme yok', hintEn: 'No 0.22s counter-stun' }),
     Object.freeze({ id: 'dash', labelTr: 'Atılım (Dash)', labelEn: 'Quick Dash', hintTr: 'Ani atılımı kaldırır', hintEn: 'Removes burst gap-close' }),
-    Object.freeze({ id: 'hydrant', labelTr: 'Yangın Musluğu', labelEn: 'Hydrant Geyser', hintTr: 'Su fışkırmasını kilitler', hintEn: 'Disables water air-juggle' })
+    Object.freeze({ id: 'hydrant', labelTr: 'Arena Tehlikesi', labelEn: 'Stage Hazard', hintTr: 'Su / Metro / Hava akımını kilitler', hintEn: 'Locks Geyser / Express / Draft' })
   ]);
 
   const VALID_BAN_IDS = new Set(BAN_POOL.map((item) => item.id));
@@ -479,6 +479,12 @@
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   }
 
+  function formatBanTag(banId) {
+    const clean = String(banId || '').trim().toLowerCase();
+    if (clean === 'hydrant') return 'STAGE HAZARD';
+    return clean.toUpperCase();
+  }
+
   function createBoothVictorySummary({
     winnerPlayerNum = 0,
     durationSec = 0,
@@ -493,7 +499,7 @@
     const firstBan = Array.isArray(bans)
       ? bans.find((ban) => VALID_BAN_IDS.has(String(ban).toLowerCase()))
       : null;
-    if (firstBan) return `K.O. with NO ${String(firstBan).toUpperCase()} in ${seconds.toFixed(1)}s`;
+    if (firstBan) return `K.O. with NO ${formatBanTag(firstBan)} in ${seconds.toFixed(1)}s`;
     return `P${winnerPlayerNum} settled the grudge in ${seconds.toFixed(1)}s`;
   }
 
@@ -794,12 +800,42 @@
       const sampleSuffix = ban && typeof ban === 'object' && Number.isFinite(ban.matches) && ban.matches > 0
         ? ` (n=${Math.trunc(ban.matches)})`
         : '';
-      ctx.fillText(`NO ${String(id).toUpperCase()}  •  ${percent} META${sampleSuffix}`, 36, 314 + index * 24, 420);
+      ctx.fillText(`NO ${formatBanTag(id)}  •  ${percent} META${sampleSuffix}`, 36, 314 + index * 24, 420);
     });
+    const rawGrudge = typeof card.grudgeLine === 'string' ? card.grudgeLine.trim() : '';
+    const cleanGrudge = rawGrudge ? rawGrudge.slice(0, 56) : '';
+    if (cleanGrudge) {
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 15px "Courier New", monospace';
+      ctx.fillText(`RECEIPT: "${cleanGrudge}"`, 36, 386, 430);
+    }
     ctx.fillStyle = '#93c5fd';
     ctx.font = 'bold 16px "Courier New", monospace';
     const summary = String(card.summary || 'The grudge is settled.').slice(0, 120);
-    ctx.fillText(summary, 36, 412, 430);
+    ctx.fillText(summary, 36, 414, 430);
+
+    const approved = typeof card.approved === 'boolean' ? card.approved : initials !== 'DRW';
+    if (approved) {
+      const canTransform = typeof ctx.save === 'function'
+        && typeof ctx.translate === 'function'
+        && typeof ctx.rotate === 'function';
+      if (canTransform) {
+        ctx.save();
+        ctx.translate(width - 146, 102);
+        ctx.rotate(-0.22);
+      }
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(canTransform ? -76 : (width - 222), canTransform ? -24 : 78, 152, 46);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(canTransform ? -70 : (width - 216), canTransform ? -18 : 84, 140, 34);
+      ctx.fillStyle = '#ef4444';
+      ctx.font = '900 24px Impact, "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('APPROVED', canTransform ? 0 : (width - 146), canTransform ? 9 : 111, 134);
+      ctx.textAlign = 'left';
+      if (canTransform && typeof ctx.restore === 'function') ctx.restore();
+    }
 
     const replayUrl = String(card.replayUrl || '?mode=booth&lang=en&seed=booth');
     const matrix = generateQrMatrix(replayUrl);
@@ -856,6 +892,7 @@
     writeBanMeta,
     recordBanMetaResult,
     getBanMetaPercent,
+    formatBanTag,
     createBoothVictorySummary,
     createBoothReplayUrl,
     generateQrMatrix,

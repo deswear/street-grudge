@@ -65,6 +65,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.roundTransitionTimer = 0;
       this.pendingRoundWinner = 0;
       this.roundRotation = [1, 0, 2];
+      this.receiptFreezeTimer = 0;
+      this.receiptCard = null;
+      this.receiptCardTimer = 0;
+      this.stageHazard = null;
+      this.storyCard = null;
+      this.storyCardTimer = 0;
+      this.receiptsLanded = 0;
     }
 
     start(is2P, p1Template, p2Template, options = {}) {
@@ -101,6 +108,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.roundNumber = 1;
       this.roundTransitionTimer = 0;
       this.pendingRoundWinner = 0;
+      this.receiptFreezeTimer = 0;
+      this.receiptCard = null;
+      this.receiptCardTimer = 0;
+      this.stageHazard = null;
+      this.storyCard = null;
+      this.storyCardTimer = 0;
+      this.receiptsLanded = 0;
       this.roundRotation = [
         arenaFloor,
         arenaFloor === 1 ? 0 : (arenaFloor === 0 ? 2 : 1),
@@ -130,6 +144,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.camZoom = 1.0;
 
       this.buildStage();
+      if (!this.attractMode) this.showStoryActCard(this.arenaFloor);
 
       if (!boothMode && !this.merged) {
         const floorNames = this.getFloorNames();
@@ -197,6 +212,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         superMeter: 0,
         caffeineTimer: 0,
         geyserCd: 0,
+        receiptsCd: 0,
         ko: false,
         crouching: false,
         blocking: false,
@@ -405,6 +421,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
       f.attackHit = false;
       f.propHit = false;
+      if (f.isPlayer && this.storyCardTimer > 0.25) {
+        this.storyCardTimer = 0.25;
+      }
       this.game.sfx.punchSwing();
     }
 
@@ -455,6 +474,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.isBannedFor(f, 'special')) {
         this.recordTel('banned_attempt');
         this.spawnPopup(f.x, f.y - 196, 'SPECIAL BANNED!', '#ef4444', 1.0, f.floor);
+        return;
+      }
+      if (f.grudge >= 100 && (f.receiptsCd || 0) <= 0) {
+        this.triggerReceipts(f);
         return;
       }
       if (f.isPlayer && f.grudge < 25) {
@@ -617,6 +640,130 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
+    showStoryActCard(floor) {
+      if (typeof SG.getStoryAct !== 'function') return;
+      this.storyCard = SG.getStoryAct(floor);
+      this.storyCardTimer = 2.4;
+    }
+
+    triggerReceipts(f) {
+      if (!f || f.ko) return;
+      const opp = f === this.p1 ? this.p2 : this.p1;
+      f.grudge = 25;
+      f.rageBreakTimer = 0;
+      f.receiptsCd = 4.5;
+      f.specialCd = 2.1;
+      f.invulnTimer = 0.42;
+      f.attackType = 'receipts';
+      f.attackDuration = 0.44;
+      f.attackTimer = 0.44;
+      f.attackHit = false;
+      f.propHit = false;
+      if (this.storyCardTimer > 0.25) this.storyCardTimer = 0.25;
+      this.recordTel('special');
+
+      this.receiptFreezeTimer = 0.35;
+      this.receiptCardTimer = 1.65;
+      this.shake = Math.max(this.shake, 14);
+      this.game.screenFlash = Math.max(this.game.screenFlash || 0, 0.25);
+      this.game.flashColor = 'rgba(239, 68, 68, ';
+
+      const quote = (this.game && this.game.grudgeReason)
+        ? this.game.grudgeReason
+        : '2019: BORROWED CHARGER. NEVER RETURNED.';
+      const hazardBanned = this.isBannedFor(f, 'hydrant');
+      const speaker = (typeof SG.getFighterDisplayName === 'function')
+        ? SG.getFighterDisplayName(f, true)
+        : (f.shortEn || f.short || 'P1');
+      this.receiptCard = { speaker, quote, floor: f.floor, hazardBanned };
+
+      if (this.game && this.game.sfx) {
+        if (typeof this.game.sfx.shockwave === 'function') this.game.sfx.shockwave();
+        if (typeof this.game.sfx.special === 'function') this.game.sfx.special();
+      }
+      this.spawnPopup(f.x, f.y - 212, SG.t('receiptsBanner') || 'RECEIPTS!!', '#ef4444', 1.32, f.floor);
+
+      // Armored Guard-Break strike in front of attacker
+      if (opp && !opp.ko && opp.floor === f.floor) {
+        const dx = opp.x - f.x;
+        if (Math.abs(dx) <= 220 && dx * f.facing >= -40) {
+          if (opp.blocking) {
+            this.spawnPopup(opp.x, opp.y - 208, SG.t('guardBreak') || 'GUARD BREAK!!', '#fde047', 1.18, opp.floor);
+          }
+          opp.blocking = false;
+          opp.parryWindow = 0;
+          this.applyHit(f, opp, 'receipts', 24);
+          this.receiptsLanded += 1;
+        }
+      }
+
+      if (hazardBanned) {
+        this.recordTel('banned_attempt');
+        this.spawnPopup(f.x, f.y - 210, SG.t('hazardOutOfOrder') || 'HAZARD OUT OF ORDER!', '#ef4444', 1.0, f.floor);
+        return;
+      }
+
+      if (f.floor === 1) {
+        // Main Street: GEYSER launch via street hydrants
+        for (const pr of this.props) {
+          if (pr.type === 'hydrant' && pr.floor === 1) {
+            pr.broken = true;
+            pr.sprayTimer = 4.5;
+            this.spawnParticles(pr.x, -26, '#38bdf8', 16, 1);
+          }
+        }
+        if (opp && !opp.ko && opp.floor === 1 && opp.y > -30) {
+          const nearHydrant = this.props.some((pr) => pr.type === 'hydrant' && pr.floor === 1 && Math.abs(opp.x - pr.x) <= 260);
+          const inFront = Math.abs(opp.x - f.x) <= 260 && (opp.x - f.x) * f.facing >= -40;
+          if (nearHydrant || inFront) {
+            opp.vy = -560;
+            opp.knockdown = 0.45;
+            opp.geyserCd = 1.9;
+            if (this.game && this.game.sfx && typeof this.game.sfx.hydrant === 'function') this.game.sfx.hydrant();
+            this.spawnParticles(opp.x, -24, '#38bdf8', 18, 1);
+            this.spawnPopup(opp.x, -110, 'GEYSER LAUNCH!', '#38bdf8', 1.15, 1);
+          }
+        }
+      } else if (f.floor === 0) {
+        // Subway Station: EXPRESS BLAST wind shove behind platform columns
+        this.stageHazard = {
+          kind: 'express',
+          floor: 0,
+          timer: 1.55,
+          maxTimer: 1.55,
+          dir: f.facing,
+          owner: f,
+          hitDone: false
+        };
+      } else if (f.floor === 2) {
+        // Office Skybridge: AIR DRAFT whipping receipts & sticky notes
+        const slips = [];
+        const vw = (this.game && this.game.viewW) || 1280;
+        for (let i = 0; i < 18; i++) {
+          slips.push({
+            x: (f.facing > 0 ? 40 : vw - 40) + (Math.random() - 0.5) * 320,
+            y: 120 + Math.random() * 440,
+            vx: f.facing * (460 + Math.random() * 340),
+            vy: -40 + Math.random() * 80,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 11,
+            w: 14 + Math.random() * 12,
+            h: 18 + Math.random() * 16
+          });
+        }
+        this.stageHazard = {
+          kind: 'draft',
+          floor: 2,
+          timer: 1.75,
+          maxTimer: 1.75,
+          dir: f.facing,
+          owner: f,
+          hitDone: false,
+          slips
+        };
+      }
+    }
+
     checkRageBreak(f) {
       if (!f || f.ko || f.grudge < 100 || (f.rageBreakTimer || 0) > 0) return;
       f.rageBreakTimer = 6.0;
@@ -672,6 +819,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       const nextFloor = this.roundRotation[(this.roundNumber - 1) % this.roundRotation.length];
       this.arenaFloor = nextFloor;
       this.buildStage();
+      this.stageHazard = null;
+      this.receiptFreezeTimer = 0;
+      this.receiptCardTimer = 0;
+      if (!this.attractMode) this.showStoryActCard(nextFloor);
 
       const p1KeepGrudge = lastRoundWinnerNum === 2 ? Math.max(25, this.p1.grudge) : 25;
       const p2KeepGrudge = lastRoundWinnerNum === 1 ? Math.max(25, this.p2.grudge) : 25;
@@ -812,6 +963,52 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (!this.active) return;
       this.shake = Math.max(0, this.shake - dt * 36);
       this.mergeFlash = Math.max(0, this.mergeFlash - dt);
+      this.storyCardTimer = Math.max(0, this.storyCardTimer - dt);
+      this.receiptCardTimer = Math.max(0, this.receiptCardTimer - dt);
+
+      if (this.receiptFreezeTimer > 0) {
+        this.receiptFreezeTimer = Math.max(0, this.receiptFreezeTimer - dt);
+        return;
+      }
+
+      if (this.stageHazard) {
+        const hz = this.stageHazard;
+        hz.timer -= dt;
+        const elapsed = hz.maxTimer - hz.timer;
+        const opp = hz.owner === this.p1 ? this.p2 : this.p1;
+        if (hz.kind === 'express') {
+          if (!hz.hitDone && elapsed >= 0.30) {
+            hz.hitDone = true;
+            this.shake = Math.max(this.shake, 11);
+            if (this.game && this.game.sfx && typeof this.game.sfx.subway === 'function') this.game.sfx.subway();
+            if (opp && !opp.ko && opp.floor === 0) {
+              opp.vx += hz.dir * 480;
+              opp.vy = Math.min(opp.vy, -190);
+              this.applyHit(hz.owner, opp, 'shockwave', 10);
+              this.spawnPopup(opp.x, opp.y - 204, SG.t('expressBlast') || 'EXPRESS BLAST!!', '#facc15', 1.2, 0);
+            }
+          }
+        } else if (hz.kind === 'draft') {
+          if (Array.isArray(hz.slips)) {
+            for (const sl of hz.slips) {
+              sl.x += sl.vx * dt;
+              sl.y += (sl.vy + Math.sin(elapsed * 8 + sl.rot) * 40) * dt;
+              sl.rot += sl.vrot * dt;
+            }
+          }
+          if (!hz.hitDone && elapsed >= 0.25) {
+            hz.hitDone = true;
+            this.shake = Math.max(this.shake, 9);
+            if (opp && !opp.ko && opp.floor === 2) {
+              opp.vx += hz.dir * 430;
+              opp.vy = Math.min(opp.vy, -150);
+              this.applyHit(hz.owner, opp, 'shockwave', 10);
+              this.spawnPopup(opp.x, opp.y - 204, SG.t('airDraft') || 'AIR DRAFT!!', '#f8fafc', 1.18, 2);
+            }
+          }
+        }
+        if (hz.timer <= 0) this.stageHazard = null;
+      }
 
       // Update subway train
       this.subwayTrainX += 760 * dt;
@@ -1028,6 +1225,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       f.floorSwitchCd = Math.max(0, f.floorSwitchCd - dt);
       f.caffeineTimer = Math.max(0, f.caffeineTimer - dt);
       f.geyserCd = Math.max(0, (f.geyserCd || 0) - dt);
+      f.receiptsCd = Math.max(0, (f.receiptsCd || 0) - dt);
       f.parryWindow = Math.max(0, f.parryWindow - dt);
       f.landSquash = Math.max(0, (f.landSquash || 0) - dt * 0.9);
 
@@ -1327,6 +1525,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.fillRect(0, 0, vw, vh);
       }
 
+      this.drawReceiptsSlipOverlay(ctx, vw, vh);
+      this.drawStoryActOverlay(ctx, vw, vh);
+
       // Keep minimap hidden during Booth and merged combat so it never overlaps controls
       const mmCol = (typeof document !== 'undefined' && document.querySelector) ? document.querySelector('.minimap-col') : null;
       if (mmCol) mmCol.classList.toggle('hidden', this.boothMode || this.merged);
@@ -1342,6 +1543,158 @@ window.StreetGrudge = window.StreetGrudge || {};
         const panX = STAGE_W / 2 + Math.sin(nowMs * 0.00022) * 80;
         this.drawArenaStage(ctx, stageImg, 0, 0, vw, vh, panX, 0, 0);
       }
+    }
+
+    drawStageHazardBackdrop(ctx, vx, vy, vw, vh, floor, groundScreenY) {
+      const hz = this.stageHazard;
+      if (!hz || hz.floor !== floor) return;
+      const progress = Math.max(0, Math.min(1, 1 - hz.timer / hz.maxTimer));
+      const alpha = Math.min(1, hz.timer * 3);
+      ctx.save();
+      if (hz.kind === 'express') {
+        // Flashing yellow platform warning stripe + pulsing ceiling fluorescents
+        const pulse = 0.5 + 0.5 * Math.sin(progress * Math.PI * 10);
+        ctx.fillStyle = `rgba(250, 204, 21, ${0.28 + pulse * 0.42})`;
+        ctx.fillRect(vx, groundScreenY - 8, vw, 10);
+        for (let lx = vx + 90; lx < vx + vw; lx += 220) {
+          ctx.fillStyle = `rgba(224, 242, 254, ${0.18 + pulse * 0.28})`;
+          ctx.fillRect(lx, vy + 78, 120, 8);
+        }
+        // Blurred express train headlight streak BEHIND iron platform columns
+        const travel = hz.dir > 0 ? (progress * (vw + 900) - 500) : (vw + 400 - progress * (vw + 900));
+        const streakTop = groundScreenY - 190;
+        const streakH = 150;
+        const grad = ctx.createLinearGradient(vx + travel, 0, vx + travel + 540, 0);
+        grad.addColorStop(0, 'rgba(254, 240, 138, 0)');
+        grad.addColorStop(0.35, `rgba(254, 240, 138, ${0.42 * alpha})`);
+        grad.addColorStop(0.7, `rgba(255, 255, 255, ${0.58 * alpha})`);
+        grad.addColorStop(1, 'rgba(251, 146, 60, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(vx + travel, streakTop, 540, streakH);
+        // Subtle dark semi-transparent vertical iron columns over the light streak
+        ctx.fillStyle = `rgba(15, 23, 42, ${0.58 * alpha})`;
+        for (let cx = vx + 180; cx < vx + vw; cx += 340) {
+          ctx.fillRect(cx - 18, vy + 60, 36, groundScreenY - vy - 50);
+        }
+      } else if (hz.kind === 'draft') {
+        // Golden sun-glint sweep + hairline comic glass crack
+        const gx = vx + vw * (hz.dir > 0 ? progress : (1 - progress));
+        const glint = ctx.createLinearGradient(gx - 120, vy, gx + 120, groundScreenY);
+        glint.addColorStop(0, 'rgba(254, 240, 138, 0)');
+        glint.addColorStop(0.5, `rgba(254, 240, 138, ${0.26 * alpha})`);
+        glint.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = glint;
+        ctx.fillRect(vx, vy, vw, groundScreenY - vy);
+        // Crisp hairline comic glass crack on upper pane
+        const crX = vx + vw * 0.5;
+        const crY = vy + Math.floor(vh * 0.28);
+        ctx.strokeStyle = `rgba(248, 250, 252, ${0.72 * alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(crX, crY); ctx.lineTo(crX - 75, crY - 42);
+        ctx.moveTo(crX, crY); ctx.lineTo(crX + 86, crY - 26);
+        ctx.moveTo(crX, crY); ctx.lineTo(crX + 34, crY + 62);
+        ctx.moveTo(crX, crY); ctx.lineTo(crX - 58, crY + 46);
+        ctx.moveTo(crX - 38, crY - 21); ctx.lineTo(crX - 52, crY - 58);
+        ctx.moveTo(crX + 42, crY - 13); ctx.lineTo(crX + 74, crY + 18);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawStageHazardForeground(ctx, vx, vy, vw, vh, floor) {
+      const hz = this.stageHazard;
+      if (!hz || hz.floor !== floor || hz.kind !== 'draft' || !Array.isArray(hz.slips)) return;
+      const alpha = Math.min(1, hz.timer * 2.5);
+      ctx.save();
+      for (let i = 0; i < hz.slips.length; i++) {
+        const sl = hz.slips[i];
+        ctx.save();
+        ctx.globalAlpha = 0.85 * alpha;
+        ctx.translate(vx + sl.x, vy + sl.y);
+        ctx.rotate(sl.rot);
+        ctx.fillStyle = i % 3 === 0 ? '#fef08a' : '#f8fafc';
+        ctx.fillRect(-sl.w / 2, -sl.h / 2, sl.w, sl.h);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.fillRect(-sl.w / 2 + 2, -sl.h / 2 + 4, sl.w - 4, 2);
+        ctx.fillRect(-sl.w / 2 + 2, -sl.h / 2 + 9, Math.max(4, sl.w - 7), 1.5);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    drawReceiptsSlipOverlay(ctx, vw, vh) {
+      if (this.receiptCardTimer <= 0 || !this.receiptCard) return;
+      const alpha = Math.min(1, this.receiptCardTimer * 3.0);
+      const slipW = Math.min(440, vw - 60);
+      const slipH = 74;
+      const sx = Math.round((vw - slipW) / 2);
+      const sy = Math.round(vh * 0.21);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + slipW, sy);
+      ctx.lineTo(sx + slipW, sy + slipH);
+      const teeth = 16;
+      const tw = slipW / teeth;
+      for (let i = teeth - 1; i >= 0; i--) {
+        ctx.lineTo(sx + (i + 0.5) * tw, sy + slipH + 7);
+        ctx.lineTo(sx + i * tw, sy + slipH);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Red RECEIPTS! stamp line
+      ctx.fillStyle = '#ef4444';
+      ctx.font = '900 18px Impact, "Arial Black", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${SG.t('receiptsBanner') || 'RECEIPTS!!'}  •  ${this.receiptCard.speaker}`, sx + 16, sy + 26);
+
+      // Petty grudge receipt quote
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 14px "Courier New", monospace';
+      const quote = String(this.receiptCard.quote || '').slice(0, 48);
+      ctx.fillText(`"${quote}"`, sx + 16, sy + 52, slipW - 32);
+      ctx.restore();
+    }
+
+    drawStoryActOverlay(ctx, vw, vh) {
+      if (this.storyCardTimer <= 0 || !this.storyCard) return;
+      const alpha = Math.min(1, this.storyCardTimer / 0.4);
+      const isTr = SG.currentLang === 'tr';
+      const act = isTr ? this.storyCard.actTr : this.storyCard.actEn;
+      const headline = isTr ? this.storyCard.headlineTr : this.storyCard.headlineEn;
+      const banter = isTr ? this.storyCard.banterTr : this.storyCard.banterEn;
+      const ribbonW = Math.min(680, vw - 80);
+      const ribbonH = 82;
+      const rx = Math.round((vw - ribbonW) / 2);
+      const ry = Math.round(vh * 0.16);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(11, 18, 32, 0.84)';
+      ctx.fillRect(rx, ry, ribbonW, ribbonH);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(rx, ry, ribbonW, 2);
+      ctx.fillRect(rx, ry + ribbonH - 2, ribbonW, 2);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 12px "Courier New", monospace';
+      ctx.fillText(act, vw / 2, ry + 19, ribbonW - 24);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '900 17px Impact, "Arial Black", sans-serif';
+      ctx.fillText(headline, vw / 2, ry + 41, ribbonW - 24);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 12px "Courier New", monospace';
+      if (Array.isArray(banter) && banter[0]) ctx.fillText(banter[0], vw / 2, ry + 59, ribbonW - 24);
+      if (Array.isArray(banter) && banter[1]) ctx.fillText(banter[1], vw / 2, ry + 74, ribbonW - 24);
+      ctx.textAlign = 'left';
+      ctx.restore();
     }
 
     drawScreenTag(ctx, x, y, text, bg, fg) {
@@ -1570,6 +1923,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.setLineDash([]);
       }
 
+      this.drawStageHazardBackdrop(ctx, vx, vy, vw, vh, floor, groundScreenY);
+
       // Draw Props on this floor (Painted RGBA Sprites with Procedural Fallback!)
       for (const pr of this.props) {
         if (pr.floor !== floor) continue;
@@ -1654,6 +2009,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       // Draw Fighters on this floor!
       if (this.p2.floor === floor) this.drawSideFighterSprite(ctx, this.p2, vx + vw / 2 + (this.p2.x - camX) + sx, groundScreenY);
       if (this.p1.floor === floor) this.drawSideFighterSprite(ctx, this.p1, vx + vw / 2 + (this.p1.x - camX) + sx, groundScreenY);
+
+      this.drawStageHazardForeground(ctx, vx, vy, vw, vh, floor);
 
       // Draw Energy Wave Projectiles
       for (const pr of this.projectiles) {

@@ -321,7 +321,7 @@ function createSideEngineHarness() {
   sandbox.window.StreetGrudge = {
     AI_STATES: { WANDER: 'WANDER', SEARCH: 'SEARCH', COMBAT: 'COMBAT', CALMED: 'CALMED' },
     currentLang: 'en',
-    t: (k) => (k === 'superBanner' ? 'ULTRA!' : k === 'mergedBanner' ? 'FIGHT!' : k === 'mergedSub' ? 'MERGED!' : [])
+    t: (k) => (k === 'superBanner' ? 'ULTRA!' : k === 'mergedBanner' ? 'FIGHT!' : k === 'mergedSub' ? 'MERGED!' : (k === 'playerShoutLines' || k === 'playerLowGrudgeLines' ? [] : undefined))
   };
 
   for (const rel of ['src/security.js', 'src/booth.js', 'src/sidefighter.js']) {
@@ -843,4 +843,128 @@ test('PR #42 Best-of-3 transitions Round 1 KO to Round 2 on Subway Station and c
   engine.applyHit(engine.p1, engine.p2, 'punch', 20);
   assert.equal(engine.p1RoundWins, 2);
   assert.deepEqual(events.outcomes, ['p1_win']);
+});
+
+test('PR #43 BAN_POOL slot 5 displays Stage Hazard while preserving canonical hydrant ID', () => {
+  const slot5 = Booth.BAN_POOL.find((b) => b.id === 'hydrant');
+  assert.ok(slot5, 'canonical hydrant ID must remain for telemetry & storage compatibility');
+  assert.equal(slot5.labelEn, 'Stage Hazard');
+  assert.equal(slot5.labelTr, 'Arena Tehlikesi');
+  assert.equal(Booth.formatBanTag('hydrant'), 'STAGE HAZARD');
+  assert.equal(Booth.formatBanTag('dash'), 'DASH');
+  assert.equal(
+    Booth.createBoothVictorySummary({ winnerPlayerNum: 1, durationSec: 18.2, reason: 'ko', bans: ['hydrant'] }),
+    'K.O. with NO STAGE HAZARD in 18.2s'
+  );
+});
+
+test('PR #43 RECEIPTS triggers freeze-frame guard-break and per-arena hazards across all 3 arenas', () => {
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+
+  // Main Street (floor 1): GEYSER launch via hydrants
+  {
+    const { engine, events } = createSideEngineHarness();
+    engine.start(true, zeynep, selin, { mode: 'booth', stageFloor: 1, seed: 'rcpt-street' });
+    engine.p1.x = 500;
+    engine.p2.x = 640;
+    engine.p2.blocking = true;
+    engine.p1.grudge = 100;
+    engine.startSpecial(engine.p1);
+    assert.equal(engine.receiptFreezeTimer, 0.35);
+    assert.equal(engine.p1.grudge, 33, 'resets grudge to 25 then gains +8 from landing the guard-break hit');
+    assert.ok(events.popups.includes('GUARD BREAK!'.replace('!', '!!')) || events.popups.some((p) => p.includes('GUARD BREAK')));
+    assert.ok(engine.p2.vy < -400, 'Main Street RECEIPTS should launch opponent with hydrant geyser');
+    assert.equal(engine.receiptsLanded, 1);
+  }
+
+  // Subway Station (floor 0): EXPRESS BLAST wind hazard
+  {
+    const { engine } = createSideEngineHarness();
+    engine.start(true, zeynep, selin, { mode: 'booth', stageFloor: 0, seed: 'rcpt-sub' });
+    engine.p1.x = 500;
+    engine.p2.x = 640;
+    engine.p1.grudge = 100;
+    engine.startSpecial(engine.p1);
+    assert.equal(engine.stageHazard && engine.stageHazard.kind, 'express');
+    assert.equal(engine.stageHazard.floor, 0);
+  }
+
+  // Office Skybridge (floor 2): AIR DRAFT whipping receipt slips
+  {
+    const { engine } = createSideEngineHarness();
+    engine.start(true, zeynep, selin, { mode: 'booth', stageFloor: 2, seed: 'rcpt-sky' });
+    engine.p1.x = 500;
+    engine.p2.x = 640;
+    engine.p1.grudge = 100;
+    engine.startSpecial(engine.p1);
+    assert.equal(engine.stageHazard && engine.stageHazard.kind, 'draft');
+    assert.equal(engine.stageHazard.slips.length, 18);
+  }
+});
+
+test('PR #43 banning STAGE HAZARD disables arena hazard with HAZARD OUT OF ORDER popup while keeping guard-break', () => {
+  const { engine, events, Booth: SandboxBooth } = createSideEngineHarness();
+  const draft = SandboxBooth.createDraftSession({ seed: 'ban-hz' });
+  SandboxBooth.applyBan(draft, 1, 'dash');    // locks draft
+  SandboxBooth.applyBan(draft, 2, 'hydrant'); // bans stage hazard for P1
+  const tel = SandboxBooth.createMatchTelemetry({ mode: 'booth', p1Fighter: 'zeynep', p2Fighter: 'selin', bans: draft.resolved.allBanned });
+  const zeynep = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const selin = { id: 'selin', name: 'SELIN', short: 'SEL', maxHp: 120, speed: 260 };
+  engine.start(true, zeynep, selin, { mode: 'booth', stageFloor: 0, draft: draft.resolved, telemetry: tel });
+  engine.p1.x = 500;
+  engine.p2.x = 640;
+  engine.p1.grudge = 100;
+  engine.startSpecial(engine.p1);
+
+  assert.equal(engine.stageHazard, null, 'banned stage hazard must not spawn');
+  assert.equal(engine.receiptsLanded, 1, 'guard-break must still land');
+  assert.ok(events.popups.some((p) => p.includes('OUT OF ORDER')));
+  assert.ok(tel.bannedAttempts >= 1);
+});
+
+test('PR #43 STORY_ACTS defines ONE PASS 2019 3-act arc with zero Turkish diacritics in EN strings', () => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'src', 'config.js'), 'utf8'), sandbox);
+  const SG = sandbox.window.StreetGrudge;
+  const trDiacritics = /[şğıİçöüŞĞÇÖÜ]/;
+
+  assert.equal(SG.STORY_ACTS.length, 3);
+  assert.deepEqual([...SG.STORY_ACTS].map((a) => a.floor), [1, 0, 2]);
+  assert.match(SG.getStoryAct(1).headlineEn, /ONE PASS/);
+  assert.match(SG.getStoryAct(0).headlineEn, /EXPRESS/);
+  assert.match(SG.getStoryAct(2).headlineEn, /47 WARNINGS/);
+  for (const act of SG.STORY_ACTS) {
+    assert.doesNotMatch(act.actEn, trDiacritics);
+    assert.doesNotMatch(act.headlineEn, trDiacritics);
+    for (const line of act.banterEn) assert.doesNotMatch(line, trDiacritics);
+  }
+});
+
+test('PR #43 Victory Card stamps crimson APPROVED seal and receipt grudgeLine on minimal stub context', () => {
+  const texts = [];
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext() {
+      return {
+        fillRect() {},
+        strokeRect() {},
+        fillText(text) { texts.push(String(text)); },
+        measureText(text) { return { width: String(text).length * 9 }; }
+      };
+    }
+  };
+  Booth.renderBoothVictoryCard(canvas, {
+    winnerInitials: 'ZEY',
+    streak: 2,
+    score: 9400,
+    bans: [{ id: 'hydrant', metaPercent: 60 }],
+    grudgeLine: 'Kept my 2019 transit pass',
+    summary: 'K.O. with NO STAGE HAZARD in 19.3s',
+    replayUrl: '?mode=booth&lang=en&seed=pr43'
+  });
+  assert.ok(texts.some((t) => t.includes('NO STAGE HAZARD')));
+  assert.ok(texts.some((t) => t.includes('RECEIPT:') && t.includes('2019 transit pass')));
+  assert.ok(texts.some((t) => t === 'APPROVED'));
 });

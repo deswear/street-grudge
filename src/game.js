@@ -221,7 +221,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=14';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=15';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');
@@ -2332,8 +2332,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       renderRoundPips('p2RoundPips', this.sideEngine.p2RoundWins || 0, this.sideEngine.roundsToWin || 1, 'won-p2');
       const banStrip = document.getElementById('activeBanStrip');
       if (this.mode === 'booth' && this.activeDraft && this.activeDraft.bannedForPlayer) {
-        const b1 = String(this.activeDraft.bannedForPlayer[1] || '-').toUpperCase();
-        const b2 = String(this.activeDraft.bannedForPlayer[2] || '-').toUpperCase();
+        const fmt = SG.Booth && typeof SG.Booth.formatBanTag === 'function'
+          ? SG.Booth.formatBanTag
+          : (x) => String(x || '-').toUpperCase();
+        const b1 = this.activeDraft.bannedForPlayer[1] ? fmt(this.activeDraft.bannedForPlayer[1]) : '-';
+        const b2 = this.activeDraft.bannedForPlayer[2] ? fmt(this.activeDraft.bannedForPlayer[2]) : '-';
         if (banStrip) {
           banStrip.textContent = `BAN • P1:${b1} | P2:${b2}`;
           banStrip.classList.remove('hidden');
@@ -2682,8 +2685,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.syncTouchControls();
       const checklist = document.getElementById('rivalChecklist');
       if (checklist) checklist.classList.add('hidden');
-      const b1 = resolved ? String(resolved.bannedForPlayer[1]).toUpperCase() : '-';
-      const b2 = resolved ? String(resolved.bannedForPlayer[2]).toUpperCase() : '-';
+      const fmtBan = SG.Booth && typeof SG.Booth.formatBanTag === 'function'
+        ? SG.Booth.formatBanTag
+        : (x) => String(x || '-').toUpperCase();
+      const b1 = resolved ? fmtBan(resolved.bannedForPlayer[1]) : '-';
+      const b2 = resolved ? fmtBan(resolved.bannedForPlayer[2]) : '-';
       this.showBanner(
         `BOOTH MATCH — ${SG.Booth.BOOTH_MATCH_DURATION_SEC}s!`,
         `P1 NO ${b1} • P2 NO ${b2}`,
@@ -2779,6 +2785,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         score: this.score,
         bans: cardBans,
         summary,
+        grudgeLine: this.grudgeReason || '',
+        approved: winnerNum > 0,
         replayUrl
       });
     }
