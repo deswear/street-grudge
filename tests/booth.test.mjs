@@ -499,3 +499,21 @@ test('SideFighterEngine resolves 75s booth time-up by HP percentage (p1_win, p2_
     assert.deepEqual(events.outcomes, [expected]);
   }
 });
+
+test('SideFighterEngine.computeRigPose drives alternating walk stride, planted idle, and high kick', () => {
+  const { engine } = createSideEngineHarness();
+  const computeRigPose = engine.constructor.computeRigPose;
+
+  const walkPose = computeRigPose({ y: 0, moveVelX: 240, facing: 1, walkCycle: 1.2, playerNum: 1 }, 0);
+  assert.equal(walkPose.isMoving, true);
+  assert.ok(walkPose.backAngle < walkPose.frontAngle, 'walking should swing back and front legs into opposite angles');
+  assert.ok(walkPose.backLiftY < 0 || walkPose.frontLiftY < 0, 'walking should lift at least one foot');
+
+  const idlePose = computeRigPose({ y: 0, moveVelX: 0, facing: 1, walkCycle: 1.2, playerNum: 1 }, 0.4);
+  assert.equal(idlePose.isMoving, false);
+  assert.equal(idlePose.backLiftY, 0);
+  assert.equal(idlePose.frontLiftY, 0);
+
+  const kickPose = computeRigPose({ y: 0, moveVelX: 0, facing: 1, attackType: 'kick', attackTimer: 0.14, attackDuration: 0.28 }, 0);
+  assert.ok(kickPose.frontAngle < -0.5, `expected raised front leg on kick, got ${kickPose.frontAngle}`);
+});
