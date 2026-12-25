@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rI0ub3FXDq+Z/y/tDpRiP6AhxKt36YU4hR/TBJ2KKGU='; style-src 'self' 'sha256-36QMQe4/ZlxYKJ49lXox9PbSROrg/oVsUNsxnoz2NRU='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-M2wRqPm+ulk/tcZu9O2byrLYCoP726lOAu6LiIi4lMM='; style-src 'self' 'sha256-8KargLkPXBVY9pPOLfR33J9buZNqsVMbxP6taPrrCzg='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
   <style>
 /* =========================================================================
@@ -1764,7 +1764,7 @@ body.hero-dom-title .hero-title {
 }
 .hero-press {
   position: absolute;
-  bottom: 3.6vh;
+  bottom: 14vh;
   left: 50%;
   transform: translateX(-50%);
   padding: 10px 24px;
@@ -1779,20 +1779,23 @@ body.hero-dom-title .hero-title {
 }
 .hero-fighter-labels {
   position: absolute;
-  top: 87%;
-  left: 50%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(460px, 48vw);
-  transform: translateX(-50%);
-  text-align: center;
+  inset: 0;
   pointer-events: none;
   text-shadow: 0 2px 4px rgba(8, 18, 48, 0.95);
 }
+.hero-fighter-label {
+  position: absolute;
+  top: calc(86% + 6px);
+  width: min(220px, 26vw);
+  text-align: center;
+  transform: translateX(-50%);
+}
+.hero-fighter-label:first-child { left: calc(50% - min(230px, 24vw)); }
+.hero-fighter-label:last-child { left: calc(50% + min(230px, 24vw)); }
 .hero-fighter-name,
 .hero-fighter-hint { display: block; white-space: nowrap; }
-.hero-fighter-name { color: #ffffff; font-size: clamp(10px, 1.8vmin, 16px); }
-.hero-fighter-hint { margin-top: 3px; color: #bae6fd; font-size: clamp(8px, 1.1vmin, 10px); }
+.hero-fighter-name { color: #ffffff; font-size: clamp(20px, 1.6vw, 22px); }
+.hero-fighter-hint { margin-top: 3px; color: #bae6fd; font-size: clamp(14px, 1.1vw, 16px); }
 @keyframes heroPulse { 50% { opacity: 0.45; } }
 .hero-links {
   position: absolute;
@@ -1814,8 +1817,13 @@ body.hero-dom-title .hero-title {
 }
 .hero-links button:hover { color: #ffffff; text-decoration: underline; }
 @media (max-width: 640px) {
-  .hero-fighter-labels { top: 86%; }
-  .hero-press { bottom: 8px; }
+  .hero-press { bottom: 14vh; }
+}
+@media (max-height: 500px) {
+  .hero-press { font-size: clamp(16px, 4.4vmin, 22px); }
+}
+@media (hover: none) and (pointer: coarse) {
+  .hero-fighter-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-press { animation: none; }
@@ -12147,7 +12155,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         // Nobody claimed the result: give the booth back to the next person in line
         if (this.gameOver && this.mode === 'booth') {
           this.idleSec += dt;
-          if (this.idleSec > 45) document.getElementById('btnBackTitle').click();
+          if (this.idleSec > 45) {
+            this.resetBoothTitlePair(true);
+            document.getElementById('btnBackTitle').click();
+          }
         }
         return;
       }
@@ -13127,10 +13138,11 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     selectTitleFighter(player, direction) {
       if (!SG.Booth || (player !== 1 && player !== 2)) return false;
+      if (this.boothState && this.boothState.kingPlayer === player) return false;
       const roster = SG.PLAYABLE_ROSTER;
-      const currentP1 = roster[this.selectedFighterIdx];
-      const currentId = player === 1 ? (currentP1 ? currentP1.id : null) : this.titleFighter2Id;
-      const opponentId = player === 1 ? this.titleFighter2Id : (currentP1 ? currentP1.id : null);
+      const currentPair = this.getBoothPair();
+      const currentId = currentPair[player - 1] ? currentPair[player - 1].id : null;
+      const opponentId = currentPair[2 - player] ? currentPair[2 - player].id : null;
       const nextId = SG.Booth.stepPlayableFighter(roster, currentId, direction, opponentId);
       if (!nextId) return false;
 
@@ -13393,6 +13405,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.isHeroShowing()) this.startNewDay();
     }
 
+    resetBoothTitlePair(resetChampion = false) {
+      const zeynepIndex = SG.PLAYABLE_ROSTER.findIndex((fighter) => fighter.id === 'zeynep');
+      this.selectedFighterIdx = zeynepIndex >= 0 ? zeynepIndex : 0;
+      this.titleFighter2Id = 'selin';
+      if (resetChampion && this.boothState) {
+        this.boothState.kingPlayer = null;
+        this.boothState.kingFighterId = null;
+        this.boothState.kingInitials = null;
+        this.boothState.kingStreak = 0;
+      }
+      this.renderFighterPicker();
+      this.updateHeroFighterLabels();
+    }
+
     exitAttractDemo() {
       this.inAttractMode = false;
       this.running = false;
@@ -13400,18 +13426,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.heroShownAt = 0;
       this.sideEngine.active = false;
       this.sideEngine.attractMode = false;
-      const zeynepIndex = SG.PLAYABLE_ROSTER.findIndex((fighter) => fighter.id === 'zeynep');
-      this.selectedFighterIdx = zeynepIndex >= 0 ? zeynepIndex : 0;
-      this.titleFighter2Id = 'selin';
-      if (this.boothState) {
-        this.boothState.kingPlayer = null;
-        this.boothState.kingFighterId = null;
-        this.boothState.kingInitials = null;
-        this.boothState.kingStreak = 0;
-      }
+      this.resetBoothTitlePair(true);
       this.toggleExtraModes(false);
-      this.renderFighterPicker();
-      this.updateHeroFighterLabels();
       const banner = document.getElementById('attractBanner');
       if (banner) banner.classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');

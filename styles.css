@@ -1740,7 +1740,7 @@ body.hero-dom-title .hero-title {
 }
 .hero-press {
   position: absolute;
-  bottom: 3.6vh;
+  bottom: 14vh;
   left: 50%;
   transform: translateX(-50%);
   padding: 10px 24px;
@@ -1755,20 +1755,23 @@ body.hero-dom-title .hero-title {
 }
 .hero-fighter-labels {
   position: absolute;
-  top: 87%;
-  left: 50%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(460px, 48vw);
-  transform: translateX(-50%);
-  text-align: center;
+  inset: 0;
   pointer-events: none;
   text-shadow: 0 2px 4px rgba(8, 18, 48, 0.95);
 }
+.hero-fighter-label {
+  position: absolute;
+  top: calc(86% + 6px);
+  width: min(220px, 26vw);
+  text-align: center;
+  transform: translateX(-50%);
+}
+.hero-fighter-label:first-child { left: calc(50% - min(230px, 24vw)); }
+.hero-fighter-label:last-child { left: calc(50% + min(230px, 24vw)); }
 .hero-fighter-name,
 .hero-fighter-hint { display: block; white-space: nowrap; }
-.hero-fighter-name { color: #ffffff; font-size: clamp(10px, 1.8vmin, 16px); }
-.hero-fighter-hint { margin-top: 3px; color: #bae6fd; font-size: clamp(8px, 1.1vmin, 10px); }
+.hero-fighter-name { color: #ffffff; font-size: clamp(20px, 1.6vw, 22px); }
+.hero-fighter-hint { margin-top: 3px; color: #bae6fd; font-size: clamp(14px, 1.1vw, 16px); }
 @keyframes heroPulse { 50% { opacity: 0.45; } }
 .hero-links {
   position: absolute;
@@ -1790,8 +1793,13 @@ body.hero-dom-title .hero-title {
 }
 .hero-links button:hover { color: #ffffff; text-decoration: underline; }
 @media (max-width: 640px) {
-  .hero-fighter-labels { top: 86%; }
-  .hero-press { bottom: 8px; }
+  .hero-press { bottom: 14vh; }
+}
+@media (max-height: 500px) {
+  .hero-press { font-size: clamp(16px, 4.4vmin, 22px); }
+}
+@media (hover: none) and (pointer: coarse) {
+  .hero-fighter-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-press { animation: none; }

@@ -1803,7 +1803,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         // Nobody claimed the result: give the booth back to the next person in line
         if (this.gameOver && this.mode === 'booth') {
           this.idleSec += dt;
-          if (this.idleSec > 45) document.getElementById('btnBackTitle').click();
+          if (this.idleSec > 45) {
+            this.resetBoothTitlePair(true);
+            document.getElementById('btnBackTitle').click();
+          }
         }
         return;
       }
@@ -2783,10 +2786,11 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     selectTitleFighter(player, direction) {
       if (!SG.Booth || (player !== 1 && player !== 2)) return false;
+      if (this.boothState && this.boothState.kingPlayer === player) return false;
       const roster = SG.PLAYABLE_ROSTER;
-      const currentP1 = roster[this.selectedFighterIdx];
-      const currentId = player === 1 ? (currentP1 ? currentP1.id : null) : this.titleFighter2Id;
-      const opponentId = player === 1 ? this.titleFighter2Id : (currentP1 ? currentP1.id : null);
+      const currentPair = this.getBoothPair();
+      const currentId = currentPair[player - 1] ? currentPair[player - 1].id : null;
+      const opponentId = currentPair[2 - player] ? currentPair[2 - player].id : null;
       const nextId = SG.Booth.stepPlayableFighter(roster, currentId, direction, opponentId);
       if (!nextId) return false;
 
@@ -3049,6 +3053,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.isHeroShowing()) this.startNewDay();
     }
 
+    resetBoothTitlePair(resetChampion = false) {
+      const zeynepIndex = SG.PLAYABLE_ROSTER.findIndex((fighter) => fighter.id === 'zeynep');
+      this.selectedFighterIdx = zeynepIndex >= 0 ? zeynepIndex : 0;
+      this.titleFighter2Id = 'selin';
+      if (resetChampion && this.boothState) {
+        this.boothState.kingPlayer = null;
+        this.boothState.kingFighterId = null;
+        this.boothState.kingInitials = null;
+        this.boothState.kingStreak = 0;
+      }
+      this.renderFighterPicker();
+      this.updateHeroFighterLabels();
+    }
+
     exitAttractDemo() {
       this.inAttractMode = false;
       this.running = false;
@@ -3056,18 +3074,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.heroShownAt = 0;
       this.sideEngine.active = false;
       this.sideEngine.attractMode = false;
-      const zeynepIndex = SG.PLAYABLE_ROSTER.findIndex((fighter) => fighter.id === 'zeynep');
-      this.selectedFighterIdx = zeynepIndex >= 0 ? zeynepIndex : 0;
-      this.titleFighter2Id = 'selin';
-      if (this.boothState) {
-        this.boothState.kingPlayer = null;
-        this.boothState.kingFighterId = null;
-        this.boothState.kingInitials = null;
-        this.boothState.kingStreak = 0;
-      }
+      this.resetBoothTitlePair(true);
       this.toggleExtraModes(false);
-      this.renderFighterPicker();
-      this.updateHeroFighterLabels();
       const banner = document.getElementById('attractBanner');
       if (banner) banner.classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');
