@@ -84,6 +84,58 @@ test('Crowd hype follows the angrier fighter and peaks on a knockout', () => {
   assert.ok(Number.isFinite(computeHype(null, null, undefined, 1 / 60)));
 });
 
+test('Crowd wave peaks as it reaches a fan and mirrors when direction reverses', () => {
+  const { fanWaveHeight } = createWorld().SG.Rooftop;
+  const duration = 1.75;
+  const originX = 360;
+  const fanX = 900;
+  const arrival = duration * (fanX - originX) / (1440 - originX);
+  const before = fanWaveHeight(fanX, originX, 1, arrival - duration * 0.1, duration);
+  const peak = fanWaveHeight(fanX, originX, 1, arrival, duration);
+  const after = fanWaveHeight(fanX, originX, 1, arrival + duration * 0.1, duration);
+
+  assert.equal(before, 0);
+  assert.equal(peak, 1);
+  assert.equal(after, 0);
+  assert.equal(
+    fanWaveHeight(1440 - fanX, 1440 - originX, -1, arrival, duration),
+    peak
+  );
+});
+
+test('Rooftop crowd-wave popup copy is localized', () => {
+  const { SG } = createWorld();
+  assert.equal(SG.I18N.en.airDraft, 'CROWD WAVE!!');
+  assert.equal(SG.I18N.tr.airDraft, 'TRİBÜN DALGASI!!');
+});
+
+test('Only an active rooftop draft exposes crowd-wave timing, direction, and origin', () => {
+  const rooftop = createWorld();
+  rooftop.start({ mode: 'booth', stageFloor: ROOFTOP, roundsToWin: 1 });
+  rooftop.engine.p1.x = 500;
+  rooftop.engine.p2.x = 640;
+  rooftop.engine.p1.facing = 1;
+  rooftop.engine.p1.grudge = 100;
+  rooftop.engine.startSpecial(rooftop.engine.p1);
+
+  assert.deepEqual({ ...rooftop.engine.getRooftopState().crowdWave }, {
+    elapsed: 0,
+    duration: 1.75,
+    direction: 1,
+    originX: 452
+  });
+  rooftop.engine.receiptFreezeTimer = 0;
+  rooftop.engine.update(0.2);
+  assert.ok(Math.abs(rooftop.engine.getRooftopState().crowdWave.elapsed - 0.2) < 1e-12);
+
+  const subway = createWorld();
+  subway.start({ mode: 'booth', stageFloor: 0, roundsToWin: 1 });
+  subway.engine.p1.grudge = 100;
+  subway.engine.startSpecial(subway.engine.p1);
+  assert.equal(subway.engine.stageHazard.kind, 'express');
+  assert.equal(subway.engine.getRooftopState().crowdWave, undefined);
+});
+
 test('Story lines name the two fighters and leave no placeholder behind', () => {
   const { SG } = createWorld();
   const acts = [...SG.STORY_ACTS, ...SG.ROOFTOP_ACTS, SG.BOSS_ACT];

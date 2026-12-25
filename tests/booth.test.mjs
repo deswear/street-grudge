@@ -966,6 +966,8 @@ test('PR #43 BAN_POOL slot 5 displays Stage Hazard while preserving canonical hy
   assert.ok(slot5, 'canonical hydrant ID must remain for telemetry & storage compatibility');
   assert.equal(slot5.labelEn, 'Stage Hazard');
   assert.equal(slot5.labelTr, 'Arena Tehlikesi');
+  assert.equal(slot5.hintEn, 'Locks Geyser / Express / Wave');
+  assert.equal(slot5.hintTr, 'Gayzer / Ekspres / Tribün dalgasını kilitler');
   assert.equal(Booth.formatBanTag('hydrant'), 'STAGE HAZARD');
   assert.equal(Booth.formatBanTag('dash'), 'DASH');
   assert.equal(
@@ -1004,9 +1006,10 @@ test('PR #43 RECEIPTS triggers freeze-frame guard-break and per-arena hazards ac
     engine.startSpecial(engine.p1);
     assert.equal(engine.stageHazard && engine.stageHazard.kind, 'express');
     assert.equal(engine.stageHazard.floor, 0);
+    assert.equal(engine.stageHazard.maxTimer, 1.55);
   }
 
-  // Rooftop watch party (floor 2): AIR DRAFT whipping receipt slips
+  // Rooftop watch party (floor 2): directional crowd wave and six slips
   {
     const { engine } = createSideEngineHarness();
     engine.start(true, zeynep, selin, { mode: 'booth', stageFloor: 2, seed: 'rcpt-sky' });
@@ -1015,7 +1018,21 @@ test('PR #43 RECEIPTS triggers freeze-frame guard-break and per-arena hazards ac
     engine.p1.grudge = 100;
     engine.startSpecial(engine.p1);
     assert.equal(engine.stageHazard && engine.stageHazard.kind, 'draft');
-    assert.equal(engine.stageHazard.slips.length, 18);
+    assert.equal(engine.stageHazard.maxTimer, 1.75);
+    assert.equal(engine.stageHazard.slips.length, 6);
+    assert.ok(engine.stageHazard.slips.every((sl) => sl.y >= 446 && sl.y <= 480));
+
+    engine.receiptFreezeTimer = 0;
+    engine.roundIntroTimer = 0;
+    engine.p2.hp = 120;
+    engine.p2.vx = 0;
+    engine.p2.vy = 0;
+    engine.update(0.249);
+    assert.equal(engine.stageHazard.hitDone, false, 'the draft must not hit before 0.25s');
+    assert.equal(engine.p2.hp, 120);
+    engine.update(0.002);
+    assert.equal(engine.stageHazard.hitDone, true, 'the draft hit remains at 0.25s');
+    assert.ok(engine.p2.hp < 120, 'the existing rooftop hit still applies damage');
   }
 });
 
