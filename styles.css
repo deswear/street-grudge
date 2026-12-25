@@ -41,6 +41,8 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .font-arcade {
   font-family: 'Impact', 'Arial Black', 'Haettenschweiler', sans-serif;
+  /* Impact has one weight. Without this, Windows fakes a bolder one and the letters clog. */
+  font-synthesis: none;
   letter-spacing: 0.04em;
 }
 .font-pixel {

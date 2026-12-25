@@ -57,6 +57,6 @@ Win rate of the player who banned each move. Each ban appears in 12 matches, so 
 It is drawn in code in `src/rooftop.js`, with no image files. The teams on the bracket are invented. The sky moves from golden hour to dusk to night, one step per round, and the crowd gets louder as the Grudge Meters fill.
 
 ## Checks
-- **Automated:** 92 tests pass, 0 fail (`node --test tests/*.test.js tests/*.test.mjs`).
+- **Automated:** 93 tests pass, 0 fail (`node --test tests/*.test.js tests/*.test.mjs`).
 - **Browser, version 17:** played in Chromium with real key events, two simulated gamepads, and phone emulation. That covered both players moving and hitting at once, the AI opponent, a punch and a kick from all six fighters, and a gamepad-only run from the title through a win to the rematch.
 - **Not checked yet:** physical gamepads, a real phone scanning the QR code, and frame rate on a booth laptop.

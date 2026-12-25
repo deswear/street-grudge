@@ -157,3 +157,14 @@ test('Victory card hides META without a rate and prints the scan label under the
   const scan = calls.find((c) => c.text === 'SCAN TO REPLAY');
   assert.ok(scan.y > stamp.y + 200);
 });
+
+test('Big lettering uses the plain weight when Impact is installed and bold when it is not', () => {
+  const contextWith = (impactWidth) => ({
+    font: '',
+    measureText() { return { width: this.font.includes('Impact') ? impactWidth : 140 }; }
+  });
+  const windows = createWorld().SG.Booth;
+  assert.match(windows.bigFont(contextWith(96), 40), /^400 40px Impact/);
+  const phone = createWorld().SG.Booth;
+  assert.match(phone.bigFont(contextWith(140), 40), /^900 40px Impact/);
+});

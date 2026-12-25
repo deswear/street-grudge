@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ldBtcQ7rcHh5YHnGSvFtqQ43MePCNZGfOqRgSXVKtpw='; style-src 'self' 'sha256-a1vN5/rU+caqbX07Yv3XddkOnJiwK8FdRRYvEx+IIXc='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iWOzzMHBXCnOTOOO8WgNkjg9NSDVfJbSWZJ/Q36fD0I='; style-src 'self' 'sha256-ZN1mUTk2TAZQcWkXSU/FZBqq7u1ng9er9gxVw+t+LQ0='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
   <style>
 /* =========================================================================
@@ -65,6 +65,8 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 .font-arcade {
   font-family: 'Impact', 'Arial Black', 'Haettenschweiler', sans-serif;
+  /* Impact has one weight. Without this, Windows fakes a bolder one and the letters clog. */
+  font-synthesis: none;
   letter-spacing: 0.04em;
 }
 .font-pixel {
@@ -1866,7 +1868,7 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
 
   <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
     <div class="boot-card comic-border">
-      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=17" alt="" />
+      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=18" alt="" />
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
@@ -2949,6 +2951,19 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   }
 
+  // Impact is already as heavy as it gets. Asking for 900 makes Windows smear it into a blob,
+  // while a device without Impact needs the bold weight of its fallback.
+  let bigFontWeight = 0;
+  function bigFont(ctx, size) {
+    if (!bigFontWeight) {
+      ctx.font = '400 40px monospace';
+      const plain = ctx.measureText('GRUDGE').width;
+      ctx.font = '400 40px Impact, monospace';
+      bigFontWeight = Math.abs(ctx.measureText('GRUDGE').width - plain) > 1 ? 400 : 900;
+    }
+    return `${bigFontWeight} ${size}px Impact, "Arial Black", sans-serif`;
+  }
+
   function formatBanTag(banId) {
     const clean = String(banId || '').trim().toLowerCase();
     if (clean === 'hydrant') return 'STAGE HAZARD';
@@ -3246,7 +3261,7 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
 
     const initials = sanitizeInitials(card.winnerInitials, 'DRW');
     ctx.fillStyle = '#f8fafc';
-    ctx.font = '900 92px Impact, "Arial Black", sans-serif';
+    ctx.font = bigFont(ctx, 92);
     ctx.fillText(initials, 34, 160, 420);
     ctx.fillStyle = '#fde047';
     ctx.font = '900 22px "Courier New", monospace';
@@ -3300,7 +3315,7 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
       ctx.lineWidth = 1.5;
       ctx.strokeRect(canTransform ? -70 : (width - 216), canTransform ? -18 : 84, 140, 34);
       ctx.fillStyle = '#ef4444';
-      ctx.font = '900 24px Impact, "Courier New", monospace';
+      ctx.font = bigFont(ctx, 24);
       ctx.textAlign = 'center';
       ctx.fillText('APPROVED', canTransform ? 0 : (width - 146), canTransform ? 9 : 111, 134);
       ctx.textAlign = 'left';
@@ -3368,6 +3383,7 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
     recordBanMetaResult,
     getBanMetaPercent,
     formatBanTag,
+    bigFont,
     createBoothVictorySummary,
     createBoothReplayUrl,
     generateQrMatrix,
@@ -3404,62 +3420,62 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=17',
-    ryo: 'assets/fighter_kerem.png?v=17',
-    demir: 'assets/fighter_demir.png?v=17',
-    brutus: 'assets/fighter_demir.png?v=17',
-    zeynep: 'assets/fighter_zeynep.png?v=17',
-    chun: 'assets/fighter_zeynep.png?v=17',
-    kadir: 'assets/fighter_kadir.png?v=17',
-    kenji: 'assets/fighter_kadir.png?v=17',
-    dorado: 'assets/fighter_kadir.png?v=17',
-    selin: 'assets/fighter_selin.png?v=17',
-    bison: 'assets/fighter_selin.png?v=17',
-    boss_tarik: 'assets/fighter_tarik.png?v=17',
-    tarik: 'assets/fighter_tarik.png?v=17'
+    kerem: 'assets/fighter_kerem.png?v=18',
+    ryo: 'assets/fighter_kerem.png?v=18',
+    demir: 'assets/fighter_demir.png?v=18',
+    brutus: 'assets/fighter_demir.png?v=18',
+    zeynep: 'assets/fighter_zeynep.png?v=18',
+    chun: 'assets/fighter_zeynep.png?v=18',
+    kadir: 'assets/fighter_kadir.png?v=18',
+    kenji: 'assets/fighter_kadir.png?v=18',
+    dorado: 'assets/fighter_kadir.png?v=18',
+    selin: 'assets/fighter_selin.png?v=18',
+    bison: 'assets/fighter_selin.png?v=18',
+    boss_tarik: 'assets/fighter_tarik.png?v=18',
+    tarik: 'assets/fighter_tarik.png?v=18'
   });
   SG.FIGHTER_ACTION_SPRITE_MAP = Object.freeze({
     kerem: Object.freeze({
-      punch: 'assets/fighter_kerem_punch.png?v=17',
-      kick: 'assets/fighter_kerem_kick.png?v=17',
-      block: 'assets/fighter_kerem_block.png?v=17',
-      hit: 'assets/fighter_kerem_hit.png?v=17',
-      ko: 'assets/fighter_kerem_ko.png?v=17'
+      punch: 'assets/fighter_kerem_punch.png?v=18',
+      kick: 'assets/fighter_kerem_kick.png?v=18',
+      block: 'assets/fighter_kerem_block.png?v=18',
+      hit: 'assets/fighter_kerem_hit.png?v=18',
+      ko: 'assets/fighter_kerem_ko.png?v=18'
     }),
     demir: Object.freeze({
-      punch: 'assets/fighter_demir_punch.png?v=17',
-      kick: 'assets/fighter_demir_kick.png?v=17',
-      block: 'assets/fighter_demir_block.png?v=17',
-      hit: 'assets/fighter_demir_hit.png?v=17',
-      ko: 'assets/fighter_demir_ko.png?v=17'
+      punch: 'assets/fighter_demir_punch.png?v=18',
+      kick: 'assets/fighter_demir_kick.png?v=18',
+      block: 'assets/fighter_demir_block.png?v=18',
+      hit: 'assets/fighter_demir_hit.png?v=18',
+      ko: 'assets/fighter_demir_ko.png?v=18'
     }),
     kadir: Object.freeze({
-      punch: 'assets/fighter_kadir_punch.png?v=17',
-      kick: 'assets/fighter_kadir_kick.png?v=17',
-      block: 'assets/fighter_kadir_block.png?v=17',
-      hit: 'assets/fighter_kadir_hit.png?v=17',
-      ko: 'assets/fighter_kadir_ko.png?v=17'
+      punch: 'assets/fighter_kadir_punch.png?v=18',
+      kick: 'assets/fighter_kadir_kick.png?v=18',
+      block: 'assets/fighter_kadir_block.png?v=18',
+      hit: 'assets/fighter_kadir_hit.png?v=18',
+      ko: 'assets/fighter_kadir_ko.png?v=18'
     }),
     boss_tarik: Object.freeze({
-      punch: 'assets/fighter_tarik_punch.png?v=17',
-      kick: 'assets/fighter_tarik_kick.png?v=17',
-      block: 'assets/fighter_tarik_block.png?v=17',
-      hit: 'assets/fighter_tarik_hit.png?v=17',
-      ko: 'assets/fighter_tarik_ko.png?v=17'
+      punch: 'assets/fighter_tarik_punch.png?v=18',
+      kick: 'assets/fighter_tarik_kick.png?v=18',
+      block: 'assets/fighter_tarik_block.png?v=18',
+      hit: 'assets/fighter_tarik_hit.png?v=18',
+      ko: 'assets/fighter_tarik_ko.png?v=18'
     }),
     zeynep: Object.freeze({
-      punch: 'assets/fighter_zeynep_punch.png?v=17',
-      kick: 'assets/fighter_zeynep_kick.png?v=17',
-      block: 'assets/fighter_zeynep_block.png?v=17',
-      hit: 'assets/fighter_zeynep_hit.png?v=17',
-      ko: 'assets/fighter_zeynep_ko.png?v=17'
+      punch: 'assets/fighter_zeynep_punch.png?v=18',
+      kick: 'assets/fighter_zeynep_kick.png?v=18',
+      block: 'assets/fighter_zeynep_block.png?v=18',
+      hit: 'assets/fighter_zeynep_hit.png?v=18',
+      ko: 'assets/fighter_zeynep_ko.png?v=18'
     }),
     selin: Object.freeze({
-      punch: 'assets/fighter_selin_punch.png?v=17',
-      kick: 'assets/fighter_selin_kick.png?v=17',
-      block: 'assets/fighter_selin_block.png?v=17',
-      hit: 'assets/fighter_selin_hit.png?v=17',
-      ko: 'assets/fighter_selin_ko.png?v=17'
+      punch: 'assets/fighter_selin_punch.png?v=18',
+      kick: 'assets/fighter_selin_kick.png?v=18',
+      block: 'assets/fighter_selin_block.png?v=18',
+      hit: 'assets/fighter_selin_hit.png?v=18',
+      ko: 'assets/fighter_selin_ko.png?v=18'
     })
   });
   SG.FIGHTER_ACTION_SPRITES = {};
@@ -3487,19 +3503,19 @@ window.StreetGrudge = window.StreetGrudge || {};
     return found && found._ready ? found : null;
   };
   SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem_punch.png?v=17',
-    ryo: 'assets/fighter_kerem_punch.png?v=17',
-    demir: 'assets/fighter_demir_punch.png?v=17',
-    brutus: 'assets/fighter_demir_punch.png?v=17',
-    kadir: 'assets/fighter_kadir_punch.png?v=17',
-    kenji: 'assets/fighter_kadir_punch.png?v=17',
-    dorado: 'assets/fighter_kadir_punch.png?v=17',
-    boss_tarik: 'assets/fighter_tarik_punch.png?v=17',
-    tarik: 'assets/fighter_tarik_punch.png?v=17',
-    zeynep: 'assets/fighter_zeynep_punch.png?v=17',
-    chun: 'assets/fighter_zeynep_punch.png?v=17',
-    selin: 'assets/fighter_selin_punch.png?v=17',
-    bison: 'assets/fighter_selin_punch.png?v=17'
+    kerem: 'assets/fighter_kerem_punch.png?v=18',
+    ryo: 'assets/fighter_kerem_punch.png?v=18',
+    demir: 'assets/fighter_demir_punch.png?v=18',
+    brutus: 'assets/fighter_demir_punch.png?v=18',
+    kadir: 'assets/fighter_kadir_punch.png?v=18',
+    kenji: 'assets/fighter_kadir_punch.png?v=18',
+    dorado: 'assets/fighter_kadir_punch.png?v=18',
+    boss_tarik: 'assets/fighter_tarik_punch.png?v=18',
+    tarik: 'assets/fighter_tarik_punch.png?v=18',
+    zeynep: 'assets/fighter_zeynep_punch.png?v=18',
+    chun: 'assets/fighter_zeynep_punch.png?v=18',
+    selin: 'assets/fighter_selin_punch.png?v=18',
+    bison: 'assets/fighter_selin_punch.png?v=18'
   });
   SG.FIGHTER_PUNCH_SPRITES = {};
   SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
@@ -3509,7 +3525,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=17';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=18';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -3524,8 +3540,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=17',
-    1: 'assets/stage_street.jpg?v=17'
+    0: 'assets/stage_subway.jpg?v=18',
+    1: 'assets/stage_street.jpg?v=18'
   });
   // Floor 2 (the rooftop) is drawn by src/rooftop.js, so it has no entry in STAGE_BG_MAP.
   SG.ARENAS = Object.freeze([
@@ -3627,9 +3643,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=17',
-    trash: 'assets/prop_trash.png?v=17',
-    espresso: 'assets/prop_espresso.png?v=17'
+    hydrant: 'assets/prop_hydrant.png?v=18',
+    trash: 'assets/prop_trash.png?v=18',
+    espresso: 'assets/prop_espresso.png?v=18'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -5861,7 +5877,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       ctx.save();
-      ctx.font = '900 18px Impact, sans-serif';
+      ctx.font = SG.Booth.bigFont(ctx, 18);
       ctx.fillStyle = 'rgba(255, 225, 53, 0.55)';
       ctx.translate(1530, 680);
       ctx.rotate(-Math.PI / 2);
@@ -6068,7 +6084,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         if (ped.panicTimer > 0) {
           ctx.fillStyle = '#ef4444';
-          ctx.font = '900 15px Impact, sans-serif';
+          ctx.font = SG.Booth.bigFont(ctx, 15);
           ctx.textAlign = 'center';
           ctx.fillText('!', ped.x, ped.y - 18);
           ctx.textAlign = 'left';
@@ -6446,7 +6462,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.fillRect(rx + 22, ry + 22, 34, 24);
         ctx.strokeRect(rx + 22, ry + 22, 34, 24);
 
-        ctx.font = '900 17px Impact, "Arial Black", sans-serif';
+        ctx.font = SG.Booth.bigFont(ctx, 17);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#111';
@@ -6571,7 +6587,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.translate(pp.x, pp.y);
         ctx.rotate(pp.rot);
         ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
-        ctx.font = `900 ${Math.round(24 * pp.scale)}px Impact, "Arial Black", sans-serif`;
+        ctx.font = SG.Booth.bigFont(ctx, Math.round(24 * pp.scale));
         ctx.textAlign = 'center';
         ctx.lineWidth = 5;
         ctx.strokeStyle = '#111';
@@ -6670,7 +6686,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   const DECK_Y = 612;
   const SCREEN = Object.freeze({ x: 400, y: 214, w: 640, h: 244 });
   const CACHE_SCALE = 1.5;
-  const FONT_BIG = 'Impact, "Arial Black", sans-serif';
   const FONT_MONO = '"Courier New", monospace';
 
   // One sky per round: the party runs from golden hour into the night.
@@ -6904,7 +6919,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     ctx.strokeRect(1306, 440, 38, 34);
     box(ctx, 1282, 392, 88, 22, '#0b1a38', 3);
     ctx.fillStyle = '#7dd3fc';
-    ctx.font = `900 14px ${FONT_BIG}`;
+    ctx.font = SG.Booth.bigFont(ctx, 14);
     ctx.textAlign = 'center';
     ctx.fillText('ROOF DECK', 1326, 409, 78);
     ctx.textAlign = 'left';
@@ -6996,7 +7011,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     box(ctx, cx - 25, 574, 50, 26, '#38bdf8', 3.5);
     poly(ctx, [[cx - 25, 614], [cx + 25, 614], [cx + 31, 626], [cx - 31, 626]], '#0ea5e9', 3.5);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 17px ${FONT_BIG}`;
+    ctx.font = SG.Booth.bigFont(ctx, 17);
     ctx.textAlign = 'center';
     ctx.fillText('A1', cx, 594);
     ctx.textAlign = 'left';
@@ -7161,8 +7176,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   /* ---------- big screen ---------- */
 
-  function text(ctx, str, x, y, size, color, align = 'center', maxW = 600, font = FONT_BIG) {
-    ctx.font = `900 ${size}px ${font}`;
+  function text(ctx, str, x, y, size, color, align = 'center', maxW = 600, font = null) {
+    ctx.font = font ? `900 ${size}px ${font}` : SG.Booth.bigFont(ctx, size);
     ctx.textAlign = align;
     ctx.fillStyle = color;
     ctx.fillText(str, x, y, maxW);
@@ -9131,7 +9146,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // Red RECEIPTS! stamp line
       ctx.fillStyle = '#ef4444';
-      ctx.font = '900 18px Impact, "Arial Black", sans-serif';
+      ctx.font = SG.Booth.bigFont(ctx, 18);
       ctx.textAlign = 'left';
       ctx.fillText(`${SG.t('receiptsBanner') || 'RECEIPTS!!'}  •  ${this.receiptCard.speaker}`, sx + 16, sy + 26);
 
@@ -9169,7 +9184,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.font = '900 12px "Courier New", monospace';
       ctx.fillText(act, vw / 2, ry + 19, ribbonW - 24);
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '900 17px Impact, "Arial Black", sans-serif';
+      ctx.font = SG.Booth.bigFont(ctx, 17);
       ctx.fillText(headline, vw / 2, ry + 41, ribbonW - 24);
       ctx.fillStyle = '#cbd5e1';
       ctx.font = 'bold 12px "Courier New", monospace';
@@ -9186,7 +9201,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.fillRect(x, y, 210, 28);
       ctx.strokeRect(x, y, 210, 28);
       ctx.fillStyle = fg;
-      ctx.font = '900 14px Impact, sans-serif';
+      ctx.font = SG.Booth.bigFont(ctx, 14);
       ctx.fillText(text, x + 10, y + 19);
     }
 
@@ -9344,7 +9359,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.strokeStyle = shop.neon; ctx.lineWidth = 2.5;
           ctx.strokeRect(bx + 22, groundScreenY - 182, shopW - 66, 36);
           ctx.fillStyle = shop.neon;
-          ctx.font = '900 17px Impact, sans-serif'; ctx.textAlign = 'center';
+          ctx.font = SG.Booth.bigFont(ctx, 17); ctx.textAlign = 'center';
           ctx.fillText(shop.name, bx + (shopW - 22) / 2, groundScreenY - 158);
           ctx.textAlign = 'left';
 
@@ -9525,7 +9540,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         const py = groundScreenY + pp.y;
         ctx.save();
         ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
-        ctx.font = `900 ${Math.round(26 * pp.scale)}px Impact, sans-serif`;
+        ctx.font = SG.Booth.bigFont(ctx, Math.round(26 * pp.scale));
         ctx.textAlign = 'center';
         ctx.lineWidth = 5;
         ctx.strokeStyle = '#111';
@@ -10498,7 +10513,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=17';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=18';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');
@@ -10559,7 +10574,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.sfx.unlock();
         if (this.inAttractMode) {
           e.preventDefault();
-          this.exitAttractDemo();
+          this.leaveAttractForPlay();
           return;
         }
         this.idleSec = 0;
@@ -10610,7 +10625,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.canvas.addEventListener('mousedown', (e) => {
         this.sfx.unlock();
         if (this.inAttractMode) {
-          this.exitAttractDemo();
+          this.leaveAttractForPlay();
           return;
         }
         this.idleSec = 0;
@@ -13241,6 +13256,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.inAttractMode) this.exitAttractDemo();
     }
 
+    // The demo says "press any button to play", so one press has to be enough
+    leaveAttractForPlay() {
+      this.exitAttractDemo();
+      if (this.isHeroShowing()) this.startNewDay();
+    }
+
     exitAttractDemo() {
       this.inAttractMode = false;
       this.running = false;
@@ -13337,7 +13358,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (anyEdge || stepX || stepY) this.idleSec = 0;
 
         if (this.inAttractMode) {
-          if (anyEdge) this.exitAttractDemo();
+          if (anyEdge) this.leaveAttractForPlay();
           return;
         }
         if (this.draftSession && !this.draftSession.locked) {

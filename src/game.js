@@ -227,7 +227,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=17';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=18';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');
@@ -288,7 +288,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.sfx.unlock();
         if (this.inAttractMode) {
           e.preventDefault();
-          this.exitAttractDemo();
+          this.leaveAttractForPlay();
           return;
         }
         this.idleSec = 0;
@@ -339,7 +339,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.canvas.addEventListener('mousedown', (e) => {
         this.sfx.unlock();
         if (this.inAttractMode) {
-          this.exitAttractDemo();
+          this.leaveAttractForPlay();
           return;
         }
         this.idleSec = 0;
@@ -2970,6 +2970,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (this.inAttractMode) this.exitAttractDemo();
     }
 
+    // The demo says "press any button to play", so one press has to be enough
+    leaveAttractForPlay() {
+      this.exitAttractDemo();
+      if (this.isHeroShowing()) this.startNewDay();
+    }
+
     exitAttractDemo() {
       this.inAttractMode = false;
       this.running = false;
@@ -3066,7 +3072,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (anyEdge || stepX || stepY) this.idleSec = 0;
 
         if (this.inAttractMode) {
-          if (anyEdge) this.exitAttractDemo();
+          if (anyEdge) this.leaveAttractForPlay();
           return;
         }
         if (this.draftSession && !this.draftSession.locked) {
