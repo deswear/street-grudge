@@ -1,10 +1,10 @@
 # Junie task records
 
-Three tasks are reserved for Junie in WebStorm. Each brief is ready to paste as it is.
+Three tasks are reserved for Junie in WebStorm. The first is done. Each brief is ready to paste as it is.
 
 | Task | Brief | Record |
 | --- | --- | --- |
-| Fighter choice in the booth | [01-fighter-choice.md](01-fighter-choice.md) | not run yet |
+| Fighter choice in the booth | [01-fighter-choice.md](01-fighter-choice.md) | [done, three rounds](records/01-fighter-choice.md) |
 | Crowd wave for the rooftop hazard | [02-crowd-wave.md](02-crowd-wave.md) | not run yet |
 | Booth settings for event staff | [03-booth-settings.md](03-booth-settings.md) | not run yet |
 

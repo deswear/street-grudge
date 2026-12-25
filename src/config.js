@@ -18,62 +18,62 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=18',
-    ryo: 'assets/fighter_kerem.png?v=18',
-    demir: 'assets/fighter_demir.png?v=18',
-    brutus: 'assets/fighter_demir.png?v=18',
-    zeynep: 'assets/fighter_zeynep.png?v=18',
-    chun: 'assets/fighter_zeynep.png?v=18',
-    kadir: 'assets/fighter_kadir.png?v=18',
-    kenji: 'assets/fighter_kadir.png?v=18',
-    dorado: 'assets/fighter_kadir.png?v=18',
-    selin: 'assets/fighter_selin.png?v=18',
-    bison: 'assets/fighter_selin.png?v=18',
-    boss_tarik: 'assets/fighter_tarik.png?v=18',
-    tarik: 'assets/fighter_tarik.png?v=18'
+    kerem: 'assets/fighter_kerem.png?v=19',
+    ryo: 'assets/fighter_kerem.png?v=19',
+    demir: 'assets/fighter_demir.png?v=19',
+    brutus: 'assets/fighter_demir.png?v=19',
+    zeynep: 'assets/fighter_zeynep.png?v=19',
+    chun: 'assets/fighter_zeynep.png?v=19',
+    kadir: 'assets/fighter_kadir.png?v=19',
+    kenji: 'assets/fighter_kadir.png?v=19',
+    dorado: 'assets/fighter_kadir.png?v=19',
+    selin: 'assets/fighter_selin.png?v=19',
+    bison: 'assets/fighter_selin.png?v=19',
+    boss_tarik: 'assets/fighter_tarik.png?v=19',
+    tarik: 'assets/fighter_tarik.png?v=19'
   });
   SG.FIGHTER_ACTION_SPRITE_MAP = Object.freeze({
     kerem: Object.freeze({
-      punch: 'assets/fighter_kerem_punch.png?v=18',
-      kick: 'assets/fighter_kerem_kick.png?v=18',
-      block: 'assets/fighter_kerem_block.png?v=18',
-      hit: 'assets/fighter_kerem_hit.png?v=18',
-      ko: 'assets/fighter_kerem_ko.png?v=18'
+      punch: 'assets/fighter_kerem_punch.png?v=19',
+      kick: 'assets/fighter_kerem_kick.png?v=19',
+      block: 'assets/fighter_kerem_block.png?v=19',
+      hit: 'assets/fighter_kerem_hit.png?v=19',
+      ko: 'assets/fighter_kerem_ko.png?v=19'
     }),
     demir: Object.freeze({
-      punch: 'assets/fighter_demir_punch.png?v=18',
-      kick: 'assets/fighter_demir_kick.png?v=18',
-      block: 'assets/fighter_demir_block.png?v=18',
-      hit: 'assets/fighter_demir_hit.png?v=18',
-      ko: 'assets/fighter_demir_ko.png?v=18'
+      punch: 'assets/fighter_demir_punch.png?v=19',
+      kick: 'assets/fighter_demir_kick.png?v=19',
+      block: 'assets/fighter_demir_block.png?v=19',
+      hit: 'assets/fighter_demir_hit.png?v=19',
+      ko: 'assets/fighter_demir_ko.png?v=19'
     }),
     kadir: Object.freeze({
-      punch: 'assets/fighter_kadir_punch.png?v=18',
-      kick: 'assets/fighter_kadir_kick.png?v=18',
-      block: 'assets/fighter_kadir_block.png?v=18',
-      hit: 'assets/fighter_kadir_hit.png?v=18',
-      ko: 'assets/fighter_kadir_ko.png?v=18'
+      punch: 'assets/fighter_kadir_punch.png?v=19',
+      kick: 'assets/fighter_kadir_kick.png?v=19',
+      block: 'assets/fighter_kadir_block.png?v=19',
+      hit: 'assets/fighter_kadir_hit.png?v=19',
+      ko: 'assets/fighter_kadir_ko.png?v=19'
     }),
     boss_tarik: Object.freeze({
-      punch: 'assets/fighter_tarik_punch.png?v=18',
-      kick: 'assets/fighter_tarik_kick.png?v=18',
-      block: 'assets/fighter_tarik_block.png?v=18',
-      hit: 'assets/fighter_tarik_hit.png?v=18',
-      ko: 'assets/fighter_tarik_ko.png?v=18'
+      punch: 'assets/fighter_tarik_punch.png?v=19',
+      kick: 'assets/fighter_tarik_kick.png?v=19',
+      block: 'assets/fighter_tarik_block.png?v=19',
+      hit: 'assets/fighter_tarik_hit.png?v=19',
+      ko: 'assets/fighter_tarik_ko.png?v=19'
     }),
     zeynep: Object.freeze({
-      punch: 'assets/fighter_zeynep_punch.png?v=18',
-      kick: 'assets/fighter_zeynep_kick.png?v=18',
-      block: 'assets/fighter_zeynep_block.png?v=18',
-      hit: 'assets/fighter_zeynep_hit.png?v=18',
-      ko: 'assets/fighter_zeynep_ko.png?v=18'
+      punch: 'assets/fighter_zeynep_punch.png?v=19',
+      kick: 'assets/fighter_zeynep_kick.png?v=19',
+      block: 'assets/fighter_zeynep_block.png?v=19',
+      hit: 'assets/fighter_zeynep_hit.png?v=19',
+      ko: 'assets/fighter_zeynep_ko.png?v=19'
     }),
     selin: Object.freeze({
-      punch: 'assets/fighter_selin_punch.png?v=18',
-      kick: 'assets/fighter_selin_kick.png?v=18',
-      block: 'assets/fighter_selin_block.png?v=18',
-      hit: 'assets/fighter_selin_hit.png?v=18',
-      ko: 'assets/fighter_selin_ko.png?v=18'
+      punch: 'assets/fighter_selin_punch.png?v=19',
+      kick: 'assets/fighter_selin_kick.png?v=19',
+      block: 'assets/fighter_selin_block.png?v=19',
+      hit: 'assets/fighter_selin_hit.png?v=19',
+      ko: 'assets/fighter_selin_ko.png?v=19'
     })
   });
   SG.FIGHTER_ACTION_SPRITES = {};
@@ -101,19 +101,19 @@ window.StreetGrudge = window.StreetGrudge || {};
     return found && found._ready ? found : null;
   };
   SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem_punch.png?v=18',
-    ryo: 'assets/fighter_kerem_punch.png?v=18',
-    demir: 'assets/fighter_demir_punch.png?v=18',
-    brutus: 'assets/fighter_demir_punch.png?v=18',
-    kadir: 'assets/fighter_kadir_punch.png?v=18',
-    kenji: 'assets/fighter_kadir_punch.png?v=18',
-    dorado: 'assets/fighter_kadir_punch.png?v=18',
-    boss_tarik: 'assets/fighter_tarik_punch.png?v=18',
-    tarik: 'assets/fighter_tarik_punch.png?v=18',
-    zeynep: 'assets/fighter_zeynep_punch.png?v=18',
-    chun: 'assets/fighter_zeynep_punch.png?v=18',
-    selin: 'assets/fighter_selin_punch.png?v=18',
-    bison: 'assets/fighter_selin_punch.png?v=18'
+    kerem: 'assets/fighter_kerem_punch.png?v=19',
+    ryo: 'assets/fighter_kerem_punch.png?v=19',
+    demir: 'assets/fighter_demir_punch.png?v=19',
+    brutus: 'assets/fighter_demir_punch.png?v=19',
+    kadir: 'assets/fighter_kadir_punch.png?v=19',
+    kenji: 'assets/fighter_kadir_punch.png?v=19',
+    dorado: 'assets/fighter_kadir_punch.png?v=19',
+    boss_tarik: 'assets/fighter_tarik_punch.png?v=19',
+    tarik: 'assets/fighter_tarik_punch.png?v=19',
+    zeynep: 'assets/fighter_zeynep_punch.png?v=19',
+    chun: 'assets/fighter_zeynep_punch.png?v=19',
+    selin: 'assets/fighter_selin_punch.png?v=19',
+    bison: 'assets/fighter_selin_punch.png?v=19'
   });
   SG.FIGHTER_PUNCH_SPRITES = {};
   SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
@@ -123,7 +123,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=18';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=19';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -138,8 +138,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=18',
-    1: 'assets/stage_street.jpg?v=18'
+    0: 'assets/stage_subway.jpg?v=19',
+    1: 'assets/stage_street.jpg?v=19'
   });
   // Floor 2 (the rooftop) is drawn by src/rooftop.js, so it has no entry in STAGE_BG_MAP.
   SG.ARENAS = Object.freeze([
@@ -241,9 +241,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=18',
-    trash: 'assets/prop_trash.png?v=18',
-    espresso: 'assets/prop_espresso.png?v=18'
+    hydrant: 'assets/prop_hydrant.png?v=19',
+    trash: 'assets/prop_trash.png?v=19',
+    espresso: 'assets/prop_espresso.png?v=19'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
