@@ -13,7 +13,7 @@ These rules govern every automated or AI-assisted change made in this repository
 
 ## 3. IP & Category 3 (Event Mini Game) Compliance
 - **Zero third-party game IP**: Do not use Riot Games, League of Legends, or VALORANT character names, ability names, artwork, logos, or audio. All fighters, stages, and pick/ban mechanics (`special`, `super`, `parry`, `dash`, `hydrant`) remain 100% original Street Grudge assets.
-- **Booth kiosk ergonomics**: Keep matches crisp (75s cap), ensure idle screens roll into Attract Mode (15s), guarantee 10s Pick/Ban auto-resolves deterministically when expired so queues never stall, and keep frame pacing smooth at 60 FPS on 8 GB RAM laptops.
+- **Booth kiosk ergonomics**: Keep matches crisp (best of three, 35-second rounds), ensure idle screens roll into Attract Mode (15s), guarantee 10s Pick/Ban auto-resolves deterministically when expired so queues never stall, and keep frame pacing smooth at 60 FPS on 8 GB RAM laptops.
 
 ## 4. Verification Before Every Commit
 - Run syntax checks on every script in `src/`:

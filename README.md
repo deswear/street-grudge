@@ -2,7 +2,7 @@
 
 You and your rival start the day on opposite sides of town. Find each other — across three floors, or in the open city — before the **Grudge Meter** hits `0%` and you forget why you were mad.
 
-**[Play Street Grudge](https://deswear.github.io/street-grudge/)** in the browser. Nothing to install. After the first load it also runs offline.
+**[Play Street Grudge](https://deswear.github.io/street-grudge/)** in the browser, or open the [event booth version](https://deswear.github.io/street-grudge/?mode=booth&lang=en&seed=ROOFTOP). Nothing to install. After the first load it also runs offline.
 
 ![Side-view fight in Street Grudge](assets/screenshot.png)
 
@@ -13,7 +13,7 @@ Satirical 2D arcade fighting & city-search game blending **Classic 2-Screen Side
 Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 
 - **Modüler Sürüm:** `index.html` dosyasına çift tıklayıp herhangi bir modern tarayıcıda (Chrome, Edge, Firefox) açın.
-- **Tek Dosya (Portable) Sürüm:** `street-grudge-tek-dosya.html` — tüm CSS ve `src/*.js` modülleri tek bir çevrimdışı HTML dosyasına gömülüdür; tek başına taşınıp açılabilir.
+- **Tek Dosya (Portable) Sürüm:** `street-grudge-tek-dosya.html` — tüm CSS ve `src/*.js` modülleri tek bir çevrimdışı HTML dosyasına gömülüdür. Dövüşçü ve arena görselleri için yanında `assets/` klasörü durmalıdır.
 - **Masaüstü Tek-Tık Başlatıcılar (Desktop Launchers):**
   - **Windows:** `OYUNU_BASLAT.bat`
   - **macOS:** `OYUNU_BASLAT.command`
@@ -31,7 +31,7 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 - **3 Katlı Şehir (3 Interconnected Vertical Floors — `src/sidefighter.js`):**
   - **Kat 0:** Metro Tüneli (`Subway Tunnel`)
   - **Kat 1:** Ana Cadde (`Main Street`)
-  - **Kat 2:** Ofis & Üst Geçit (`Office Skybridge`)
+  - **Kat 2:** Çatı İzleme Partisi (`Rooftop Watch Party`): dev ekran, turnuva tablosu ve seyirci. Her tur altın saatten geceye ilerler; tamamı `src/rooftop.js` içinde kodla çizilir.
   - Parlayan merdiven ve asansörlerde `[W]` / `[↑]` ile kat değiştirip rakibin önünü kesin.
 - **5 Oynanabilir Dövüşçü (5 Playable Fighters):**
   - **KEREM "HADOU-KAHVE"** — Dengeli Karateci • Ateş Topu (`Kin Hadou-Dalgası` / `Petty Hadou-Blast`)
@@ -60,6 +60,7 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 - `src/world.js` — Downtown/Uptown harita düzeni, binalar, metro, asansör, çarpışma fiziği
 - `src/fighters.js` — Dövüşçü sınıfı, öfke çarpanı, parry/süper ve saldırı mekanikleri
 - `src/renderer.js` — Cel-shaded çizgi roman 2D renderer, 3D paralaks çatılar, split-screen ve minimap
+- `src/rooftop.js` — Çatı izleme partisi arenası: gökyüzü, seyirci, dev ekran
 - `src/sidefighter.js` — v3 Yan görünüm 2 ekran Street Fighter arama motoru, 3 katlı sahne, merdiven/asansör ve arena birleşimi
 - `src/game.js` — Birleşik oyun döngüsü (`sf1p`, `arcade`, `sf2p`, `topdown`), girdi yönetimi, AI FSM, korumalı skor kaydı ve HUD senkronizasyonu
 - `OYUNU_BASLAT.bat` / `OYUNU_BASLAT.command` / `Street_Grudge_Oyna.url` — Masaüstü ve web başlatıcılar

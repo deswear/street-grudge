@@ -145,6 +145,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.tone(200, 62, 0.38, 'sawtooth', 0.10);
       this.tone(520, 660, 0.10, 'sine', 0.09, 0.32);
     }
+    crowdCheer() {
+      // Layered noise bands swell like a small rooftop crowd, plus two whistles
+      this.noise(1.1, 0.10, 1100);
+      this.noise(0.9, 0.08, 1900, 0.12);
+      this.noise(0.8, 0.06, 700, 0.22);
+      this.tone(1500, 2300, 0.16, 'sine', 0.035, 0.18);
+      this.tone(2300, 1700, 0.2, 'sine', 0.03, 0.36);
+    }
     challenger() {
       this.tone(330, 330, 0.10, 'square', 0.13, 0);
       this.tone(440, 440, 0.10, 'square', 0.13, 0.10);

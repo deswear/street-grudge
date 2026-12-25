@@ -4,7 +4,7 @@
  * Classic 2D Side-View Street Fighter combat meets satirical open-city search!
  * - Left Screen: Player 1 starts on the WEST side and travels RIGHT (→)
  * - Right Screen: Rival (AI or P2) starts on the EAST side and travels LEFT (←)
- * - 3 Interconnected Vertical Floors: Underground Subway (0), City Street (1), Skybridge/Offices (2)
+ * - 3 Interconnected Vertical Floors: Underground Subway (0), City Street (1), Rooftop Watch Party (2)
  * - Use [W] / [↑] at glowing Stairs & Elevators to switch floors and intercept your rival!
  * - The moment both fighters meet on the same floor, the split-screen SHATTERS into
  *   a classic single-screen 2D Street Fighter arena!
@@ -15,6 +15,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 (function (SG) {
   'use strict';
 
+  const ROOFTOP_FLOOR = 2;
   const STAGE_W = 1440;
   const ARENA_WALL_PAD = 72;
   const GROUND_Y = 0; // Relative floor ground offset inside each arena
@@ -120,6 +121,11 @@ window.StreetGrudge = window.StreetGrudge || {};
         arenaFloor === 1 ? 0 : (arenaFloor === 0 ? 2 : 1),
         arenaFloor === 1 ? 2 : (arenaFloor === 0 ? 1 : 0)
       ];
+      // The rooftop keeps its place and moves through the evening instead: golden hour, dusk, night.
+      if (arenaFloor === ROOFTOP_FLOOR) this.roundRotation = [ROOFTOP_FLOOR, ROOFTOP_FLOOR, ROOFTOP_FLOOR];
+      this.aiKnownBans = new Set();
+      this.crowdHype = 0.2;
+      this.crowdCheerCd = 0;
       this.p1SpawnTemplate = p1Template;
       this.p2SpawnTemplate = p2Template;
       this.startSeed = options && options.seed ? options.seed : null;
@@ -167,8 +173,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     getFloorNames() {
       return SG.currentLang === 'tr'
-        ? ['KAT 0: METRO TÜNELİ', 'KAT 1: ANA CADDE', 'KAT 2: OFİS & ÜST GEÇİT']
-        : ['FL 0: SUBWAY TUNNEL', 'FL 1: MAIN STREET', 'FL 2: OFFICE SKYBRIDGE'];
+        ? ['KAT 0: METRO TÜNELİ', 'KAT 1: ANA CADDE', 'ÇATI: İZLEME PARTİSİ']
+        : ['FL 0: SUBWAY TUNNEL', 'FL 1: MAIN STREET', 'ROOF: WATCH PARTY'];
     }
 
     createSideFighter(tpl, playerNum, x, floor, facing) {
@@ -640,10 +646,74 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
+    updateCrowd(dt) {
+      if (this.arenaFloor !== ROOFTOP_FLOOR || !SG.Rooftop) return;
+      const before = this.crowdHype;
+      this.crowdHype = SG.Rooftop.computeHype(this.p1, this.p2, before, dt);
+      this.crowdCheerCd = Math.max(0, this.crowdCheerCd - dt);
+      // One cheer each time the party gets loud, never a constant roar
+      if (!this.attractMode && before < 0.8 && this.crowdHype >= 0.8 && this.crowdCheerCd <= 0) {
+        this.crowdCheerCd = 5;
+        const sfx = this.game && this.game.sfx;
+        if (sfx && typeof sfx.crowdCheer === 'function') sfx.crowdCheer();
+      }
+    }
+
+    getRooftopState() {
+      const nowMs = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
+      const base = { time: nowMs / 1000, lang: SG.currentLang, hype: 0.25, phase: 0, view: 'bracket' };
+      if (!this.active || !this.p1 || !this.p2) {
+        if (this.game && typeof this.game.getMenuScreen === 'function') Object.assign(base, this.game.getMenuScreen(base.time));
+        return base;
+      }
+      const nameOf = (f) => (typeof SG.getFighterDisplayName === 'function' ? SG.getFighterDisplayName(f, true) : f.short);
+      const spriteOf = (f) => (typeof SG.getFighterSprite === 'function' ? SG.getFighterSprite(f.id) : null);
+      const n1 = nameOf(this.p1);
+      const n2 = nameOf(this.p2);
+      const tr = SG.currentLang === 'tr';
+      base.hype = this.crowdHype;
+      base.phase = SG.Rooftop.phaseForRound(this.roundNumber);
+      base.p1 = { name: n1, grudge: this.p1.grudge, sprite: spriteOf(this.p1) };
+      base.p2 = { name: n2, grudge: this.p2.grudge, sprite: spriteOf(this.p2) };
+      base.roundLabel = `${this.p1RoundWins} - ${this.p2RoundWins}`;
+      base.ticker = SG.t('rooftopTicker') || '';
+      base.view = 'fight';
+      const raging = (this.p1.rageBreakTimer || 0) > 0 ? n1 : ((this.p2.rageBreakTimer || 0) > 0 ? n2 : '');
+      if (raging) base.shout = SG.t('rooftopRage') || 'FURIOUS!';
+      if (this.p1.ko || this.p2.ko) {
+        base.view = 'ko';
+        base.koTitle = 'K.O.!!';
+        base.winnerName = this.p1.ko ? n2 : n1;
+      } else if (this.storyCardTimer > 0 && this.storyCard && this.storyCard.floor === ROOFTOP_FLOOR) {
+        // Small windows crop the screen, so the ribbon tells the story there instead
+        if (!SG.Rooftop.isScreenVisible(this.game.viewW, this.game.viewH)) {
+          base.view = 'blank';
+          return base;
+        }
+        const fill = (s) => SG.Rooftop.fillStoryText(s, n1, n2);
+        base.view = 'story';
+        base.story = {
+          act: tr ? this.storyCard.actTr : this.storyCard.actEn,
+          headline: tr ? this.storyCard.headlineTr : this.storyCard.headlineEn,
+          banter: (tr ? this.storyCard.banterTr : this.storyCard.banterEn).map(fill)
+        };
+      }
+      return base;
+    }
+
+    drawRooftop(ctx, vx, vy, vw, vh, camX, sx, sy) {
+      SG.Rooftop.draw(
+        ctx,
+        { x: vx, y: vy, w: vw, h: vh, camX, stageW: STAGE_W, shakeX: sx, shakeY: sy },
+        this.getRooftopState()
+      );
+    }
+
     showStoryActCard(floor) {
       if (typeof SG.getStoryAct !== 'function') return;
-      this.storyCard = SG.getStoryAct(floor);
-      this.storyCardTimer = 2.4;
+      this.storyCard = SG.getStoryAct(floor, this.roundNumber, !!(this.p2 && this.p2.isBoss));
+      // On the rooftop the big screen tells the story, so nothing covers the fighters and it can stay longer.
+      this.storyCardTimer = floor === ROOFTOP_FLOOR ? 4.2 : 2.4;
     }
 
     triggerReceipts(f) {
@@ -735,8 +805,8 @@ window.StreetGrudge = window.StreetGrudge || {};
           owner: f,
           hitDone: false
         };
-      } else if (f.floor === 2) {
-        // Office Skybridge: AIR DRAFT whipping receipts & sticky notes
+      } else if (f.floor === ROOFTOP_FLOOR) {
+        // Rooftop: AIR DRAFT whipping receipts & sticky notes
         const slips = [];
         const vw = (this.game && this.game.viewW) || 1280;
         for (let i = 0; i < 18; i++) {
@@ -753,7 +823,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
         this.stageHazard = {
           kind: 'draft',
-          floor: 2,
+          floor: f.floor,
           timer: 1.75,
           maxTimer: 1.75,
           dir: f.facing,
@@ -776,6 +846,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     finishRound(roundWinnerNum, reason) {
+      this.lastFinishReason = reason === 'timeup' ? 'timeup' : 'ko';
       if (this.attractMode) {
         if (typeof this.game.restartAttractDemo === 'function') this.game.restartAttractDemo();
         return;
@@ -816,6 +887,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     beginNextRound(lastRoundWinnerNum) {
       this.roundNumber += 1;
+      this.game.comboCount = 0;
+      this.game.comboTimer = 0;
       const nextFloor = this.roundRotation[(this.roundNumber - 1) % this.roundRotation.length];
       this.arenaFloor = nextFloor;
       this.buildStage();
@@ -961,6 +1034,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
     update(dt) {
       if (!this.active) return;
+      this.updateCrowd(dt);
       this.shake = Math.max(0, this.shake - dt * 36);
       this.mergeFlash = Math.max(0, this.mergeFlash - dt);
       this.storyCardTimer = Math.max(0, this.storyCardTimer - dt);
@@ -999,11 +1073,11 @@ window.StreetGrudge = window.StreetGrudge || {};
           if (!hz.hitDone && elapsed >= 0.25) {
             hz.hitDone = true;
             this.shake = Math.max(this.shake, 9);
-            if (opp && !opp.ko && opp.floor === 2) {
+            if (opp && !opp.ko && opp.floor === hz.floor) {
               opp.vx += hz.dir * 430;
               opp.vy = Math.min(opp.vy, -150);
               this.applyHit(hz.owner, opp, 'shockwave', 10);
-              this.spawnPopup(opp.x, opp.y - 204, SG.t('airDraft') || 'AIR DRAFT!!', '#f8fafc', 1.18, 2);
+              this.spawnPopup(opp.x, opp.y - 246, SG.t('airDraft') || 'AIR DRAFT!!', '#f8fafc', 1.18, hz.floor);
             }
           }
         }
@@ -1364,6 +1438,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
     }
 
+    // The AI walks into a ban once, like a person would, then stops trying
+    aiSpecial(r) {
+      const move = r.superMeter >= 100 ? 'super' : 'special';
+      if (this.isBannedFor(r, move)) {
+        const key = `${r.playerNum}:${move}`;
+        if (this.aiKnownBans.has(key)) {
+          this.startAttack(r, 'kick');
+          return;
+        }
+        this.aiKnownBans.add(key);
+      }
+      this.startSpecial(r);
+    }
+
     updateAiRival(r, p1, dt) {
       this.updateFighter(r, p1, dt);
       if (r.ko || r.hitstun > 0 || r.knockdown > 0) {
@@ -1421,16 +1509,16 @@ window.StreetGrudge = window.StreetGrudge || {};
           r.blocking = p1.attackTimer > 0 && absDx < 115 && Math.random() < Math.min(0.45, 0.25 * pace);
           if (!r.blocking) {
             if (p1.y < -30 && absDx < 110 && r.y === 0) {
-              if (Math.random() < 0.55) this.startSpecial(r);
+              if (Math.random() < 0.55) this.aiSpecial(r);
               else r.vy = -640;
             } else if (absDx < 92) {
               const roll = Math.random();
               if (roll < 0.42) this.startAttack(r, 'punch');
               else if (roll < 0.72) this.startAttack(r, 'kick');
               else if (roll < 0.88) this.startAttack(r, 'sweep');
-              else this.startSpecial(r);
+              else this.aiSpecial(r);
             } else if (absDx > 145 && absDx < 360 && r.specialCd <= 0 && Math.random() < 0.35) {
-              this.startSpecial(r);
+              this.aiSpecial(r);
             } else if (absDx > 145 && r.dashCd <= 0 && Math.random() < 0.30) {
               this.startDash(r);
             } else if (absDx > 130 && Math.random() < 0.18 && r.y === 0) {
@@ -1537,12 +1625,40 @@ window.StreetGrudge = window.StreetGrudge || {};
     renderMenuBackdrop(ctx, vw, vh) {
       ctx.fillStyle = '#0b1220';
       ctx.fillRect(0, 0, vw, vh);
-      const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(1) : null;
+      const menuFloor = this.game && Number.isInteger(this.game.selectedArenaFloor) ? this.game.selectedArenaFloor : 1;
+      if (menuFloor === ROOFTOP_FLOOR && SG.Rooftop) {
+        this.drawRooftop(ctx, 0, 0, vw, vh, STAGE_W / 2, 0, 0);
+        this.drawHeroPair(ctx, vw, vh);
+        return;
+      }
+      const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(menuFloor) : null;
       if (stageImg && stageImg.naturalWidth > 0 && stageImg.naturalHeight > 0) {
         const nowMs = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
         const panX = STAGE_W / 2 + Math.sin(nowMs * 0.00022) * 80;
         this.drawArenaStage(ctx, stageImg, 0, 0, vw, vh, panX, 0, 0);
       }
+    }
+
+    // Title screen: the two neighbors waiting on either side of the seat
+    drawHeroPair(ctx, vw, vh) {
+      if (!this.game || typeof this.game.isHeroShowing !== 'function' || !this.game.isHeroShowing()) return;
+      const pair = typeof this.game.getBoothPair === 'function' ? this.game.getBoothPair() : null;
+      if (!pair || !pair[0] || !pair[1]) return;
+      const key = `${pair[0].id}|${pair[1].id}`;
+      if (!this.heroPair || this.heroPairKey !== key) {
+        this.heroPairKey = key;
+        this.heroPair = [this.createSideFighter(pair[0], 1, 0, ROOFTOP_FLOOR, 1), this.createSideFighter(pair[1], 2, 0, ROOFTOP_FLOOR, -1)];
+        this.heroPair.forEach((f) => { f.hideBadge = true; });
+      }
+      const scale = Math.max(1, Math.min(1.55, vh / 480));
+      const reach = Math.min(230, vw * 0.24);
+      this.heroPair.forEach((f, i) => {
+        ctx.save();
+        ctx.translate(vw / 2 + (i ? reach : -reach), Math.floor(vh * 0.86));
+        ctx.scale(scale, scale);
+        this.drawSideFighterSprite(ctx, f, 0, 0);
+        ctx.restore();
+      });
     }
 
     drawStageHazardBackdrop(ctx, vx, vy, vw, vh, floor, groundScreenY) {
@@ -1658,18 +1774,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       // Petty grudge receipt quote
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 14px "Courier New", monospace';
-      const quote = String(this.receiptCard.quote || '').slice(0, 48);
+      const quote = String(this.receiptCard.quote || '').slice(0, 72);
       ctx.fillText(`"${quote}"`, sx + 16, sy + 52, slipW - 32);
       ctx.restore();
     }
 
     drawStoryActOverlay(ctx, vw, vh) {
-      if (this.storyCardTimer <= 0 || !this.storyCard) return;
+      if (this.storyCardTimer <= 0 || !this.storyCard || (this.storyCard.floor === ROOFTOP_FLOOR && SG.Rooftop && SG.Rooftop.isScreenVisible(vw, vh))) return;
       const alpha = Math.min(1, this.storyCardTimer / 0.4);
       const isTr = SG.currentLang === 'tr';
       const act = isTr ? this.storyCard.actTr : this.storyCard.actEn;
       const headline = isTr ? this.storyCard.headlineTr : this.storyCard.headlineEn;
-      const banter = isTr ? this.storyCard.banterTr : this.storyCard.banterEn;
+      const shortName = (f) => (typeof SG.getFighterDisplayName === 'function' ? SG.getFighterDisplayName(f, true) : f.short);
+      const banter = (isTr ? this.storyCard.banterTr : this.storyCard.banterEn)
+        .map((line) => line.split('{P1}').join(shortName(this.p1)).split('{P2}').join(shortName(this.p2)));
       const ribbonW = Math.min(680, vw - 80);
       const ribbonH = 82;
       const rx = Math.round((vw - ribbonW) / 2);
@@ -1741,7 +1859,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.save();
       const stageImg = (typeof SG.getStageBg === 'function') ? SG.getStageBg(floor) : null;
       // Unmirrored 1:1 ground-locked painted arena backdrop (with procedural fallback while loading)
-      if (stageImg) {
+      if (floor === ROOFTOP_FLOOR && SG.Rooftop) {
+        this.drawRooftop(ctx, vx, vy, vw, vh, camX, sx, sy);
+      } else if (stageImg) {
         this.drawArenaStage(ctx, stageImg, vx, vy, vw, vh, camX, sx, sy);
       } else if (floor === 0) {
         // FLOOR 0: UNDERGROUND METRO SUBWAY TUNNEL
@@ -1787,30 +1907,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.fillRect(vx, groundScreenY, vw, vh - groundScreenY);
         ctx.fillStyle = '#facc15';
         ctx.fillRect(vx, groundScreenY, vw, 10);
-      } else if (floor === 2) {
-        // FLOOR 2: UPTOWN OFFICE SKYBRIDGE / GLASS ATRIUM
-        const g = ctx.createLinearGradient(0, vy, 0, groundScreenY);
-        g.addColorStop(0, '#38bdf8');
-        g.addColorStop(1, '#e0f2fe');
-        ctx.fillStyle = g;
-        ctx.fillRect(vx, vy, vw, vh);
-
-        // Glass window mullions & skyline silhouettes
-        const winOff = -(camX * 0.45) % 180;
-        for (let wx = vx + winOff - 180; wx < vx + vw + 180; wx += 180) {
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillRect(wx + 20, groundScreenY - 220, 75, 220);
-          ctx.fillStyle = '#64748b';
-          ctx.fillRect(wx + 100, groundScreenY - 165, 65, 165);
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(wx, vy); ctx.lineTo(wx, groundScreenY); ctx.stroke();
-        }
-        // Polished office marble floor
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(vx, groundScreenY, vw, vh - groundScreenY);
-        ctx.fillStyle = '#111';
-        ctx.fillRect(vx, groundScreenY, vw, 5);
       } else {
         // FLOOR 1: VIBRANT ARCADE STREET FIGHTER SUNSET CITY STREET!
         const g = ctx.createLinearGradient(0, vy, 0, groundScreenY);
@@ -2411,7 +2507,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.restore();
 
         // Crisp overhead fighter identity badge (unflipped)
-        if (!f.ko) {
+        if (!f.ko && !f.hideBadge) {
           const badgeText = f.playerNum === 1
             ? 'P1'
             : (this.is2P && this.p2HumanJoined ? 'P2' : ((this.boothMode || this.is2P) ? 'P2 · AI' : 'CPU'));

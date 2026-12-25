@@ -21,13 +21,13 @@
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
 
   <div id="bootSplash" class="boot-splash" role="status" aria-live="polite">
     <div class="boot-card comic-border">
-      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=16" alt="" />
+      <img class="boot-emblem" src="assets/fighter_zeynep.png?v=17" alt="" />
       <div class="boot-mark font-arcade">SG</div>
       <div class="boot-logo font-arcade text-outline">STREET GRUDGE</div>
       <div class="boot-track"><div class="boot-fill"></div></div>
@@ -182,6 +182,14 @@
        TITLE / MODE & FIGHTER SELECT MODAL
        ========================================================================= -->
   <div id="startModal" class="modal-backdrop">
+    <section id="heroScreen" class="hero-screen">
+      <h1 id="heroTitle" class="hero-title font-arcade">STREET GRUDGE</h1>
+      <button id="heroPress" class="hero-press font-arcade" type="button">PRESS ANY BUTTON</button>
+      <div class="hero-links font-pixel">
+        <button id="btnHeroOptions" type="button">OPTIONS</button>
+        <button id="btnHeroLang" type="button">EN | TR</button>
+      </div>
+    </section>
     <div class="modal-card comic-border halftone-bg">
       <div class="modal-top-bar">
         <span class="ribbon-tag comic-border-sm font-pixel">STREET GRUDGE v3 — DIRECTOR'S CUT</span>
@@ -196,7 +204,7 @@
 
       <!-- PRIMARY BOOTH HERO + COLLAPSIBLE EXTRA MODES -->
       <div class="mode-hero-row">
-        <button id="btnModeBooth" class="mode-btn mode-booth mode-active comic-border-sm font-arcade">🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)</button>
+        <button id="btnModeBooth" class="mode-btn mode-booth mode-active comic-border-sm font-arcade">STANT DÜELLOSU</button>
       </div>
       <button id="btnMoreModes" class="more-modes-toggle font-pixel" type="button" aria-expanded="false">+ Diğer Modlar (1v1, Arcade, 2P)</button>
       <div id="extraModesDrawer" class="hidden mode-row mode-3">
@@ -269,6 +277,7 @@
           <input id="boothInitialsInput" class="booth-initials-input font-arcade" type="text" maxlength="3" autocomplete="off" placeholder="AAA" aria-label="3-letter initials" />
           <button id="btnSaveBoothScore" class="booth-save-btn comic-border-sm font-arcade">SKORU KAYDET</button>
         </div>
+        <div id="padEndHint" class="pad-end-hint font-pixel hidden"></div>
         <div id="boothEndLeaderboard" class="booth-lb-rows font-pixel"></div>
         <div id="boothTelemetryLine" class="booth-telemetry-line font-pixel"></div>
         <div class="booth-card-preview">
@@ -313,16 +322,17 @@
   </div>
 
   <!-- MODULAR ENGINE SCRIPTS (100% Offline, Zero Server Needed) -->
-  <script defer src="src/security.js?v=16"></script>
-  <script defer src="src/booth.js?v=16"></script>
-  <script defer src="src/config.js?v=16"></script>
-  <script defer src="src/encounters.js?v=16"></script>
-  <script defer src="src/community.js?v=16"></script>
-  <script defer src="src/audio.js?v=16"></script>
-  <script defer src="src/world.js?v=16"></script>
-  <script defer src="src/fighters.js?v=16"></script>
-  <script defer src="src/renderer.js?v=16"></script>
-  <script defer src="src/sidefighter.js?v=16"></script>
-  <script defer src="src/game.js?v=16"></script>
+  <script defer src="src/security.js?v=17"></script>
+  <script defer src="src/booth.js?v=17"></script>
+  <script defer src="src/config.js?v=17"></script>
+  <script defer src="src/encounters.js?v=17"></script>
+  <script defer src="src/community.js?v=17"></script>
+  <script defer src="src/audio.js?v=17"></script>
+  <script defer src="src/world.js?v=17"></script>
+  <script defer src="src/fighters.js?v=17"></script>
+  <script defer src="src/renderer.js?v=17"></script>
+  <script defer src="src/rooftop.js?v=17"></script>
+  <script defer src="src/sidefighter.js?v=17"></script>
+  <script defer src="src/game.js?v=17"></script>
 </body>
 </html>
