@@ -168,7 +168,11 @@ test('Victory summary chooses deterministic KO and time-up lines', () => {
   );
   assert.equal(
     Booth.createBoothVictorySummary({ winnerPlayerNum: 2, durationSec: 41, reason: 'timeup' }),
-    'P2 forgot why they were mad at 0:41'
+    'P2 held on until the 0:41 bell'
+  );
+  assert.equal(
+    Booth.createBoothVictorySummary({ winnerPlayerNum: 0, durationSec: 35, reason: 'timeup' }),
+    'Both forgot why they were mad at 0:35'
   );
 });
 
@@ -754,7 +758,7 @@ test('Dedicated 1440px unmirrored arenas eliminate stairs, clamp walls, and trig
   const sandbox = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'src', 'config.js'), 'utf8'), sandbox);
   const arenas = sandbox.window.StreetGrudge.ARENAS;
-  assert.deepEqual([...arenas].map((a) => a.id), ['street', 'subway', 'skybridge']);
+  assert.deepEqual([...arenas].map((a) => a.id), ['street', 'subway', 'rooftop']);
   for (const a of arenas) {
     assert.doesNotMatch(a.labelEn, /[şğıİçöüŞĞÇÖÜ]/);
   }
@@ -915,7 +919,7 @@ test('PR #43 RECEIPTS triggers freeze-frame guard-break and per-arena hazards ac
     assert.equal(engine.stageHazard.floor, 0);
   }
 
-  // Office Skybridge (floor 2): AIR DRAFT whipping receipt slips
+  // Rooftop watch party (floor 2): AIR DRAFT whipping receipt slips
   {
     const { engine } = createSideEngineHarness();
     engine.start(true, zeynep, selin, { mode: 'booth', stageFloor: 2, seed: 'rcpt-sky' });
@@ -958,8 +962,9 @@ test('PR #43 STORY_ACTS defines ONE PASS 2019 3-act arc with zero Turkish diacri
   assert.deepEqual([...SG.STORY_ACTS].map((a) => a.floor), [1, 0, 2]);
   assert.match(SG.getStoryAct(1).headlineEn, /ONE PASS/);
   assert.match(SG.getStoryAct(0).headlineEn, /EXPRESS/);
-  assert.match(SG.getStoryAct(2).headlineEn, /47 WARNINGS/);
-  for (const act of SG.STORY_ACTS) {
+  assert.match(SG.getStoryAct(2).headlineEn, /ONE FRONT-ROW SEAT/);
+  assert.match(SG.getStoryAct(2, 1, true).headlineEn, /47 WARNINGS/);
+  for (const act of [...SG.STORY_ACTS, ...SG.ROOFTOP_ACTS, SG.BOSS_ACT]) {
     assert.doesNotMatch(act.actEn, trDiacritics);
     assert.doesNotMatch(act.headlineEn, trDiacritics);
     for (const line of act.banterEn) assert.doesNotMatch(line, trDiacritics);

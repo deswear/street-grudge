@@ -18,62 +18,62 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=16',
-    ryo: 'assets/fighter_kerem.png?v=16',
-    demir: 'assets/fighter_demir.png?v=16',
-    brutus: 'assets/fighter_demir.png?v=16',
-    zeynep: 'assets/fighter_zeynep.png?v=16',
-    chun: 'assets/fighter_zeynep.png?v=16',
-    kadir: 'assets/fighter_kadir.png?v=16',
-    kenji: 'assets/fighter_kadir.png?v=16',
-    dorado: 'assets/fighter_kadir.png?v=16',
-    selin: 'assets/fighter_selin.png?v=16',
-    bison: 'assets/fighter_selin.png?v=16',
-    boss_tarik: 'assets/fighter_tarik.png?v=16',
-    tarik: 'assets/fighter_tarik.png?v=16'
+    kerem: 'assets/fighter_kerem.png?v=17',
+    ryo: 'assets/fighter_kerem.png?v=17',
+    demir: 'assets/fighter_demir.png?v=17',
+    brutus: 'assets/fighter_demir.png?v=17',
+    zeynep: 'assets/fighter_zeynep.png?v=17',
+    chun: 'assets/fighter_zeynep.png?v=17',
+    kadir: 'assets/fighter_kadir.png?v=17',
+    kenji: 'assets/fighter_kadir.png?v=17',
+    dorado: 'assets/fighter_kadir.png?v=17',
+    selin: 'assets/fighter_selin.png?v=17',
+    bison: 'assets/fighter_selin.png?v=17',
+    boss_tarik: 'assets/fighter_tarik.png?v=17',
+    tarik: 'assets/fighter_tarik.png?v=17'
   });
   SG.FIGHTER_ACTION_SPRITE_MAP = Object.freeze({
     kerem: Object.freeze({
-      punch: 'assets/fighter_kerem_punch.png?v=16',
-      kick: 'assets/fighter_kerem_kick.png?v=16',
-      block: 'assets/fighter_kerem_block.png?v=16',
-      hit: 'assets/fighter_kerem_hit.png?v=16',
-      ko: 'assets/fighter_kerem_ko.png?v=16'
+      punch: 'assets/fighter_kerem_punch.png?v=17',
+      kick: 'assets/fighter_kerem_kick.png?v=17',
+      block: 'assets/fighter_kerem_block.png?v=17',
+      hit: 'assets/fighter_kerem_hit.png?v=17',
+      ko: 'assets/fighter_kerem_ko.png?v=17'
     }),
     demir: Object.freeze({
-      punch: 'assets/fighter_demir_punch.png?v=16',
-      kick: 'assets/fighter_demir_kick.png?v=16',
-      block: 'assets/fighter_demir_block.png?v=16',
-      hit: 'assets/fighter_demir_hit.png?v=16',
-      ko: 'assets/fighter_demir_ko.png?v=16'
+      punch: 'assets/fighter_demir_punch.png?v=17',
+      kick: 'assets/fighter_demir_kick.png?v=17',
+      block: 'assets/fighter_demir_block.png?v=17',
+      hit: 'assets/fighter_demir_hit.png?v=17',
+      ko: 'assets/fighter_demir_ko.png?v=17'
     }),
     kadir: Object.freeze({
-      punch: 'assets/fighter_kadir_punch.png?v=16',
-      kick: 'assets/fighter_kadir_kick.png?v=16',
-      block: 'assets/fighter_kadir_block.png?v=16',
-      hit: 'assets/fighter_kadir_hit.png?v=16',
-      ko: 'assets/fighter_kadir_ko.png?v=16'
+      punch: 'assets/fighter_kadir_punch.png?v=17',
+      kick: 'assets/fighter_kadir_kick.png?v=17',
+      block: 'assets/fighter_kadir_block.png?v=17',
+      hit: 'assets/fighter_kadir_hit.png?v=17',
+      ko: 'assets/fighter_kadir_ko.png?v=17'
     }),
     boss_tarik: Object.freeze({
-      punch: 'assets/fighter_tarik_punch.png?v=16',
-      kick: 'assets/fighter_tarik_kick.png?v=16',
-      block: 'assets/fighter_tarik_block.png?v=16',
-      hit: 'assets/fighter_tarik_hit.png?v=16',
-      ko: 'assets/fighter_tarik_ko.png?v=16'
+      punch: 'assets/fighter_tarik_punch.png?v=17',
+      kick: 'assets/fighter_tarik_kick.png?v=17',
+      block: 'assets/fighter_tarik_block.png?v=17',
+      hit: 'assets/fighter_tarik_hit.png?v=17',
+      ko: 'assets/fighter_tarik_ko.png?v=17'
     }),
     zeynep: Object.freeze({
-      punch: 'assets/fighter_zeynep_punch.png?v=16',
-      kick: 'assets/fighter_zeynep_kick.png?v=16',
-      block: 'assets/fighter_zeynep_block.png?v=16',
-      hit: 'assets/fighter_zeynep_hit.png?v=16',
-      ko: 'assets/fighter_zeynep_ko.png?v=16'
+      punch: 'assets/fighter_zeynep_punch.png?v=17',
+      kick: 'assets/fighter_zeynep_kick.png?v=17',
+      block: 'assets/fighter_zeynep_block.png?v=17',
+      hit: 'assets/fighter_zeynep_hit.png?v=17',
+      ko: 'assets/fighter_zeynep_ko.png?v=17'
     }),
     selin: Object.freeze({
-      punch: 'assets/fighter_selin_punch.png?v=16',
-      kick: 'assets/fighter_selin_kick.png?v=16',
-      block: 'assets/fighter_selin_block.png?v=16',
-      hit: 'assets/fighter_selin_hit.png?v=16',
-      ko: 'assets/fighter_selin_ko.png?v=16'
+      punch: 'assets/fighter_selin_punch.png?v=17',
+      kick: 'assets/fighter_selin_kick.png?v=17',
+      block: 'assets/fighter_selin_block.png?v=17',
+      hit: 'assets/fighter_selin_hit.png?v=17',
+      ko: 'assets/fighter_selin_ko.png?v=17'
     })
   });
   SG.FIGHTER_ACTION_SPRITES = {};
@@ -101,19 +101,19 @@ window.StreetGrudge = window.StreetGrudge || {};
     return found && found._ready ? found : null;
   };
   SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem_punch.png?v=16',
-    ryo: 'assets/fighter_kerem_punch.png?v=16',
-    demir: 'assets/fighter_demir_punch.png?v=16',
-    brutus: 'assets/fighter_demir_punch.png?v=16',
-    kadir: 'assets/fighter_kadir_punch.png?v=16',
-    kenji: 'assets/fighter_kadir_punch.png?v=16',
-    dorado: 'assets/fighter_kadir_punch.png?v=16',
-    boss_tarik: 'assets/fighter_tarik_punch.png?v=16',
-    tarik: 'assets/fighter_tarik_punch.png?v=16',
-    zeynep: 'assets/fighter_zeynep_punch.png?v=16',
-    chun: 'assets/fighter_zeynep_punch.png?v=16',
-    selin: 'assets/fighter_selin_punch.png?v=16',
-    bison: 'assets/fighter_selin_punch.png?v=16'
+    kerem: 'assets/fighter_kerem_punch.png?v=17',
+    ryo: 'assets/fighter_kerem_punch.png?v=17',
+    demir: 'assets/fighter_demir_punch.png?v=17',
+    brutus: 'assets/fighter_demir_punch.png?v=17',
+    kadir: 'assets/fighter_kadir_punch.png?v=17',
+    kenji: 'assets/fighter_kadir_punch.png?v=17',
+    dorado: 'assets/fighter_kadir_punch.png?v=17',
+    boss_tarik: 'assets/fighter_tarik_punch.png?v=17',
+    tarik: 'assets/fighter_tarik_punch.png?v=17',
+    zeynep: 'assets/fighter_zeynep_punch.png?v=17',
+    chun: 'assets/fighter_zeynep_punch.png?v=17',
+    selin: 'assets/fighter_selin_punch.png?v=17',
+    bison: 'assets/fighter_selin_punch.png?v=17'
   });
   SG.FIGHTER_PUNCH_SPRITES = {};
   SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
@@ -123,7 +123,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=16';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=17';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -138,68 +138,92 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=16',
-    1: 'assets/stage_street.jpg?v=16',
-    2: 'assets/stage_skybridge.jpg?v=16'
+    0: 'assets/stage_subway.jpg?v=17',
+    1: 'assets/stage_street.jpg?v=17'
   });
+  // Floor 2 (the rooftop) is drawn by src/rooftop.js, so it has no entry in STAGE_BG_MAP.
   SG.ARENAS = Object.freeze([
     Object.freeze({ floor: 1, id: 'street', labelEn: 'MAIN STREET', labelTr: 'ANA CADDE' }),
     Object.freeze({ floor: 0, id: 'subway', labelEn: 'SUBWAY STATION', labelTr: 'METRO İSTASYONU' }),
-    Object.freeze({ floor: 2, id: 'skybridge', labelEn: 'OFFICE SKYBRIDGE', labelTr: 'OFİS GÖKDELENİ' })
+    Object.freeze({ floor: 2, id: 'rooftop', labelEn: 'ROOFTOP WATCH PARTY', labelTr: 'ÇATI İZLEME PARTİSİ' })
   ]);
+  // "ONE PASS, 2019": one front-row pass travels from the street to the rooftop.
+  // {P1} and {P2} are replaced with the fighters on screen.
   SG.STORY_ACTS = Object.freeze([
     Object.freeze({
       floor: 1,
       id: 'act1',
       actEn: 'ACT I · MAIN STREET',
       headlineEn: 'ONE PASS. TWO NEIGHBORS. 2019 WAS NEVER SETTLED.',
-      banterEn: Object.freeze([
-        'ZEYNEP: "You kept my 2019 transit pass for six years."',
-        'SELIN: "You still owe me an iced oat latte."'
-      ]),
+      banterEn: Object.freeze(['{P1}: "That front-row pass has been mine since 2019."', '{P2}: "You still owe me an iced oat latte."']),
       actTr: 'PERDE I · ANA CADDE',
-      headlineTr: 'TEK KART. İKİ KOMŞU. 2019 HESABI HİÇ KAPANMADI.',
-      banterTr: Object.freeze([
-        'ZEYNEP: "2019 metro kartımı altı yıldır sende tutuyorsun."',
-        'SELİN: "Sen de hâlâ buzlu lattemi ısmarlamadın."'
-      ])
+      headlineTr: 'TEK BİLET. İKİ KOMŞU. 2019 HESABI HİÇ KAPANMADI.',
+      banterTr: Object.freeze(['{P1}: "O ön sıra bileti 2019\'dan beri benim."', '{P2}: "Sen de hâlâ buzlu lattemi ısmarlamadın."'])
     }),
     Object.freeze({
       floor: 0,
       id: 'act2',
       actEn: 'ACT II · SUBWAY STATION',
       headlineEn: 'THE PASS CAUGHT THE EXPRESS. THEIR FRIENDSHIP DID NOT.',
-      banterEn: Object.freeze([
-        'SELIN: "Last express out - drop the grudge!"',
-        'ZEYNEP: "Not until the gate validates my pass."'
-      ]),
+      banterEn: Object.freeze(['{P2}: "The watch party starts in ten minutes."', '{P1}: "Then hand over the pass in nine."']),
       actTr: 'PERDE II · METRO İSTASYONU',
-      headlineTr: 'KART EKSPRESE YETİŞTİ. DOSTLUK YETİŞEMEDİ.',
-      banterTr: Object.freeze([
-        'SELİN: "Son ekspres kalkıyor - kini bırak!"',
-        'ZEYNEP: "Turnike kartımı okuyana kadar asla."'
-      ])
+      headlineTr: 'BİLET EKSPRESE YETİŞTİ. DOSTLUK YETİŞEMEDİ.',
+      banterTr: Object.freeze(['{P2}: "İzleme partisine on dakika kaldı."', '{P1}: "O zaman bileti dokuz dakikada ver."'])
     }),
     Object.freeze({
       floor: 2,
       id: 'act3',
-      actEn: 'ACT III · OFFICE SKYBRIDGE',
-      headlineEn: 'CHIEF INSPECTOR TARIK FOUND 47 WARNINGS.',
-      banterEn: Object.freeze([
-        'TARIK: "Unresolved grudge, line 2019. 47 warnings."',
-        'ZEYNEP: "Stamp it APPROVED and step aside."'
-      ]),
-      actTr: 'PERDE III · OFİS GÖKDELENİ',
-      headlineTr: 'BAŞMÜFETTİŞ TARIK 47 UYARI BULDU.',
-      banterTr: Object.freeze([
-        'TARIK: "Çözülmemiş kin, satır 2019. 47 uyarı."',
-        'ZEYNEP: "ONAYLANDI mührünü bas ve çekil."'
-      ])
+      actEn: 'ACT III · GOLDEN HOUR',
+      headlineEn: 'ONE PASS. ONE FRONT-ROW SEAT LEFT.',
+      banterEn: Object.freeze(['{P1}: "My jacket was on that chair."', '{P2}: "Your jacket is not a person."']),
+      actTr: 'PERDE III · GÜN BATIMI',
+      headlineTr: 'TEK BİLET. ÖN SIRADA TEK KOLTUK.',
+      banterTr: Object.freeze(['{P1}: "O sandalyede montum vardı."', '{P2}: "Mont insan sayılmıyor."'])
     })
   ]);
-  SG.getStoryAct = function getStoryAct(floor) {
+  // The rooftop has its own line for every round because the evening moves on: sunset, dusk, night.
+  SG.ROOFTOP_ACTS = Object.freeze([
+    SG.STORY_ACTS[2],
+    Object.freeze({
+      floor: 2,
+      id: 'act3-dusk',
+      actEn: 'ACT III · DUSK',
+      headlineEn: 'THE FINAL STARTED. NOBODY IS SITTING.',
+      banterEn: Object.freeze(['{P2}: "You are blocking the screen."', '{P1}: "You are blocking my seat."']),
+      actTr: 'PERDE III · ALACAKARANLIK',
+      headlineTr: 'FİNAL BAŞLADI. HÂLÂ KİMSE OTURMADI.',
+      banterTr: Object.freeze(['{P2}: "Ekranın önünü kapatıyorsun."', '{P1}: "Sen de koltuğumun önünü."'])
+    }),
+    Object.freeze({
+      floor: 2,
+      id: 'act3-night',
+      actEn: 'ACT III · NIGHT',
+      headlineEn: 'WINNER SITS. LOSER HOLDS THE SNACKS.',
+      banterEn: Object.freeze(['{P1}: "Last chance to stand in the back."', '{P2}: "Enjoy the view of my head."']),
+      actTr: 'PERDE III · GECE',
+      headlineTr: 'KAZANAN OTURUR. KAYBEDEN ÇEREZ TAŞIR.',
+      banterTr: Object.freeze(['{P1}: "Arkada ayakta durmak için son şansın."', '{P2}: "Bütün gece ensemi izlersin."'])
+    })
+  ]);
+  SG.BOSS_ACT = Object.freeze({
+    floor: 2,
+    id: 'boss',
+    actEn: 'FINAL BOSS · DOOR CHECK',
+    headlineEn: 'CHIEF INSPECTOR TARIK FOUND 47 WARNINGS.',
+    banterEn: Object.freeze(['TARIK: "Unresolved grudge, line 2019."', '{P1}: "Stamp the pass and step aside."']),
+    actTr: 'FİNAL BOSS · KAPI KONTROLÜ',
+    headlineTr: 'BAŞMÜFETTİŞ TARIK 47 UYARI BULDU.',
+    banterTr: Object.freeze(['TARIK: "Çözülmemiş kin, satır 2019."', '{P1}: "Bileti mühürle ve çekil."'])
+  });
+  SG.getStoryAct = function getStoryAct(floor, roundNumber = 1, isBoss = false) {
+    if (isBoss) return SG.BOSS_ACT;
+    if (floor === 2) {
+      return SG.ROOFTOP_ACTS[Math.max(0, Math.min(SG.ROOFTOP_ACTS.length - 1, roundNumber - 1))];
+    }
     return SG.STORY_ACTS.find((act) => act.floor === floor) || SG.STORY_ACTS[0];
   };
+  // Index of "Took my front-row seat at the esports watch party" in both reason lists
+  SG.ROOFTOP_REASON_IDX = 7;
   SG.STAGE_BGS = {};
   SG.getStageBg = function getStageBg(floor) {
     const src = SG.STAGE_BG_MAP[floor];
@@ -217,9 +241,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=16',
-    trash: 'assets/prop_trash.png?v=16',
-    espresso: 'assets/prop_espresso.png?v=16'
+    hydrant: 'assets/prop_hydrant.png?v=17',
+    trash: 'assets/prop_trash.png?v=17',
+    espresso: 'assets/prop_espresso.png?v=17'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -533,7 +557,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       pickArena: 'ARENA:',
       arenaStreet: 'MAIN STREET',
       arenaSubway: 'SUBWAY STATION',
-      arenaSkybridge: 'OFFICE SKYBRIDGE',
+      arenaRooftop: 'ROOFTOP WATCH PARTY',
       startBtn: 'START THE DAY!',
       playAgainBtn: 'START A NEW PETTY GRUDGE [R]',
       pauseBtn: 'PAUSE',
@@ -622,7 +646,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       victoryQuote: '"Every rival in Downtown & Uptown has been settled. Your petty grudge is finally satisfied."',
       p1WinTitle: 'PLAYER 1 WINS THE BEEF!',
       p2WinTitle: 'PLAYER 2 WINS THE BEEF!',
-      vsWinQuote: '"Settled the beef right on Main Street in front of the crowd!"',
+      vsWinQuote: '"Settled in front of the whole crowd. Somebody filmed it."',
+      rooftopWinQuote: '"The seat is taken. The loser is getting snacks."',
       challengerBanner: 'RIVAL FOUND!',
       fightSub: 'LOCKED IN STREET COMBAT!',
       mergedBanner: 'BEEF LOCATED!',
@@ -671,23 +696,23 @@ window.StreetGrudge = window.StreetGrudge || {};
       radarLabel: 'RADAR',
       mapLabel: 'MAP',
       startMetaNote: 'Chiptune BGM • Parry • Ultra Super • 3 Arenas',
-      modeBooth: '🎪 BOOTH KIOSK (2P PICK/BAN • 75s)',
+      modeBooth: 'BOOTH DUEL (BAN ONE MOVE, BEST OF 3)',
       moreModesCollapsed: '+ More Modes (1v1, Arcade, 2P)',
       moreModesExpanded: '− Hide Extra Modes',
-      boothSubtitle: 'EVENT BOOTH DUEL — 10s PICK/BAN • 75s K.O.',
-      boothPitch: 'Walk up, ban one rival mechanic in <b>10 seconds</b>, settle the petty grudge in a crisp <b>75s 1v1 duel</b> (solo vs drop-in AI or instant 2P), chase a <b>Winner-Stays</b> streak, and grab an offline <b>QR Victory Card</b>.',
+      boothSubtitle: 'EVENT BOOTH DUEL: BAN ONE MOVE, WIN TWO ROUNDS',
+      boothPitch: 'Two neighbors, one front-row seat. Ban one of your rival\'s moves in <b>10 seconds</b>, then win <b>two rounds of 35 seconds</b>. The winner stays on, and everyone leaves with a <b>QR Victory Card</b>.',
       boothCard1Title: '1. 10s PICK / BAN',
       boothCard1Body: 'P1 bans for P2 <b>[1-5]</b>, P2 bans for P1 <b>[6-0]</b>. Auto-locks when time expires.',
       boothCard2Title: '2. DROP-IN 2P / AI',
       boothCard2Body: 'Play solo immediately. Press <b>Arrow keys</b> anytime to jump in as P2; idle returns to AI.',
       boothCard3Title: '3. QR VICTORY CARD',
-      boothCard3Body: 'Tracks <b>Winner-Stays</b> streaks, Ban Meta %, and builds an offline <b>760x460 PNG</b> replay card.',
+      boothCard3Body: 'Shows your streak and score. The QR code opens the same duel on a phone.',
       boothStartBtn: 'START BOOTH DUEL!',
-      boothMetaNote: '100% Offline • Drop-in AI/2P • Pure-JS QR Card • Zero External Deps',
-      draftTitle: '10s TACTICAL PICK / BAN',
-      draftSub: 'P1 bans for P2 [1-5] • P2 bans for P1 [6-0]!',
+      boothMetaNote: 'Works offline. Play alone against the AI or with a friend.',
+      draftTitle: 'BAN ONE MOVE',
+      draftSub: 'Your rival cannot use the move you ban. Then best of 3 rounds, 35 seconds each.',
       draftLockBtn: 'LOCK & FIGHT!',
-      attractBanner: 'BOOTH ATTRACT DEMO — PRESS ANY KEY OR CLICK TO PLAY',
+      attractBanner: 'DEMO · PRESS ANY BUTTON TO PLAY',
       boothLeaderboardTitle: "TODAY'S BOOTH LEADERBOARD",
       boothKingLabel: 'WINNER STAYS',
       boothSaveBtn: 'SAVE TO BOARD',
@@ -699,6 +724,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       expressBlast: 'EXPRESS BLAST!!',
       airDraft: 'AIR DRAFT!!',
       guardBreak: 'GUARD BREAK!!',
+      heroPress: 'PRESS ANY BUTTON',
+      heroOptions: 'OPTIONS',
+      boothMatchBanner: 'BEST OF 3',
+      boothMatchSub: '35 SECONDS A ROUND',
+      padDraftHint: 'D-PAD: CHOOSE · A: BAN · START: FIGHT',
+      padEndHint: 'D-PAD: INITIALS · A: SAVE AND REMATCH · B: TITLE',
+      rooftopTicker: 'SEAT A1 IS STILL EMPTY   ·   SNACKS AT THE BACK   ·   PLEASE STOP STANDING IN FRONT OF THE SCREEN   ·   ROOF CATS VS NIGHT SHIFT',
+      rooftopRage: 'FURIOUS!',
       boothDrawTitle: 'TIME UP — DRAW!',
       boothDrawQuote: 'Dead heat at the buzzer. Next challenger up!',
       distractionLines: [
@@ -720,7 +753,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       pickArena: 'ARENA:',
       arenaStreet: 'ANA CADDE',
       arenaSubway: 'METRO İSTASYONU',
-      arenaSkybridge: 'OFİS GÖKDELENİ',
+      arenaRooftop: 'ÇATI İZLEME PARTİSİ',
       startBtn: 'GÜNE BAŞLA!',
       playAgainBtn: 'YENİ KİN BAŞLAT [R]',
       pauseBtn: 'DURAKLAT',
@@ -809,7 +842,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       victoryQuote: '"Downtown ve Uptown\'daki tüm hesaplar görüldü. Saçma kinin sonunda tatmin oldu."',
       p1WinTitle: '1. OYUNCU HESABI KESTİ!',
       p2WinTitle: '2. OYUNCU HESABI KESTİ!',
-      vsWinQuote: '"Hesabı tam Ana Cadde ortasında kalabalığın önünde gördüler!"',
+      vsWinQuote: '"Hesap herkesin önünde kapandı. Biri de videoya çekti."',
+      rooftopWinQuote: '"Koltuk doldu. Kaybeden çerez almaya gidiyor."',
       challengerBanner: 'RAKİP BULUNDU!',
       fightSub: 'SOKAK DÖVÜŞÜ BAŞLADI!',
       mergedBanner: 'KARŞILAŞTILAR!',
@@ -858,23 +892,23 @@ window.StreetGrudge = window.StreetGrudge || {};
       radarLabel: 'RADAR',
       mapLabel: 'HARİTA',
       startMetaNote: 'Chiptune BGM • Parry • Ultra Süper • 3 Arena',
-      modeBooth: '🎪 BOOTH KİOSK (2P PİCK/BAN • 75sn)',
+      modeBooth: 'STANT DÜELLOSU (BİR HAMLE YASAKLA, 2 TUR KAZAN)',
       moreModesCollapsed: '+ Diğer Modlar (1v1, Arcade, 2P)',
       moreModesExpanded: '− Diğer Modları Gizle',
-      boothSubtitle: 'STANT DÜELLOSU — 10sn PICK/BAN • 75sn NAKAVT',
-      boothPitch: 'Yaklaş, <b>10 saniyede</b> rakibin 1 yeteneğini yasakla, <b>75 saniyelik</b> 1v1 düelloyu oyna (tek kişi AI\'a karşı ya da anında 2P), <b>Kazanan Kalır</b> serisi yap ve çevrimdışı <b>QR Zafer Kartı</b> al.',
+      boothSubtitle: 'STANT DÜELLOSU: BİR HAMLE YASAKLA, İKİ TUR KAZAN',
+      boothPitch: 'İki komşu, ön sırada tek koltuk. <b>10 saniyede</b> rakibinin bir hamlesini yasakla, sonra <b>35 saniyelik iki tur</b> kazan. Kazanan kalır, herkes <b>QR Zafer Kartı</b> ile ayrılır.',
       boothCard1Title: '1. 10sn PICK / BAN',
       boothCard1Body: 'P1 rakibi için <b>[1-5]</b>, P2 rakibi için <b>[6-0]</b> yasaklar. Süre bitince otomatik kilitlenir.',
       boothCard2Title: '2. ANINDA 2P / AI',
       boothCard2Body: 'Tek başına hemen başla. <b>Ok tuşlarıyla</b> istediğin an P2 katıl; boşta AI devralır.',
       boothCard3Title: '3. QR ZAFER KARTI',
-      boothCard3Body: '<b>Kazanan Kalır</b> serisi, Ban Meta % ve çevrimdışı <b>760x460 PNG</b> tekrar kartı üretir.',
+      boothCard3Body: 'Serini ve skorunu gösterir. QR kod aynı düelloyu telefonda açar.',
       boothStartBtn: 'STANT DÜELLOSUNU BAŞLAT!',
-      boothMetaNote: '%100 Çevrimdışı • Anında AI/2P • Saf JS QR Kartı • Sıfır Dış Paket',
-      draftTitle: '10 SN TAKTİKSEL PICK / BAN',
-      draftSub: 'P1 rakibi için [1-5], P2 rakibi için [6-0] ile 1 yetenek yasakla!',
+      boothMetaNote: 'İnternetsiz çalışır. Tek başına yapay zekâya karşı ya da bir arkadaşınla oyna.',
+      draftTitle: 'BİR HAMLE YASAKLA',
+      draftSub: 'Rakibin yasakladığın hamleyi kullanamaz. Sonra 35 saniyelik turlar, iki tur alan kazanır.',
       draftLockBtn: 'KİLİTLE & DÖVÜŞ!',
-      attractBanner: 'STANT DEMO MODU — OYNAMAK İÇİN HERHANGİ BİR TUŞA BAS VEYA TIKLA',
+      attractBanner: 'DEMO · OYNAMAK İÇİN BİR TUŞA BAS',
       boothLeaderboardTitle: 'GÜNÜN STANT LİDERLERİ',
       boothKingLabel: 'KAZANAN KALIR',
       boothSaveBtn: 'SKORU KAYDET',
@@ -886,6 +920,14 @@ window.StreetGrudge = window.StreetGrudge || {};
       expressBlast: 'EKSPRES RÜZGARI!!',
       airDraft: 'HAVA AKIMI!!',
       guardBreak: 'BLOK KIRILDI!!',
+      heroPress: 'BİR TUŞA BAS',
+      heroOptions: 'SEÇENEKLER',
+      boothMatchBanner: '2 TUR ALAN KAZANIR',
+      boothMatchSub: 'HER TUR 35 SANİYE',
+      padDraftHint: 'YÖN TUŞU: SEÇ · A: YASAKLA · START: DÖVÜŞ',
+      padEndHint: 'YÖN TUŞU: HARFLER · A: KAYDET VE TEKRAR · B: BAŞLANGIÇ',
+      rooftopTicker: 'A1 KOLTUĞU HÂLÂ BOŞ   ·   ÇEREZLER ARKADA   ·   LÜTFEN EKRANIN ÖNÜNDE DURMAYIN   ·   ROOF CATS - NIGHT SHIFT',
+      rooftopRage: 'ÇILDIRDI!',
       boothDrawTitle: 'SÜRE DOLDU — BERABERE!',
       boothDrawQuote: 'İki dövüşçü de eşit kaldı. Sıradaki meydan okuyan gelsin!',
       distractionLines: [

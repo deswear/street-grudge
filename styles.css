@@ -521,7 +521,7 @@ canvas#gameCanvas {
   -webkit-backdrop-filter: blur(8px);
 }
 #startModal {
-  background: linear-gradient(180deg, rgba(10, 14, 26, 0.24) 0%, rgba(8, 10, 20, 0.62) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(10, 14, 26, 0.24) 0%, rgba(8, 10, 20, 0.62) 100%);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -1077,7 +1077,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, rgba(10, 14, 26, 0.26) 0%, rgba(8, 10, 20, 0.66) 100%), url('assets/start_hero.jpg') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(10, 14, 26, 0.26) 0%, rgba(8, 10, 20, 0.66) 100%);
   transition: opacity 0.28s ease;
 }
 .boot-splash.boot-hide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.18s ease, visibility 0.18s ease; }
@@ -1699,4 +1699,140 @@ body.booth-active #btnDraftLock {
   .draft-cols { grid-template-columns: 1fr; }
   .attract-banner { font-size: 12px; padding: 8px 12px; max-width: 94vw; white-space: normal; text-align: center; }
   .fighter-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* =========================================================================
+   TITLE SCREEN: the arena is the picture, the big screen carries the name
+   ========================================================================= */
+.hero-screen { display: none; }
+body.hero-mode #startModal { background: none; padding: 0; }
+body.hero-mode #startModal .modal-card { display: none; }
+body.hero-mode .hero-screen {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: pointer;
+}
+.hero-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body.hero-dom-title .hero-title {
+  top: 9vh;
+  left: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  text-align: center;
+  color: #ffffff;
+  font-size: clamp(40px, 13vmin, 92px);
+  line-height: 0.95;
+  text-shadow: 0 3px 0 #14203a, 0 8px 24px rgba(8, 18, 48, 0.55);
+}
+.hero-press {
+  position: absolute;
+  bottom: 3.6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 24px;
+  background: none;
+  border: 0;
+  color: #ffffff;
+  font-size: clamp(22px, 4.4vmin, 40px);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 #14203a, 0 0 18px rgba(8, 18, 48, 0.8);
+  animation: heroPulse 1.6s ease-in-out infinite;
+}
+@keyframes heroPulse { 50% { opacity: 0.45; } }
+.hero-links {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  left: 20px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.hero-links button {
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 13px;
+  text-shadow: 0 1px 3px rgba(8, 18, 48, 0.9);
+  pointer-events: auto;
+}
+.hero-links button:hover { color: #ffffff; text-decoration: underline; }
+@media (max-width: 640px) {
+  .hero-press { bottom: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-press { animation: none; }
+}
+
+/* Booth matches use a fixed pair, so the picker stays out of the options */
+body.booth-active #pickFighterLabel,
+body.booth-active #fighterPicker { display: none; }
+
+/* Banners sit between the big screen and the fighters */
+body.booth-active .event-banner-wrap { top: 50.5vh; }
+
+.draft-btn.draft-cursor { outline: 3px solid #fde047; outline-offset: 1px; }
+
+/* Booth result: the card already carries the score, so the stat grid goes */
+body.booth-active #endModal .stats-grid,
+body.booth-active #endModal #endForgottenReason { display: none; }
+body.booth-active #endModal .booth-card-preview canvas { max-height: 268px; }
+.pad-end-hint { margin: 4px 0; font-size: 11px; color: #7dd3fc; text-align: center; }
+
+body.booth-active .touch-throw,
+body.booth-active .touch-yell { display: none; }
+#hud.hud-touch .controls-strip { display: none; }
+
+/* Bans sit in the free corner so the big screen stays readable */
+body.booth-active #hud:not(.hud-touch) .active-ban-strip {
+  position: fixed;
+  right: 12px;
+  bottom: 52px;
+  margin: 0;
+}
+body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow: none; padding: 2px 0; text-align: center; font-size: 13px; }
+#startModal .booth-lb-panel { border-top-color: rgba(148, 163, 184, 0.28); }
+#startModal .booth-lb-heading { color: #38bdf8; }
+#startModal .booth-lb-row { color: #cbd5e1; border-bottom-color: rgba(148, 163, 184, 0.18); }
+#startModal .booth-lb-name { color: #f8fafc; }
+#startModal .booth-lb-rank,
+#startModal .booth-lb-ko { color: #94a3b8; }
+#startModal .booth-lb-streak { color: #38bdf8; }
+
+/* Phones that scanned the QR code: one player, thumbs at the bottom, less text on top */
+@media (hover: none) and (pointer: coarse) {
+  body.booth-active .draft-col:nth-child(2),
+  body.booth-active .draft-btn .keycap,
+  body.booth-active #draftStatus,
+  body.booth-active #btnDraftLock { display: none; }
+  body.booth-active .draft-cols { display: block; }
+  body.booth-active .touch-actions { grid-template-columns: repeat(3, 58px); }
+  body.booth-active .touch-btn { padding: 0; font-size: 11px; }
+  body.booth-active .hud-touch .util-btn-row,
+  body.booth-active .hud-touch .active-ban-strip,
+  body.booth-active .hud-touch .score-text,
+  body.booth-active .hud-touch .status-pill { display: none; }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  body.booth-active .hud-touch .event-banner-wrap { top: 40vh; width: 92vw; }
+  body.booth-active .hud-touch #koCountText,
+  body.booth-active .hud-touch #rivalZoneHint,
+  body.booth-active .hud-touch .grudge-label { display: none; }
+}
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) {
+  body.booth-active .draft-pool { display: grid; grid-template-columns: 1fr 1fr; }
 }

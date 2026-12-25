@@ -10,7 +10,10 @@
     ? require('./security.js')
     : (root && root.StreetGrudge ? root.StreetGrudge.Security : null);
 
-  const BOOTH_MATCH_DURATION_SEC = 75;
+  const BOOTH_MATCH_DURATION_SEC = 75; // Upper bound for stored knockout times
+  const BOOTH_ROUND_SEC = 35;
+  const BOOTH_ROUNDS_TO_WIN = 2;
+  const BAN_META_MIN_MATCHES = 10;
   const ATTRACT_IDLE_SEC = 15;
   const DRAFT_DEFAULT_DURATION_SEC = 10;
   const LEADERBOARD_KEY_PREFIX = 'street_grudge_booth_lb_';
@@ -492,10 +495,10 @@
     bans = []
   } = {}) {
     const seconds = Math.round(clampNumber(durationSec, 0, 0, BOOTH_MATCH_DURATION_SEC) * 10) / 10;
-    if (reason === 'timeup' || winnerPlayerNum === 0) {
-      const player = winnerPlayerNum === 1 ? 'P1' : 'P2';
-      return `${player} forgot why they were mad at ${formatVictoryClock(seconds)}`;
+    if (winnerPlayerNum !== 1 && winnerPlayerNum !== 2) {
+      return `Both forgot why they were mad at ${formatVictoryClock(seconds)}`;
     }
+    if (reason === 'timeup') return `P${winnerPlayerNum} held on until the ${formatVictoryClock(seconds)} bell`;
     const firstBan = Array.isArray(bans)
       ? bans.find((ban) => VALID_BAN_IDS.has(String(ban).toLowerCase()))
       : null;
@@ -788,19 +791,19 @@
     const bans = Array.isArray(card.bans) ? card.bans.slice(0, 4) : [];
     ctx.fillStyle = '#38bdf8';
     ctx.font = '900 16px "Courier New", monospace';
-    ctx.fillText('ACTIVE BANS • BAN META', 36, 286, 420);
+    ctx.fillText('BANNED MOVES', 36, 286, 420);
     ctx.fillStyle = '#e2e8f0';
     ctx.font = 'bold 17px "Courier New", monospace';
     bans.forEach((ban, index) => {
       const id = typeof ban === 'string' ? ban : (ban && ban.id);
       if (!VALID_BAN_IDS.has(String(id || '').toLowerCase())) return;
       const percent = ban && typeof ban === 'object' && Number.isFinite(ban.metaPercent)
-        ? `${Math.round(clampNumber(ban.metaPercent, 0, 0, 100))}%`
-        : 'N/A';
-      const sampleSuffix = ban && typeof ban === 'object' && Number.isFinite(ban.matches) && ban.matches > 0
+        ? `${Math.round(clampNumber(ban.metaPercent, 0, 0, 100))}% META`
+        : '';
+      const sampleSuffix = percent && ban && typeof ban === 'object' && Number.isFinite(ban.matches) && ban.matches > 0
         ? ` (n=${Math.trunc(ban.matches)})`
         : '';
-      ctx.fillText(`NO ${formatBanTag(id)}  •  ${percent} META${sampleSuffix}`, 36, 314 + index * 24, 420);
+      ctx.fillText(`NO ${formatBanTag(id)}${percent ? `  •  ${percent}` : ''}${sampleSuffix}`, 36, 314 + index * 24, 420);
     });
     const rawGrudge = typeof card.grudgeLine === 'string' ? card.grudgeLine.trim() : '';
     const cleanGrudge = rawGrudge ? rawGrudge.slice(0, 56) : '';
@@ -856,12 +859,16 @@
     }
     ctx.fillStyle = '#e2e8f0';
     ctx.font = '900 15px "Courier New", monospace';
-    ctx.fillText('SCAN TO REPLAY', qrX + 24, qrY - 14, qrPixels);
+    // Below the code: the APPROVED stamp owns the space above it
+    ctx.fillText('SCAN TO REPLAY', qrX + 59, qrY + qrPixels + 22, qrPixels);
     return { width, height, initials, qrMatrix: matrix, replayUrl };
   }
 
   const Booth = Object.freeze({
     BOOTH_MATCH_DURATION_SEC,
+    BOOTH_ROUND_SEC,
+    BOOTH_ROUNDS_TO_WIN,
+    BAN_META_MIN_MATCHES,
     ATTRACT_IDLE_SEC,
     DRAFT_DEFAULT_DURATION_SEC,
     BAN_META_STORAGE_KEY,
