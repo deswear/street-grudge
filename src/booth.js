@@ -231,9 +231,69 @@
       .slice(0, LEADERBOARD_MAX_ENTRIES);
   }
 
+  function stepPlayableFighter(roster, currentFighterId, direction, opposingFighterId) {
+    const seen = new Set();
+    const fighters = Array.isArray(roster)
+      ? roster.filter((fighter) => {
+        if (!fighter || typeof fighter.id !== 'string' || !fighter.id.trim() || fighter.id === 'boss_tarik' || seen.has(fighter.id)) return false;
+        seen.add(fighter.id);
+        return true;
+      })
+      : [];
+    if (fighters.length === 0) return null;
+
+    const step = Number(direction) < 0 ? -1 : 1;
+    const currentIndex = fighters.findIndex((fighter) => fighter.id === currentFighterId);
+    let index = currentIndex >= 0 ? currentIndex : (step > 0 ? -1 : 0);
+    for (let count = 0; count < fighters.length; count += 1) {
+      index = (index + step + fighters.length) % fighters.length;
+      if (fighters[index].id !== opposingFighterId) return fighters[index].id;
+    }
+    return fighters[currentIndex >= 0 ? currentIndex : 0].id;
+  }
+
+  function resolveBoothPair(roster, selectedFighterId, boothState = {}, selectedOpponentFighterId) {
+    const fighters = Array.isArray(roster)
+      ? roster.filter((fighter) => fighter && typeof fighter.id === 'string' && fighter.id.trim())
+      : [];
+    if (fighters.length === 0) return [];
+
+    const findFighter = (fighterId) => typeof fighterId === 'string'
+      ? fighters.find((fighter) => fighter.id === fighterId) || null
+      : null;
+    const defaultP1 = findFighter('zeynep') || fighters[0];
+    const defaultP2 = findFighter('selin') || fighters.find((fighter) => fighter.id !== defaultP1.id) || defaultP1;
+    const selected = findFighter(selectedFighterId);
+    const selectedOpponent = findFighter(selectedOpponentFighterId);
+    const kingPlayer = boothState && boothState.kingPlayer;
+
+    if (kingPlayer === 1 || kingPlayer === 2) {
+      const defaultChampion = kingPlayer === 1 ? defaultP1 : defaultP2;
+      const champion = findFighter(boothState.kingFighterId) || defaultChampion;
+      const defaultChallenger = kingPlayer === 1 ? defaultP2 : defaultP1;
+      const selectedChallenger = kingPlayer === 1 && selectedOpponentFighterId !== undefined
+        ? selectedOpponent
+        : selected;
+      let challenger = selectedChallenger && selectedChallenger.id !== champion.id ? selectedChallenger : defaultChallenger;
+      if (!challenger || challenger.id === champion.id) {
+        challenger = fighters.find((fighter) => fighter.id !== champion.id) || champion;
+      }
+      return kingPlayer === 1 ? [champion, challenger] : [challenger, champion];
+    }
+
+    const p1 = selected || defaultP1;
+    let p2 = selectedOpponent || (p1.id !== defaultP2.id ? defaultP2 : defaultP1);
+    if (p2.id === p1.id) p2 = p1.id !== defaultP2.id ? defaultP2 : defaultP1;
+    if (p2.id === p1.id) {
+      p2 = fighters.find((fighter) => fighter.id !== p1.id) || p1;
+    }
+    return [p1, p2];
+  }
+
   function createBoothState() {
     return {
       kingPlayer: null,
+      kingFighterId: null,
       kingInitials: null,
       kingStreak: 0,
       matchesPlayed: 0,
@@ -243,6 +303,7 @@
 
   function recordBoothMatch(state, {
     winnerPlayerNum,
+    winnerFighterId,
     winnerInitials,
     score = 0,
     koSec = BOOTH_MATCH_DURATION_SEC,
@@ -263,6 +324,7 @@
       return {
         draw: true,
         kingPlayer: state.kingPlayer,
+        kingFighterId: state.kingFighterId,
         kingStreak: state.kingStreak,
         leaderboard: state.dailyLeaderboards[day] || []
       };
@@ -276,6 +338,9 @@
       state.kingInitials = initials;
       state.kingStreak = 1;
     }
+    state.kingFighterId = typeof winnerFighterId === 'string' && winnerFighterId.trim()
+      ? winnerFighterId.trim()
+      : null;
 
     if (!state.dailyLeaderboards[day]) {
       state.dailyLeaderboards[day] = [];
@@ -294,6 +359,7 @@
     return {
       draw: false,
       kingPlayer: state.kingPlayer,
+      kingFighterId: state.kingFighterId,
       kingInitials: state.kingInitials,
       kingStreak: state.kingStreak,
       dateKey: day,
@@ -898,6 +964,8 @@
     sanitizeInitials,
     normalizeDateKey,
     leaderboardStorageKey,
+    stepPlayableFighter,
+    resolveBoothPair,
     createBoothState,
     recordBoothMatch,
     readDailyLeaderboard,

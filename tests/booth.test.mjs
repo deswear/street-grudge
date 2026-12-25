@@ -13,6 +13,13 @@ const require = createRequire(import.meta.url);
 
 const Booth = require(path.join(ROOT, 'src', 'booth.js'));
 const { runBoothTelemetrySimulation } = require(path.join(ROOT, 'scripts', 'booth-telemetry-sim.js'));
+const BOOTH_TEST_ROSTER = [
+  { id: 'kerem' },
+  { id: 'demir' },
+  { id: 'zeynep' },
+  { id: 'kadir' },
+  { id: 'selin' }
+];
 
 function createMemoryStorage() {
   const map = new Map();
@@ -188,6 +195,86 @@ test('30 deterministic AI-vs-AI Booth matches report duration, KO and ability ba
   assert.equal(Object.keys(first.summary.banWinRates).length, Booth.BAN_POOL.length);
   assert.ok(first.matches.every((match) => match.hits >= 0 && match.durationSec > 0));
   t.diagnostic(JSON.stringify(first.summary));
+});
+
+test('Booth pair resolver uses selected fighter with distinct defaults and preserves champions in either slot', () => {
+  const [kerem, demir, zeynep, , selin] = BOOTH_TEST_ROSTER;
+  const emptyState = Booth.createBoothState();
+
+  assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, null, emptyState), [zeynep, selin]);
+  assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'kerem', emptyState), [kerem, selin]);
+  assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'selin', emptyState), [selin, zeynep]);
+  assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'unknown', emptyState), [zeynep, selin]);
+  assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'demir', emptyState, 'kerem'), [demir, kerem]);
+
+  assert.deepEqual(
+    Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'demir', { kingPlayer: 1, kingFighterId: 'zeynep' }),
+    [zeynep, demir]
+  );
+  assert.deepEqual(
+    Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'kerem', { kingPlayer: 1, kingFighterId: 'zeynep' }, 'kadir'),
+    [zeynep, BOOTH_TEST_ROSTER[3]]
+  );
+  assert.deepEqual(
+    Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'kerem', { kingPlayer: 2, kingFighterId: 'selin' }),
+    [kerem, selin]
+  );
+  assert.deepEqual(
+    Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'demir', { kingPlayer: 2, kingFighterId: 'selin' }, 'kerem'),
+    [demir, selin]
+  );
+  assert.deepEqual(
+    Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'zeynep', { kingPlayer: 1, kingFighterId: 'zeynep' }),
+    [zeynep, selin]
+  );
+  assert.deepEqual(
+    Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'selin', { kingPlayer: 2, kingFighterId: 'selin' }),
+    [zeynep, selin]
+  );
+});
+
+test('Title fighter selection wraps in both directions and skips the fighter held by the opponent', () => {
+  assert.equal(Booth.stepPlayableFighter(BOOTH_TEST_ROSTER, 'kerem', -1, 'demir'), 'selin');
+  assert.equal(Booth.stepPlayableFighter(BOOTH_TEST_ROSTER, 'selin', 1, 'demir'), 'kerem');
+  assert.equal(Booth.stepPlayableFighter(BOOTH_TEST_ROSTER, 'kerem', 1, 'demir'), 'zeynep');
+  assert.equal(Booth.stepPlayableFighter(BOOTH_TEST_ROSTER, 'zeynep', -1, 'demir'), 'kerem');
+});
+
+test('Title fighter selection stays within the playable roster and never offers the boss', () => {
+  const rosterWithBoss = [...BOOTH_TEST_ROSTER, { id: 'boss_tarik' }];
+
+  for (const fighter of BOOTH_TEST_ROSTER) {
+    const nextFighterId = Booth.stepPlayableFighter(rosterWithBoss, fighter.id, 1, null);
+    assert.ok(BOOTH_TEST_ROSTER.some((candidate) => candidate.id === nextFighterId));
+    assert.notEqual(nextFighterId, 'boss_tarik');
+  }
+});
+
+test('Booth winner transitions retain the champion fighter on draws and replace it on an upset', () => {
+  const state = Booth.createBoothState();
+
+  const firstWin = Booth.recordBoothMatch(state, {
+    winnerPlayerNum: 1,
+    winnerInitials: 'ZNP',
+    winnerFighterId: 'zeynep',
+    dateKey: '2026-12-24'
+  });
+  assert.equal(firstWin.kingFighterId, 'zeynep');
+
+  const draw = Booth.recordBoothMatch(state, { winnerPlayerNum: 0, dateKey: '2026-12-24' });
+  assert.equal(draw.draw, true);
+  assert.equal(draw.kingFighterId, 'zeynep');
+  assert.equal(state.kingFighterId, 'zeynep');
+
+  const upset = Booth.recordBoothMatch(state, {
+    winnerPlayerNum: 2,
+    winnerInitials: 'KER',
+    winnerFighterId: 'kerem',
+    dateKey: '2026-12-24'
+  });
+  assert.equal(upset.kingPlayer, 2);
+  assert.equal(upset.kingFighterId, 'kerem');
+  assert.equal(state.kingFighterId, 'kerem');
 });
 
 test('Winner-stays streak increments on consecutive wins and resets on challenger upset', () => {

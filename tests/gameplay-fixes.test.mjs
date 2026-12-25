@@ -10,10 +10,11 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8');
 
-function loadEngineSandbox() {
+function loadEngineSandbox(includeGame = false) {
   const sandbox = {
     window: {},
     performance: { now: () => 1000 },
+    addEventListener() {},
     Math,
     Object,
     Array,
@@ -25,8 +26,36 @@ function loadEngineSandbox() {
   for (const rel of ['security.js', 'config.js', 'audio.js', 'world.js', 'fighters.js', 'sidefighter.js']) {
     vm.runInNewContext(read('src', rel), sandbox, { filename: rel });
   }
+  if (includeGame) {
+    for (const rel of ['booth.js', 'game.js']) vm.runInNewContext(read('src', rel), sandbox, { filename: rel });
+  }
   return sandbox.StreetGrudge;
 }
+
+test('active Booth champions cannot change their hidden title pick, and challengers skip the champion fighter', () => {
+  const SG = loadEngineSandbox(true);
+  const game = Object.create(SG.StreetGrudgeGame.prototype);
+  game.mode = 'booth';
+  game.boothState = { kingPlayer: 1, kingFighterId: 'zeynep' };
+  game.selectedFighterIdx = SG.PLAYABLE_ROSTER.findIndex((fighter) => fighter.id === 'kerem');
+  game.titleFighter2Id = 'demir';
+  game.renderFighterPicker = () => {};
+  game.persistSettings = () => {};
+  game.updateHeroFighterLabels = () => {};
+
+  const hiddenSelection = game.selectedFighterIdx;
+  assert.equal(game.selectTitleFighter(1, 1), false);
+  assert.equal(game.selectedFighterIdx, hiddenSelection);
+  assert.equal(game.selectTitleFighter(2, 1), true);
+  assert.equal(game.titleFighter2Id, 'kadir');
+
+  game.boothState = { kingPlayer: 2, kingFighterId: 'selin' };
+  game.selectedFighterIdx = SG.PLAYABLE_ROSTER.findIndex((fighter) => fighter.id === 'kadir');
+  game.titleFighter2Id = 'selin';
+  assert.equal(game.selectTitleFighter(2, 1), false);
+  assert.equal(game.selectTitleFighter(1, 1), true);
+  assert.equal(SG.PLAYABLE_ROSTER[game.selectedFighterIdx].id, 'kerem');
+});
 
 test('SideFighterEngine uppercut (W+U), cyclone, shockwave, and triple_flame connect against grounded opponents', () => {
   const SG = loadEngineSandbox();
