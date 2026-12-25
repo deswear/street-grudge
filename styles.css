@@ -1753,6 +1753,22 @@ body.hero-dom-title .hero-title {
   text-shadow: 0 2px 0 #14203a, 0 0 18px rgba(8, 18, 48, 0.8);
   animation: heroPulse 1.6s ease-in-out infinite;
 }
+.hero-fighter-labels {
+  position: absolute;
+  top: 87%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(460px, 48vw);
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 4px rgba(8, 18, 48, 0.95);
+}
+.hero-fighter-name,
+.hero-fighter-hint { display: block; white-space: nowrap; }
+.hero-fighter-name { color: #ffffff; font-size: clamp(10px, 1.8vmin, 16px); }
+.hero-fighter-hint { margin-top: 3px; color: #bae6fd; font-size: clamp(8px, 1.1vmin, 10px); }
 @keyframes heroPulse { 50% { opacity: 0.45; } }
 .hero-links {
   position: absolute;
@@ -1774,7 +1790,8 @@ body.hero-dom-title .hero-title {
 }
 .hero-links button:hover { color: #ffffff; text-decoration: underline; }
 @media (max-width: 640px) {
-  .hero-press { bottom: 60px; }
+  .hero-fighter-labels { top: 86%; }
+  .hero-press { bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-press { animation: none; }

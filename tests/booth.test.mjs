@@ -201,17 +201,27 @@ test('Booth pair resolver uses selected fighter with distinct defaults and prese
   const [kerem, demir, zeynep, , selin] = BOOTH_TEST_ROSTER;
   const emptyState = Booth.createBoothState();
 
+  assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, null, emptyState), [zeynep, selin]);
   assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'kerem', emptyState), [kerem, selin]);
   assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'selin', emptyState), [selin, zeynep]);
   assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'unknown', emptyState), [zeynep, selin]);
+  assert.deepEqual(Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'demir', emptyState, 'kerem'), [demir, kerem]);
 
   assert.deepEqual(
     Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'demir', { kingPlayer: 1, kingFighterId: 'zeynep' }),
     [zeynep, demir]
   );
   assert.deepEqual(
+    Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'kerem', { kingPlayer: 1, kingFighterId: 'zeynep' }, 'kadir'),
+    [zeynep, BOOTH_TEST_ROSTER[3]]
+  );
+  assert.deepEqual(
     Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'kerem', { kingPlayer: 2, kingFighterId: 'selin' }),
     [kerem, selin]
+  );
+  assert.deepEqual(
+    Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'demir', { kingPlayer: 2, kingFighterId: 'selin' }, 'kerem'),
+    [demir, selin]
   );
   assert.deepEqual(
     Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'zeynep', { kingPlayer: 1, kingFighterId: 'zeynep' }),
@@ -221,6 +231,23 @@ test('Booth pair resolver uses selected fighter with distinct defaults and prese
     Booth.resolveBoothPair(BOOTH_TEST_ROSTER, 'selin', { kingPlayer: 2, kingFighterId: 'selin' }),
     [zeynep, selin]
   );
+});
+
+test('Title fighter selection wraps in both directions and skips the fighter held by the opponent', () => {
+  assert.equal(Booth.stepPlayableFighter(BOOTH_TEST_ROSTER, 'kerem', -1, 'demir'), 'selin');
+  assert.equal(Booth.stepPlayableFighter(BOOTH_TEST_ROSTER, 'selin', 1, 'demir'), 'kerem');
+  assert.equal(Booth.stepPlayableFighter(BOOTH_TEST_ROSTER, 'kerem', 1, 'demir'), 'zeynep');
+  assert.equal(Booth.stepPlayableFighter(BOOTH_TEST_ROSTER, 'zeynep', -1, 'demir'), 'kerem');
+});
+
+test('Title fighter selection stays within the playable roster and never offers the boss', () => {
+  const rosterWithBoss = [...BOOTH_TEST_ROSTER, { id: 'boss_tarik' }];
+
+  for (const fighter of BOOTH_TEST_ROSTER) {
+    const nextFighterId = Booth.stepPlayableFighter(rosterWithBoss, fighter.id, 1, null);
+    assert.ok(BOOTH_TEST_ROSTER.some((candidate) => candidate.id === nextFighterId));
+    assert.notEqual(nextFighterId, 'boss_tarik');
+  }
 });
 
 test('Booth winner transitions retain the champion fighter on draws and replace it on an upset', () => {

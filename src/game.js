@@ -45,7 +45,9 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.keys = Object.create(null);
       this.mode = 'booth'; // Default to the focused Category 3 Event Booth Duel!
       this.extraModesExpanded = false;
-      this.selectedFighterIdx = 0;
+      const zeynepIndex = SG.PLAYABLE_ROSTER.findIndex((fighter) => fighter.id === 'zeynep');
+      this.selectedFighterIdx = zeynepIndex >= 0 ? zeynepIndex : 0;
+      this.titleFighter2Id = 'selin';
       this.selectedArenaFloor = 2; // Rooftop watch party
       this.boothMatchCount = 0;
       this.running = false;
@@ -171,13 +173,13 @@ window.StreetGrudge = window.StreetGrudge || {};
           if (settings.mode === 'sf1p' || settings.mode === 'sf2p' || settings.mode === 'topdown' || settings.mode === 'arcade' || settings.mode === 'booth') {
             this.mode = settings.mode;
           }
+          if (settings.fighter >= 0 && settings.fighter < SG.PLAYABLE_ROSTER.length) this.selectedFighterIdx = settings.fighter;
         } else {
           this.mode = 'booth';
           if (typeof navigator !== 'undefined' && navigator && typeof navigator.language === 'string' && navigator.language.trim()) {
             SG.currentLang = /^tr\b/i.test(navigator.language) ? 'tr' : 'en';
           }
         }
-        if (settings.fighter >= 0 && settings.fighter < SG.PLAYABLE_ROSTER.length) this.selectedFighterIdx = settings.fighter;
         this.sfx.muted = settings.muted === true;
         this.sfx.musicEnabled = settings.music !== false;
         const search = (typeof location !== 'undefined' && location && typeof location.search === 'string')
@@ -195,6 +197,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       } catch (_) {
         /* Corrupt storage or a hostile query string must not stop the game from booting. */
       }
+      this.ensureDistinctTitlePair();
     }
 
     syncAudioButtons() {
@@ -241,7 +244,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         btn.append(portrait, nameEl, roleEl);
         btn.addEventListener('click', () => {
           this.selectedFighterIdx = idx;
+          this.ensureDistinctTitlePair();
           this.renderFighterPicker();
+          this.updateHeroFighterLabels();
           this.persistSettings();
         });
         frag.appendChild(btn);
@@ -292,6 +297,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           return;
         }
         this.idleSec = 0;
+        if (this.handleTitleFighterKey(e)) return;
         if (this.isHeroStartKey(e)) {
           e.preventDefault();
           this.startNewDay();
@@ -432,6 +438,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.sideEngine.active = false;
         this.releaseHeldKeys();
         this.syncTouchControls();
+        this.updateHeroFighterLabels();
         this.renderBoothLeaderboard();
         document.getElementById('hiScoreStart').textContent = `HIGH SCORE: ${this.highScore.toLocaleString()}`;
         const pauseModal = document.getElementById('pauseModal');
@@ -589,6 +596,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (!this.heroMode || this.running || this.gameOver || this.draftSession || this.inAttractMode) return false;
       const modal = document.getElementById('startModal');
       return !!(modal && !modal.classList.contains('hidden'));
+    }
+
+    handleTitleFighterKey(e) {
+      if (this.mode !== 'booth' || !this.isHeroShowing()) return false;
+      const selection = {
+        KeyA: [1, -1],
+        KeyD: [1, 1],
+        ArrowLeft: [2, -1],
+        ArrowRight: [2, 1]
+      }[e.code];
+      if (!selection) return false;
+      e.preventDefault();
+      if (!e.repeat) this.selectTitleFighter(selection[0], selection[1]);
+      return true;
     }
 
     isHeroStartKey(e) {
@@ -803,6 +824,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         const el = document.getElementById(id);
         if (el) el.textContent = t(key);
       });
+      this.updateHeroFighterLabels();
       const restartHud = document.getElementById('btnRestartHud');
       if (restartHud) restartHud.textContent = t('pauseRestart');
       const backTitle = document.getElementById('btnBackTitle');
@@ -831,6 +853,22 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.toggleExtraModes(this.extraModesExpanded);
       this.syncStartModeCopy();
       this.updateControlsLegend();
+    }
+
+    updateHeroFighterLabels() {
+      if (this.mode !== 'booth' || !SG.Booth || !Array.isArray(SG.PLAYABLE_ROSTER)) return;
+      const pair = this.getBoothPair();
+      if (!pair || pair.length < 2) return;
+      pair.forEach((fighter, index) => {
+        const name = document.getElementById(`heroFighter${index + 1}Name`);
+        const hint = document.getElementById(`heroFighter${index + 1}Hint`);
+        if (name) {
+          name.textContent = typeof SG.getFighterDisplayName === 'function'
+            ? SG.getFighterDisplayName(fighter, true)
+            : fighter.name;
+        }
+        if (hint) hint.textContent = t(index === 0 ? 'heroP1Hint' : 'heroP2Hint');
+      });
     }
 
     initPreviewScene() {
@@ -2735,11 +2773,46 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.launchBoothMatch();
     }
 
+    ensureDistinctTitlePair() {
+      const p1 = SG.PLAYABLE_ROSTER[this.selectedFighterIdx];
+      if (!p1 || !SG.Booth) return;
+      if (this.titleFighter2Id === p1.id) {
+        this.titleFighter2Id = SG.Booth.stepPlayableFighter(SG.PLAYABLE_ROSTER, this.titleFighter2Id, 1, p1.id);
+      }
+    }
+
+    selectTitleFighter(player, direction) {
+      if (!SG.Booth || (player !== 1 && player !== 2)) return false;
+      const roster = SG.PLAYABLE_ROSTER;
+      const currentP1 = roster[this.selectedFighterIdx];
+      const currentId = player === 1 ? (currentP1 ? currentP1.id : null) : this.titleFighter2Id;
+      const opponentId = player === 1 ? this.titleFighter2Id : (currentP1 ? currentP1.id : null);
+      const nextId = SG.Booth.stepPlayableFighter(roster, currentId, direction, opponentId);
+      if (!nextId) return false;
+
+      if (player === 1) {
+        const nextIndex = roster.findIndex((fighter) => fighter.id === nextId);
+        if (nextIndex < 0) return false;
+        this.selectedFighterIdx = nextIndex;
+        this.renderFighterPicker();
+        this.persistSettings();
+      } else {
+        this.titleFighter2Id = nextId;
+      }
+      this.updateHeroFighterLabels();
+      return true;
+    }
+
     // The two fighters on the title screen and in the booth match
     getBoothPair() {
       const roster = SG.PLAYABLE_ROSTER;
       const selectedFighter = roster[this.selectedFighterIdx];
-      return SG.Booth.resolveBoothPair(roster, selectedFighter ? selectedFighter.id : null, this.boothState);
+      return SG.Booth.resolveBoothPair(
+        roster,
+        selectedFighter ? selectedFighter.id : null,
+        this.boothState,
+        this.titleFighter2Id
+      );
     }
 
     launchBoothMatch() {
@@ -2983,6 +3056,18 @@ window.StreetGrudge = window.StreetGrudge || {};
       this.heroShownAt = 0;
       this.sideEngine.active = false;
       this.sideEngine.attractMode = false;
+      const zeynepIndex = SG.PLAYABLE_ROSTER.findIndex((fighter) => fighter.id === 'zeynep');
+      this.selectedFighterIdx = zeynepIndex >= 0 ? zeynepIndex : 0;
+      this.titleFighter2Id = 'selin';
+      if (this.boothState) {
+        this.boothState.kingPlayer = null;
+        this.boothState.kingFighterId = null;
+        this.boothState.kingInitials = null;
+        this.boothState.kingStreak = 0;
+      }
+      this.toggleExtraModes(false);
+      this.renderFighterPicker();
+      this.updateHeroFighterLabels();
       const banner = document.getElementById('attractBanner');
       if (banner) banner.classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');
@@ -3085,7 +3170,9 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
         if (!this.running) {
           if (this.isHeroShowing()) {
-            if (anyEdge) this.startNewDay();
+            if (this.mode === 'booth' && stepX && (idx === 0 || idx === 1)) {
+              this.selectTitleFighter(idx === 0 ? 1 : 2, stepX);
+            } else if (anyEdge) this.startNewDay();
           } else if (edge(0) || edge(9)) {
             this.startNewDay();
           } else if (edge(1) && this.mode === 'booth') {
