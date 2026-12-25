@@ -17,7 +17,6 @@ window.StreetGrudge = window.StreetGrudge || {};
   const DECK_Y = 612;
   const SCREEN = Object.freeze({ x: 400, y: 214, w: 640, h: 244 });
   const CACHE_SCALE = 1.5;
-  const FONT_BIG = 'Impact, "Arial Black", sans-serif';
   const FONT_MONO = '"Courier New", monospace';
 
   // One sky per round: the party runs from golden hour into the night.
@@ -251,7 +250,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     ctx.strokeRect(1306, 440, 38, 34);
     box(ctx, 1282, 392, 88, 22, '#0b1a38', 3);
     ctx.fillStyle = '#7dd3fc';
-    ctx.font = `900 14px ${FONT_BIG}`;
+    ctx.font = SG.Booth.bigFont(ctx, 14);
     ctx.textAlign = 'center';
     ctx.fillText('ROOF DECK', 1326, 409, 78);
     ctx.textAlign = 'left';
@@ -343,7 +342,7 @@ window.StreetGrudge = window.StreetGrudge || {};
     box(ctx, cx - 25, 574, 50, 26, '#38bdf8', 3.5);
     poly(ctx, [[cx - 25, 614], [cx + 25, 614], [cx + 31, 626], [cx - 31, 626]], '#0ea5e9', 3.5);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `900 17px ${FONT_BIG}`;
+    ctx.font = SG.Booth.bigFont(ctx, 17);
     ctx.textAlign = 'center';
     ctx.fillText('A1', cx, 594);
     ctx.textAlign = 'left';
@@ -508,8 +507,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   /* ---------- big screen ---------- */
 
-  function text(ctx, str, x, y, size, color, align = 'center', maxW = 600, font = FONT_BIG) {
-    ctx.font = `900 ${size}px ${font}`;
+  function text(ctx, str, x, y, size, color, align = 'center', maxW = 600, font = null) {
+    ctx.font = font ? `900 ${size}px ${font}` : SG.Booth.bigFont(ctx, size);
     ctx.textAlign = align;
     ctx.fillStyle = color;
     ctx.fillText(str, x, y, maxW);
