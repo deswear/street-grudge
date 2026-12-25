@@ -482,6 +482,19 @@
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
   }
 
+  // Impact is already as heavy as it gets. Asking for 900 makes Windows smear it into a blob,
+  // while a device without Impact needs the bold weight of its fallback.
+  let bigFontWeight = 0;
+  function bigFont(ctx, size) {
+    if (!bigFontWeight) {
+      ctx.font = '400 40px monospace';
+      const plain = ctx.measureText('GRUDGE').width;
+      ctx.font = '400 40px Impact, monospace';
+      bigFontWeight = Math.abs(ctx.measureText('GRUDGE').width - plain) > 1 ? 400 : 900;
+    }
+    return `${bigFontWeight} ${size}px Impact, "Arial Black", sans-serif`;
+  }
+
   function formatBanTag(banId) {
     const clean = String(banId || '').trim().toLowerCase();
     if (clean === 'hydrant') return 'STAGE HAZARD';
@@ -779,7 +792,7 @@
 
     const initials = sanitizeInitials(card.winnerInitials, 'DRW');
     ctx.fillStyle = '#f8fafc';
-    ctx.font = '900 92px Impact, "Arial Black", sans-serif';
+    ctx.font = bigFont(ctx, 92);
     ctx.fillText(initials, 34, 160, 420);
     ctx.fillStyle = '#fde047';
     ctx.font = '900 22px "Courier New", monospace';
@@ -833,7 +846,7 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(canTransform ? -70 : (width - 216), canTransform ? -18 : 84, 140, 34);
       ctx.fillStyle = '#ef4444';
-      ctx.font = '900 24px Impact, "Courier New", monospace';
+      ctx.font = bigFont(ctx, 24);
       ctx.textAlign = 'center';
       ctx.fillText('APPROVED', canTransform ? 0 : (width - 146), canTransform ? 9 : 111, 134);
       ctx.textAlign = 'left';
@@ -900,6 +913,7 @@
     recordBanMetaResult,
     getBanMetaPercent,
     formatBanTag,
+    bigFont,
     createBoothVictorySummary,
     createBoothReplayUrl,
     generateQrMatrix,

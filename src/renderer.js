@@ -310,7 +310,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       }
 
       ctx.save();
-      ctx.font = '900 18px Impact, sans-serif';
+      ctx.font = SG.Booth.bigFont(ctx, 18);
       ctx.fillStyle = 'rgba(255, 225, 53, 0.55)';
       ctx.translate(1530, 680);
       ctx.rotate(-Math.PI / 2);
@@ -517,7 +517,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
         if (ped.panicTimer > 0) {
           ctx.fillStyle = '#ef4444';
-          ctx.font = '900 15px Impact, sans-serif';
+          ctx.font = SG.Booth.bigFont(ctx, 15);
           ctx.textAlign = 'center';
           ctx.fillText('!', ped.x, ped.y - 18);
           ctx.textAlign = 'left';
@@ -895,7 +895,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.fillRect(rx + 22, ry + 22, 34, 24);
         ctx.strokeRect(rx + 22, ry + 22, 34, 24);
 
-        ctx.font = '900 17px Impact, "Arial Black", sans-serif';
+        ctx.font = SG.Booth.bigFont(ctx, 17);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#111';
@@ -1020,7 +1020,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         ctx.translate(pp.x, pp.y);
         ctx.rotate(pp.rot);
         ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
-        ctx.font = `900 ${Math.round(24 * pp.scale)}px Impact, "Arial Black", sans-serif`;
+        ctx.font = SG.Booth.bigFont(ctx, Math.round(24 * pp.scale));
         ctx.textAlign = 'center';
         ctx.lineWidth = 5;
         ctx.strokeStyle = '#111';

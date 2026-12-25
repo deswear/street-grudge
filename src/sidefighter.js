@@ -1767,7 +1767,7 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // Red RECEIPTS! stamp line
       ctx.fillStyle = '#ef4444';
-      ctx.font = '900 18px Impact, "Arial Black", sans-serif';
+      ctx.font = SG.Booth.bigFont(ctx, 18);
       ctx.textAlign = 'left';
       ctx.fillText(`${SG.t('receiptsBanner') || 'RECEIPTS!!'}  •  ${this.receiptCard.speaker}`, sx + 16, sy + 26);
 
@@ -1805,7 +1805,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.font = '900 12px "Courier New", monospace';
       ctx.fillText(act, vw / 2, ry + 19, ribbonW - 24);
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '900 17px Impact, "Arial Black", sans-serif';
+      ctx.font = SG.Booth.bigFont(ctx, 17);
       ctx.fillText(headline, vw / 2, ry + 41, ribbonW - 24);
       ctx.fillStyle = '#cbd5e1';
       ctx.font = 'bold 12px "Courier New", monospace';
@@ -1822,7 +1822,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       ctx.fillRect(x, y, 210, 28);
       ctx.strokeRect(x, y, 210, 28);
       ctx.fillStyle = fg;
-      ctx.font = '900 14px Impact, sans-serif';
+      ctx.font = SG.Booth.bigFont(ctx, 14);
       ctx.fillText(text, x + 10, y + 19);
     }
 
@@ -1980,7 +1980,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           ctx.strokeStyle = shop.neon; ctx.lineWidth = 2.5;
           ctx.strokeRect(bx + 22, groundScreenY - 182, shopW - 66, 36);
           ctx.fillStyle = shop.neon;
-          ctx.font = '900 17px Impact, sans-serif'; ctx.textAlign = 'center';
+          ctx.font = SG.Booth.bigFont(ctx, 17); ctx.textAlign = 'center';
           ctx.fillText(shop.name, bx + (shopW - 22) / 2, groundScreenY - 158);
           ctx.textAlign = 'left';
 
@@ -2161,7 +2161,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         const py = groundScreenY + pp.y;
         ctx.save();
         ctx.globalAlpha = Math.max(0, pp.life / pp.maxLife);
-        ctx.font = `900 ${Math.round(26 * pp.scale)}px Impact, sans-serif`;
+        ctx.font = SG.Booth.bigFont(ctx, Math.round(26 * pp.scale));
         ctx.textAlign = 'center';
         ctx.lineWidth = 5;
         ctx.strokeStyle = '#111';
