@@ -1778,9 +1778,9 @@ body.hero-dom-title .hero-title {
   .hero-press { animation: none; }
 }
 
-/* Booth matches use a fixed pair, so the picker stays out of the options */
-body.booth-active #pickFighterLabel,
-body.booth-active #fighterPicker { display: none; }
+/* Booth fighter selection is available only while its Options drawer is open */
+body.booth-active:not(.booth-options-expanded) #pickFighterLabel,
+body.booth-active:not(.booth-options-expanded) #fighterPicker { display: none; }
 
 /* Banners sit between the big screen and the fighters */
 body.booth-active .event-banner-wrap { top: 50.5vh; }

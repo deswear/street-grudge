@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s+BiymgJEYzQT3Ice79GCkLBODmxGPUNwCT4m3gEYPQ='; style-src 'self' 'sha256-9U+ajk6DeZXYERQ8eR4yO02y87GNeRgF09aEVEDHqPQ='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ldBtcQ7rcHh5YHnGSvFtqQ43MePCNZGfOqRgSXVKtpw='; style-src 'self' 'sha256-a1vN5/rU+caqbX07Yv3XddkOnJiwK8FdRRYvEx+IIXc='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
   <style>
 /* =========================================================================
@@ -1802,9 +1802,9 @@ body.hero-dom-title .hero-title {
   .hero-press { animation: none; }
 }
 
-/* Booth matches use a fixed pair, so the picker stays out of the options */
-body.booth-active #pickFighterLabel,
-body.booth-active #fighterPicker { display: none; }
+/* Booth fighter selection is available only while its Options drawer is open */
+body.booth-active:not(.booth-options-expanded) #pickFighterLabel,
+body.booth-active:not(.booth-options-expanded) #fighterPicker { display: none; }
 
 /* Banners sit between the big screen and the fighters */
 body.booth-active .event-banner-wrap { top: 50.5vh; }
@@ -2658,9 +2658,43 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
       .slice(0, LEADERBOARD_MAX_ENTRIES);
   }
 
+  function resolveBoothPair(roster, selectedFighterId, boothState = {}) {
+    const fighters = Array.isArray(roster)
+      ? roster.filter((fighter) => fighter && typeof fighter.id === 'string' && fighter.id.trim())
+      : [];
+    if (fighters.length === 0) return [];
+
+    const findFighter = (fighterId) => typeof fighterId === 'string'
+      ? fighters.find((fighter) => fighter.id === fighterId) || null
+      : null;
+    const defaultP1 = findFighter('zeynep') || fighters[0];
+    const defaultP2 = findFighter('selin') || fighters.find((fighter) => fighter.id !== defaultP1.id) || defaultP1;
+    const selected = findFighter(selectedFighterId);
+    const kingPlayer = boothState && boothState.kingPlayer;
+
+    if (kingPlayer === 1 || kingPlayer === 2) {
+      const defaultChampion = kingPlayer === 1 ? defaultP1 : defaultP2;
+      const champion = findFighter(boothState.kingFighterId) || defaultChampion;
+      const defaultChallenger = kingPlayer === 1 ? defaultP2 : defaultP1;
+      let challenger = selected && selected.id !== champion.id ? selected : defaultChallenger;
+      if (!challenger || challenger.id === champion.id) {
+        challenger = fighters.find((fighter) => fighter.id !== champion.id) || champion;
+      }
+      return kingPlayer === 1 ? [champion, challenger] : [challenger, champion];
+    }
+
+    const p1 = selected || defaultP1;
+    let p2 = p1.id !== defaultP2.id ? defaultP2 : defaultP1;
+    if (p2.id === p1.id) {
+      p2 = fighters.find((fighter) => fighter.id !== p1.id) || p1;
+    }
+    return [p1, p2];
+  }
+
   function createBoothState() {
     return {
       kingPlayer: null,
+      kingFighterId: null,
       kingInitials: null,
       kingStreak: 0,
       matchesPlayed: 0,
@@ -2670,6 +2704,7 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
 
   function recordBoothMatch(state, {
     winnerPlayerNum,
+    winnerFighterId,
     winnerInitials,
     score = 0,
     koSec = BOOTH_MATCH_DURATION_SEC,
@@ -2690,6 +2725,7 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
       return {
         draw: true,
         kingPlayer: state.kingPlayer,
+        kingFighterId: state.kingFighterId,
         kingStreak: state.kingStreak,
         leaderboard: state.dailyLeaderboards[day] || []
       };
@@ -2703,6 +2739,9 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
       state.kingInitials = initials;
       state.kingStreak = 1;
     }
+    state.kingFighterId = typeof winnerFighterId === 'string' && winnerFighterId.trim()
+      ? winnerFighterId.trim()
+      : null;
 
     if (!state.dailyLeaderboards[day]) {
       state.dailyLeaderboards[day] = [];
@@ -2721,6 +2760,7 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
     return {
       draw: false,
       kingPlayer: state.kingPlayer,
+      kingFighterId: state.kingFighterId,
       kingInitials: state.kingInitials,
       kingStreak: state.kingStreak,
       dateKey: day,
@@ -3312,6 +3352,7 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
     sanitizeInitials,
     normalizeDateKey,
     leaderboardStorageKey,
+    resolveBoothPair,
     createBoothState,
     recordBoothMatch,
     readDailyLeaderboard,
@@ -10811,6 +10852,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (document.body && document.body.classList) {
         document.body.classList.toggle('hero-mode', this.heroMode);
         document.body.classList.toggle('hero-dom-title', !onScreen);
+        document.body.classList.toggle('booth-options-expanded', this.mode === 'booth' && this.extraModesExpanded);
       }
     }
 
@@ -10877,6 +10919,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const btnBooth = document.getElementById('btnModeBooth');
       if (btnBooth) btnBooth.classList.toggle('mode-active', m === 'booth');
       if (m !== 'booth') this.toggleExtraModes(true);
+      else this.syncHero();
       this.syncStartModeCopy();
       this.updateControlsLegend();
       if (persist) this.persistSettings();
@@ -12966,10 +13009,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     // The two fighters on the title screen and in the booth match
     getBoothPair() {
       const roster = SG.PLAYABLE_ROSTER;
-      return [
-        roster.find((fighter) => fighter.id === 'zeynep') || roster[0],
-        roster.find((fighter) => fighter.id === 'selin') || roster[1]
-      ];
+      const selectedFighter = roster[this.selectedFighterIdx];
+      return SG.Booth.resolveBoothPair(roster, selectedFighter ? selectedFighter.id : null, this.boothState);
     }
 
     launchBoothMatch() {
@@ -13157,8 +13198,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       const initials = SG.Booth.sanitizeInitials(input ? input.value : '', `P${winnerNum}`);
       const day = SG.Booth.normalizeDateKey();
       const koSec = this.lastTelemetrySummary ? this.lastTelemetrySummary.durationSec : SG.Booth.BOOTH_MATCH_DURATION_SEC;
+      const winnerFighter = winnerNum === 1 ? this.sideEngine.p1 : this.sideEngine.p2;
       const res = SG.Booth.recordBoothMatch(this.boothState, {
         winnerPlayerNum: winnerNum,
+        winnerFighterId: winnerFighter ? winnerFighter.id : null,
         winnerInitials: initials,
         score: this.score,
         koSec,

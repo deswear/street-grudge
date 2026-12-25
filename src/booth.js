@@ -231,9 +231,43 @@
       .slice(0, LEADERBOARD_MAX_ENTRIES);
   }
 
+  function resolveBoothPair(roster, selectedFighterId, boothState = {}) {
+    const fighters = Array.isArray(roster)
+      ? roster.filter((fighter) => fighter && typeof fighter.id === 'string' && fighter.id.trim())
+      : [];
+    if (fighters.length === 0) return [];
+
+    const findFighter = (fighterId) => typeof fighterId === 'string'
+      ? fighters.find((fighter) => fighter.id === fighterId) || null
+      : null;
+    const defaultP1 = findFighter('zeynep') || fighters[0];
+    const defaultP2 = findFighter('selin') || fighters.find((fighter) => fighter.id !== defaultP1.id) || defaultP1;
+    const selected = findFighter(selectedFighterId);
+    const kingPlayer = boothState && boothState.kingPlayer;
+
+    if (kingPlayer === 1 || kingPlayer === 2) {
+      const defaultChampion = kingPlayer === 1 ? defaultP1 : defaultP2;
+      const champion = findFighter(boothState.kingFighterId) || defaultChampion;
+      const defaultChallenger = kingPlayer === 1 ? defaultP2 : defaultP1;
+      let challenger = selected && selected.id !== champion.id ? selected : defaultChallenger;
+      if (!challenger || challenger.id === champion.id) {
+        challenger = fighters.find((fighter) => fighter.id !== champion.id) || champion;
+      }
+      return kingPlayer === 1 ? [champion, challenger] : [challenger, champion];
+    }
+
+    const p1 = selected || defaultP1;
+    let p2 = p1.id !== defaultP2.id ? defaultP2 : defaultP1;
+    if (p2.id === p1.id) {
+      p2 = fighters.find((fighter) => fighter.id !== p1.id) || p1;
+    }
+    return [p1, p2];
+  }
+
   function createBoothState() {
     return {
       kingPlayer: null,
+      kingFighterId: null,
       kingInitials: null,
       kingStreak: 0,
       matchesPlayed: 0,
@@ -243,6 +277,7 @@
 
   function recordBoothMatch(state, {
     winnerPlayerNum,
+    winnerFighterId,
     winnerInitials,
     score = 0,
     koSec = BOOTH_MATCH_DURATION_SEC,
@@ -263,6 +298,7 @@
       return {
         draw: true,
         kingPlayer: state.kingPlayer,
+        kingFighterId: state.kingFighterId,
         kingStreak: state.kingStreak,
         leaderboard: state.dailyLeaderboards[day] || []
       };
@@ -276,6 +312,9 @@
       state.kingInitials = initials;
       state.kingStreak = 1;
     }
+    state.kingFighterId = typeof winnerFighterId === 'string' && winnerFighterId.trim()
+      ? winnerFighterId.trim()
+      : null;
 
     if (!state.dailyLeaderboards[day]) {
       state.dailyLeaderboards[day] = [];
@@ -294,6 +333,7 @@
     return {
       draw: false,
       kingPlayer: state.kingPlayer,
+      kingFighterId: state.kingFighterId,
       kingInitials: state.kingInitials,
       kingStreak: state.kingStreak,
       dateKey: day,
@@ -885,6 +925,7 @@
     sanitizeInitials,
     normalizeDateKey,
     leaderboardStorageKey,
+    resolveBoothPair,
     createBoothState,
     recordBoothMatch,
     readDailyLeaderboard,

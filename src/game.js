@@ -581,6 +581,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (document.body && document.body.classList) {
         document.body.classList.toggle('hero-mode', this.heroMode);
         document.body.classList.toggle('hero-dom-title', !onScreen);
+        document.body.classList.toggle('booth-options-expanded', this.mode === 'booth' && this.extraModesExpanded);
       }
     }
 
@@ -647,6 +648,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const btnBooth = document.getElementById('btnModeBooth');
       if (btnBooth) btnBooth.classList.toggle('mode-active', m === 'booth');
       if (m !== 'booth') this.toggleExtraModes(true);
+      else this.syncHero();
       this.syncStartModeCopy();
       this.updateControlsLegend();
       if (persist) this.persistSettings();
@@ -2736,10 +2738,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     // The two fighters on the title screen and in the booth match
     getBoothPair() {
       const roster = SG.PLAYABLE_ROSTER;
-      return [
-        roster.find((fighter) => fighter.id === 'zeynep') || roster[0],
-        roster.find((fighter) => fighter.id === 'selin') || roster[1]
-      ];
+      const selectedFighter = roster[this.selectedFighterIdx];
+      return SG.Booth.resolveBoothPair(roster, selectedFighter ? selectedFighter.id : null, this.boothState);
     }
 
     launchBoothMatch() {
@@ -2927,8 +2927,10 @@ window.StreetGrudge = window.StreetGrudge || {};
       const initials = SG.Booth.sanitizeInitials(input ? input.value : '', `P${winnerNum}`);
       const day = SG.Booth.normalizeDateKey();
       const koSec = this.lastTelemetrySummary ? this.lastTelemetrySummary.durationSec : SG.Booth.BOOTH_MATCH_DURATION_SEC;
+      const winnerFighter = winnerNum === 1 ? this.sideEngine.p1 : this.sideEngine.p2;
       const res = SG.Booth.recordBoothMatch(this.boothState, {
         winnerPlayerNum: winnerNum,
+        winnerFighterId: winnerFighter ? winnerFighter.id : null,
         winnerInitials: initials,
         score: this.score,
         koSec,
