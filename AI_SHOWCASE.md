@@ -14,7 +14,7 @@
 | Walk cycle, arenas, story, RECEIPTS, action poses | Other AI coding assistants, not Junie | PR 29 and PRs 31-44 |
 | Rooftop watch party, title screen, gamepad flow, phone controls | Claude Code, not Junie | version 17 |
 | Fighter choice for both players in the booth | Junie, in WebStorm 2026.3.2 | `dfb4474`, `474a4a8`, `711e79e` ([record](docs/junie/records/01-fighter-choice.md)) |
-| Crowd wave for the rooftop hazard | Junie | `f8e31f8`, `e622391` ([record](docs/junie/records/02-crowd-wave.md)) |
+| Crowd wave for the rooftop hazard | Junie, in WebStorm and then Junie CLI | `f8e31f8`, `e622391` ([record](docs/junie/records/02-crowd-wave.md)) |
 | Critiques, and the brief Junie worked from | Claude, Codex, Grok and Gemini | before PR 30 and between PRs |
 
 Commits `3962cad`, `4920f8b` and `2bacee2` carry Junie's co-author line. `9546da1` and `1f8fdf4` came from the same session but do not carry it.

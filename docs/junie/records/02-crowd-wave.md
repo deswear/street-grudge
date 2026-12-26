@@ -1,7 +1,7 @@
 # Record: crowd wave for the rooftop hazard
 
 - Date: 25 and 26 December 2026
-- Tool: Junie. The interface used for each round (WebStorm panel or Junie CLI) was not noted.
+- Tool: Junie, in the WebStorm panel for round 1 and Junie CLI for round 2 (confirmed by the project owner)
 - Commits by Junie: `f8e31f8`, `e622391`
 - Files Junie changed: `src/booth.js`, `src/config.js`, `src/rooftop.js`, `src/sidefighter.js`, tests, `street-grudge-tek-dosya.html`
 - Result: 103 tests pass. The 30-match simulation gives exactly the same output as before.
