@@ -87,20 +87,42 @@ test('Crowd hype follows the angrier fighter and peaks on a knockout', () => {
 test('Crowd wave peaks as it reaches a fan and mirrors when direction reverses', () => {
   const { fanWaveHeight } = createWorld().SG.Rooftop;
   const duration = 1.75;
-  const originX = 360;
+  const left = 360;
+  const right = 1440;
   const fanX = 900;
-  const arrival = duration * (fanX - originX) / (1440 - originX);
-  const before = fanWaveHeight(fanX, originX, 1, arrival - duration * 0.1, duration);
-  const peak = fanWaveHeight(fanX, originX, 1, arrival, duration);
-  const after = fanWaveHeight(fanX, originX, 1, arrival + duration * 0.1, duration);
+  const pulseHalfWidth = Math.min(0.18, duration * 0.09);
+  const arrival = pulseHalfWidth + (duration - 2 * pulseHalfWidth) * (fanX - left) / (right - left);
+  const before = fanWaveHeight(fanX, left, right, 1, arrival - duration * 0.1, duration);
+  const peak = fanWaveHeight(fanX, left, right, 1, arrival, duration);
+  const after = fanWaveHeight(fanX, left, right, 1, arrival + duration * 0.1, duration);
 
   assert.equal(before, 0);
   assert.equal(peak, 1);
   assert.equal(after, 0);
   assert.equal(
-    fanWaveHeight(1440 - fanX, 1440 - originX, -1, arrival, duration),
+    fanWaveHeight(left + right - fanX, left, right, -1, arrival, duration),
     peak
   );
+});
+
+test('Wave reaches and settles at both visible crowd edges for either camera position and direction', () => {
+  const { fanWaveHeight, visibleCrowdBounds } = createWorld().SG.Rooftop;
+  const duration = 1.75;
+  for (const camX of [250, 720, 1190]) {
+    const view = { x: 0, y: 0, w: 900, h: 720, camX, stageW: 1440 };
+    const bounds = visibleCrowdBounds(view);
+    const place = createWorld().SG.Rooftop.layout(0, 0, 900, 720, camX, 1440, 0, 0);
+    assert.ok(bounds.left <= Math.max(0, -place.x / place.scale));
+    assert.ok(bounds.right >= Math.min(1440, (900 - place.x) / place.scale));
+    for (const dir of [-1, 1]) {
+      for (const x of [bounds.left, (bounds.left + bounds.right) / 2, bounds.right]) {
+        const samples = Array.from({ length: 176 }, (_, i) => fanWaveHeight(x, bounds.left, bounds.right, dir, i / 100, duration));
+        assert.ok(Math.max(...samples) > 0.9, `fan ${x} must be reached`);
+        assert.equal(samples[0], 0);
+        assert.equal(samples[175], 0);
+      }
+    }
+  }
 });
 
 test('Rooftop crowd-wave popup copy is localized', () => {

@@ -71,14 +71,12 @@ window.StreetGrudge = window.StreetGrudge || {};
     return from + (target - from) * Math.min(1, Math.max(0, dt) * rate);
   }
 
-  function fanWaveHeight(fanX, originX, direction, elapsed, duration) {
-    if (![fanX, originX, direction, elapsed, duration].every(Number.isFinite) || elapsed < 0 || duration <= 0) return 0;
+  function fanWaveHeight(fanX, left, right, direction, elapsed, duration) {
+    if (![fanX, left, right, direction, elapsed, duration].every(Number.isFinite) || elapsed <= 0 || elapsed >= duration || duration <= 0 || right <= left || fanX < left || fanX > right) return 0;
     const dir = direction < 0 ? -1 : 1;
-    const distance = (fanX - originX) * dir;
-    const travelDistance = dir > 0 ? W - originX : originX;
-    if (distance < 0 || distance > travelDistance || travelDistance <= 0 || elapsed > duration) return 0;
-    const arrival = duration * (distance / travelDistance);
     const pulseHalfWidth = Math.min(0.18, duration * 0.09);
+    const fraction = dir > 0 ? (fanX - left) / (right - left) : (right - fanX) / (right - left);
+    const arrival = pulseHalfWidth + fraction * (duration - 2 * pulseHalfWidth);
     const delta = Math.abs(elapsed - arrival);
     return delta >= pulseHalfWidth ? 0 : 1 - delta / pulseHalfWidth;
   }
@@ -501,14 +499,14 @@ window.StreetGrudge = window.StreetGrudge || {};
     ctx.restore();
   }
 
-  function drawCrowd(ctx, t, hype, phase, phaseIdx, wave) {
+  function drawCrowd(ctx, t, hype, phase, phaseIdx, wave, bounds) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, W, PARAPET_Y + 2);
     ctx.clip();
     for (const fan of CROWD) {
       const waveHeight = wave
-        ? fanWaveHeight(fan.x, wave.originX, wave.direction, wave.elapsed, wave.duration)
+        ? fanWaveHeight(fan.x, bounds.left, bounds.right, wave.direction, wave.elapsed, wave.duration)
         : 0;
       drawFan(ctx, fan, t, hype, phaseIdx > 0, waveHeight);
     }
@@ -687,6 +685,14 @@ window.StreetGrudge = window.StreetGrudge || {};
     };
   }
 
+  function visibleCrowdBounds(view) {
+    const place = layout(view.x, view.y, view.w, view.h, view.camX, view.stageW, view.shakeX || 0, view.shakeY || 0);
+    return {
+      left: Math.max(0, (view.x - place.x) / place.scale - 40),
+      right: Math.min(W + 20, (view.x + view.w - place.x) / place.scale + 40)
+    };
+  }
+
   // The big screen carries the game title, so callers must know when a small window cuts it off.
   function isScreenVisible(vw, vh) {
     const place = layout(0, 0, vw, vh, W / 2, W, 0, 0);
@@ -713,13 +719,13 @@ window.StreetGrudge = window.StreetGrudge || {};
     put(ctx, cache.drift, paintDrift, phase, BAND.drift, drift - W);
     put(ctx, cache.set, paintSet, phase, BAND.set);
     drawScreen(ctx, t, state);
-    drawCrowd(ctx, t, state.hype, phase, phaseIdx, state.crowdWave);
+    drawCrowd(ctx, t, state.hype, phase, phaseIdx, state.crowdWave, visibleCrowdBounds(view));
     put(ctx, cache.deck, paintFloor, phase, BAND.deck);
     ctx.restore();
   }
 
   SG.Rooftop = Object.freeze({
     FLOOR, W, H, PHASES, BRACKET, CROWD_SIZE: CROWD.length,
-    phaseForRound, computeHype, fanWaveHeight, fillStoryText, layout, isScreenVisible, draw
+    phaseForRound, computeHype, fanWaveHeight, visibleCrowdBounds, fillStoryText, layout, isScreenVisible, draw
   });
 })(window.StreetGrudge);
