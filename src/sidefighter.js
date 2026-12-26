@@ -632,6 +632,11 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     spawnPopup(x, y, text, color, scale, floor) {
+      // The newest popup replaces any it would cover
+      const halfWidth = (label, size) => String(label).length * 26 * size * 0.32;
+      this.popups = this.popups.filter((pp) => pp.floor !== floor
+        || Math.abs(pp.x - x) >= halfWidth(pp.text, pp.scale) + halfWidth(text, scale)
+        || Math.abs(pp.y - y) >= 13 * (pp.scale + scale));
       this.popups.push({ x, y, vy: -58, text, color, scale, floor, life: 0.9, maxLife: 0.9 });
     }
 
@@ -760,7 +765,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (typeof this.game.sfx.shockwave === 'function') this.game.sfx.shockwave();
         if (typeof this.game.sfx.special === 'function') this.game.sfx.special();
       }
-      this.spawnPopup(f.x, f.y - 212, SG.t('receiptsBanner') || 'RECEIPTS!!', '#ef4444', 1.32, f.floor);
 
       // Armored Guard-Break strike in front of attacker
       if (opp && !opp.ko && opp.floor === f.floor) {

@@ -14,11 +14,12 @@
 | Walk cycle, arenas, story, RECEIPTS, action poses | Other AI coding assistants, not Junie | PR 29 and PRs 31-44 |
 | Rooftop watch party, title screen, gamepad flow, phone controls | Claude Code, not Junie | version 17 |
 | Fighter choice for both players in the booth | Junie, in WebStorm 2026.3.2 | `dfb4474`, `474a4a8`, `711e79e` ([record](docs/junie/records/01-fighter-choice.md)) |
+| Crowd wave for the rooftop hazard | Junie | `f8e31f8`, `e622391` ([record](docs/junie/records/02-crowd-wave.md)) |
 | Critiques, and the brief Junie worked from | Claude, Codex, Grok and Gemini | before PR 30 and between PRs |
 
 Commits `3962cad`, `4920f8b` and `2bacee2` carry Junie's co-author line. `9546da1` and `1f8fdf4` came from the same session but do not carry it.
 
-Junie then took the first of three new briefs, fighter choice in the booth. It needed three rounds: the tests passed every time, and playing the game found what they had missed. Two briefs are still waiting. They are in [`docs/junie/`](docs/junie/README.md), and a record of each run goes next to them.
+Junie then took the first of three new briefs, fighter choice in the booth. It needed three rounds: the tests passed every time, and playing the game found what they had missed. The second, the crowd wave, took two. One brief is still waiting. All three are in [`docs/junie/`](docs/junie/README.md), and a record of each run goes next to them.
 
 ## Rules Junie works under
 `.junie/guidelines.md` sets them: no runtime dependencies, no `innerHTML`, storage only through `src/security.js`, no third-party game IP, and syntax checks plus all tests before every commit.

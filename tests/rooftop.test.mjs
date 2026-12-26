@@ -242,3 +242,15 @@ test('Big lettering uses the plain weight when Impact is installed and bold when
   const phone = createWorld().SG.Booth;
   assert.match(phone.bigFont(contextWith(140), 40), /^900 40px Impact/);
 });
+
+test('A new fight popup replaces the ones it would cover', () => {
+  const { engine } = createWorld();
+  const words = () => engine.popups.map((pp) => pp.text).join();
+  engine.popups = [];
+  engine.spawnPopup(590, -196, 'POW!', '#fff', 1, ROOFTOP);
+  engine.spawnPopup(590, -206, 'KRAK!!', '#fff', 1.25, ROOFTOP);
+  assert.equal(words(), 'KRAK!!');
+  engine.spawnPopup(590, -246, 'CROWD WAVE!!', '#fff', 1.18, ROOFTOP);
+  engine.spawnPopup(1100, -212, 'BLOCK!', '#fff', 1, ROOFTOP);
+  assert.equal(words(), 'KRAK!!,CROWD WAVE!!,BLOCK!');
+});
