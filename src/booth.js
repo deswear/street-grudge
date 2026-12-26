@@ -32,7 +32,7 @@
     Object.freeze({ id: 'super', labelTr: 'Ultra Süper', labelEn: 'Ultra Super', hintTr: '%100 Ultra bitiriciyi kilitler', hintEn: 'Locks 100% Ultra finisher' }),
     Object.freeze({ id: 'parry', labelTr: 'Kusursuz Parry', labelEn: 'Perfect Parry', hintTr: '0.22sn karşı sersemletme yok', hintEn: 'No 0.22s counter-stun' }),
     Object.freeze({ id: 'dash', labelTr: 'Atılım (Dash)', labelEn: 'Quick Dash', hintTr: 'Ani atılımı kaldırır', hintEn: 'Removes burst gap-close' }),
-    Object.freeze({ id: 'hydrant', labelTr: 'Arena Tehlikesi', labelEn: 'Stage Hazard', hintTr: 'Su / Metro / Hava akımını kilitler', hintEn: 'Locks Geyser / Express / Draft' })
+    Object.freeze({ id: 'hydrant', labelTr: 'Arena Tehlikesi', labelEn: 'Stage Hazard', hintTr: 'Gayzer / Ekspres / Tribün dalgasını kilitler', hintEn: 'Locks Geyser / Express / Wave' })
   ]);
 
   const VALID_BAN_IDS = new Set(BAN_POOL.map((item) => item.id));

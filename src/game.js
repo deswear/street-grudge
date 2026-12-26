@@ -230,7 +230,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=19';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=20';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');

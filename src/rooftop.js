@@ -71,6 +71,16 @@ window.StreetGrudge = window.StreetGrudge || {};
     return from + (target - from) * Math.min(1, Math.max(0, dt) * rate);
   }
 
+  function fanWaveHeight(fanX, left, right, direction, elapsed, duration) {
+    if (![fanX, left, right, direction, elapsed, duration].every(Number.isFinite) || elapsed <= 0 || elapsed >= duration || duration <= 0 || right <= left || fanX < left || fanX > right) return 0;
+    const dir = direction < 0 ? -1 : 1;
+    const pulseHalfWidth = Math.min(0.18, duration * 0.09);
+    const fraction = dir > 0 ? (fanX - left) / (right - left) : (right - fanX) / (right - left);
+    const arrival = pulseHalfWidth + fraction * (duration - 2 * pulseHalfWidth);
+    const delta = Math.abs(elapsed - arrival);
+    return delta >= pulseHalfWidth ? 0 : 1 - delta / pulseHalfWidth;
+  }
+
   function fillStoryText(text, p1Name, p2Name) {
     return String(text == null ? '' : text).split('{P1}').join(p1Name).split('{P2}').join(p2Name);
   }
@@ -424,10 +434,10 @@ window.StreetGrudge = window.StreetGrudge || {};
     return people;
   })();
 
-  function drawFan(ctx, fan, t, hype, night) {
+  function drawFan(ctx, fan, t, hype, night, waveHeight) {
     const beat = Math.abs(Math.sin(t * fan.tempo * 0.5 + fan.phase));
-    const hop = beat * (2 + hype * 15);
-    const armsUp = hype > 0.3 + ((fan.phase * 7) % 1) * 0.55;
+    const hop = beat * (2 + hype * 15) + waveHeight * 24;
+    const armsUp = waveHeight > 0 || hype > 0.3 + ((fan.phase * 7) % 1) * 0.55;
     ctx.save();
     ctx.translate(fan.x, fan.y - hop);
     ctx.scale(fan.size, fan.size);
@@ -489,12 +499,17 @@ window.StreetGrudge = window.StreetGrudge || {};
     ctx.restore();
   }
 
-  function drawCrowd(ctx, t, hype, phase, phaseIdx) {
+  function drawCrowd(ctx, t, hype, phase, phaseIdx, wave, bounds) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, W, PARAPET_Y + 2);
     ctx.clip();
-    for (const fan of CROWD) drawFan(ctx, fan, t, hype, phaseIdx > 0);
+    for (const fan of CROWD) {
+      const waveHeight = wave
+        ? fanWaveHeight(fan.x, bounds.left, bounds.right, wave.direction, wave.elapsed, wave.duration)
+        : 0;
+      drawFan(ctx, fan, t, hype, phaseIdx > 0, waveHeight);
+    }
     // Push the crowd back so the fighters stay the brightest thing on the deck
     const haze = ctx.createLinearGradient(0, 440, 0, PARAPET_Y);
     haze.addColorStop(0, phase.crowdShade.replace(/[\d.]+\)$/, '0)'));
@@ -670,6 +685,14 @@ window.StreetGrudge = window.StreetGrudge || {};
     };
   }
 
+  function visibleCrowdBounds(view) {
+    const place = layout(view.x, view.y, view.w, view.h, view.camX, view.stageW, view.shakeX || 0, view.shakeY || 0);
+    return {
+      left: Math.max(0, (view.x - place.x) / place.scale - 40),
+      right: Math.min(W + 20, (view.x + view.w - place.x) / place.scale + 40)
+    };
+  }
+
   // The big screen carries the game title, so callers must know when a small window cuts it off.
   function isScreenVisible(vw, vh) {
     const place = layout(0, 0, vw, vh, W / 2, W, 0, 0);
@@ -696,13 +719,13 @@ window.StreetGrudge = window.StreetGrudge || {};
     put(ctx, cache.drift, paintDrift, phase, BAND.drift, drift - W);
     put(ctx, cache.set, paintSet, phase, BAND.set);
     drawScreen(ctx, t, state);
-    drawCrowd(ctx, t, state.hype, phase, phaseIdx);
+    drawCrowd(ctx, t, state.hype, phase, phaseIdx, state.crowdWave, visibleCrowdBounds(view));
     put(ctx, cache.deck, paintFloor, phase, BAND.deck);
     ctx.restore();
   }
 
   SG.Rooftop = Object.freeze({
     FLOOR, W, H, PHASES, BRACKET, CROWD_SIZE: CROWD.length,
-    phaseForRound, computeHype, fillStoryText, layout, isScreenVisible, draw
+    phaseForRound, computeHype, fanWaveHeight, visibleCrowdBounds, fillStoryText, layout, isScreenVisible, draw
   });
 })(window.StreetGrudge);

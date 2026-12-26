@@ -632,6 +632,11 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     spawnPopup(x, y, text, color, scale, floor) {
+      // The newest popup replaces any it would cover
+      const halfWidth = (label, size) => String(label).length * 26 * size * 0.32;
+      this.popups = this.popups.filter((pp) => pp.floor !== floor
+        || Math.abs(pp.x - x) >= halfWidth(pp.text, pp.scale) + halfWidth(text, scale)
+        || Math.abs(pp.y - y) >= 13 * (pp.scale + scale));
       this.popups.push({ x, y, vy: -58, text, color, scale, floor, life: 0.9, maxLife: 0.9 });
     }
 
@@ -673,6 +678,15 @@ window.StreetGrudge = window.StreetGrudge || {};
       const tr = SG.currentLang === 'tr';
       base.hype = this.crowdHype;
       base.phase = SG.Rooftop.phaseForRound(this.roundNumber);
+      const waveHazard = this.stageHazard;
+      if (this.arenaFloor === ROOFTOP_FLOOR && waveHazard && waveHazard.floor === ROOFTOP_FLOOR && waveHazard.kind === 'draft') {
+        base.crowdWave = {
+          elapsed: Math.max(0, waveHazard.maxTimer - waveHazard.timer),
+          duration: waveHazard.maxTimer,
+          direction: waveHazard.dir,
+          originX: waveHazard.waveOriginX
+        };
+      }
       base.p1 = { name: n1, grudge: this.p1.grudge, sprite: spriteOf(this.p1) };
       base.p2 = { name: n2, grudge: this.p2.grudge, sprite: spriteOf(this.p2) };
       base.roundLabel = `${this.p1RoundWins} - ${this.p2RoundWins}`;
@@ -751,7 +765,6 @@ window.StreetGrudge = window.StreetGrudge || {};
         if (typeof this.game.sfx.shockwave === 'function') this.game.sfx.shockwave();
         if (typeof this.game.sfx.special === 'function') this.game.sfx.special();
       }
-      this.spawnPopup(f.x, f.y - 212, SG.t('receiptsBanner') || 'RECEIPTS!!', '#ef4444', 1.32, f.floor);
 
       // Armored Guard-Break strike in front of attacker
       if (opp && !opp.ko && opp.floor === f.floor) {
@@ -806,9 +819,10 @@ window.StreetGrudge = window.StreetGrudge || {};
           hitDone: false
         };
       } else if (f.floor === ROOFTOP_FLOOR) {
-        // Rooftop: AIR DRAFT whipping receipts & sticky notes
+        // Rooftop crowd wave starts just behind the attacker and travels in the attack direction.
         const slips = [];
         const vw = (this.game && this.game.viewW) || 1280;
+        const vh = (this.game && this.game.viewH) || 720;
         for (let i = 0; i < 18; i++) {
           slips.push({
             x: (f.facing > 0 ? 40 : vw - 40) + (Math.random() - 0.5) * 320,
@@ -821,6 +835,13 @@ window.StreetGrudge = window.StreetGrudge || {};
             h: 18 + Math.random() * 16
           });
         }
+        const crowdSlips = slips.filter((_, i) => i % 3 === 1);
+        const crowdScale = Math.max((vw + 4) / 1440, (vh + 4) / 810, 1);
+        const crowdTop = vh - 810 * crowdScale;
+        for (const slip of crowdSlips) {
+          const rowOffset = ((slip.y - 120) / 440) * 34;
+          slip.y = crowdTop + (536 + rowOffset) * crowdScale;
+        }
         this.stageHazard = {
           kind: 'draft',
           floor: f.floor,
@@ -829,7 +850,8 @@ window.StreetGrudge = window.StreetGrudge || {};
           dir: f.facing,
           owner: f,
           hitDone: false,
-          slips
+          waveOriginX: f.x - f.facing * 48,
+          slips: crowdSlips
         };
       }
     }

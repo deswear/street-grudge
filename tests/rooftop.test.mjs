@@ -84,6 +84,80 @@ test('Crowd hype follows the angrier fighter and peaks on a knockout', () => {
   assert.ok(Number.isFinite(computeHype(null, null, undefined, 1 / 60)));
 });
 
+test('Crowd wave peaks as it reaches a fan and mirrors when direction reverses', () => {
+  const { fanWaveHeight } = createWorld().SG.Rooftop;
+  const duration = 1.75;
+  const left = 360;
+  const right = 1440;
+  const fanX = 900;
+  const pulseHalfWidth = Math.min(0.18, duration * 0.09);
+  const arrival = pulseHalfWidth + (duration - 2 * pulseHalfWidth) * (fanX - left) / (right - left);
+  const before = fanWaveHeight(fanX, left, right, 1, arrival - duration * 0.1, duration);
+  const peak = fanWaveHeight(fanX, left, right, 1, arrival, duration);
+  const after = fanWaveHeight(fanX, left, right, 1, arrival + duration * 0.1, duration);
+
+  assert.equal(before, 0);
+  assert.equal(peak, 1);
+  assert.equal(after, 0);
+  assert.equal(
+    fanWaveHeight(left + right - fanX, left, right, -1, arrival, duration),
+    peak
+  );
+});
+
+test('Wave reaches and settles at both visible crowd edges for either camera position and direction', () => {
+  const { fanWaveHeight, visibleCrowdBounds } = createWorld().SG.Rooftop;
+  const duration = 1.75;
+  for (const camX of [250, 720, 1190]) {
+    const view = { x: 0, y: 0, w: 900, h: 720, camX, stageW: 1440 };
+    const bounds = visibleCrowdBounds(view);
+    const place = createWorld().SG.Rooftop.layout(0, 0, 900, 720, camX, 1440, 0, 0);
+    assert.ok(bounds.left <= Math.max(0, -place.x / place.scale));
+    assert.ok(bounds.right >= Math.min(1440, (900 - place.x) / place.scale));
+    for (const dir of [-1, 1]) {
+      for (const x of [bounds.left, (bounds.left + bounds.right) / 2, bounds.right]) {
+        const samples = Array.from({ length: 176 }, (_, i) => fanWaveHeight(x, bounds.left, bounds.right, dir, i / 100, duration));
+        assert.ok(Math.max(...samples) > 0.9, `fan ${x} must be reached`);
+        assert.equal(samples[0], 0);
+        assert.equal(samples[175], 0);
+      }
+    }
+  }
+});
+
+test('Rooftop crowd-wave popup copy is localized', () => {
+  const { SG } = createWorld();
+  assert.equal(SG.I18N.en.airDraft, 'CROWD WAVE!!');
+  assert.equal(SG.I18N.tr.airDraft, 'TRİBÜN DALGASI!!');
+});
+
+test('Only an active rooftop draft exposes crowd-wave timing, direction, and origin', () => {
+  const rooftop = createWorld();
+  rooftop.start({ mode: 'booth', stageFloor: ROOFTOP, roundsToWin: 1 });
+  rooftop.engine.p1.x = 500;
+  rooftop.engine.p2.x = 640;
+  rooftop.engine.p1.facing = 1;
+  rooftop.engine.p1.grudge = 100;
+  rooftop.engine.startSpecial(rooftop.engine.p1);
+
+  assert.deepEqual({ ...rooftop.engine.getRooftopState().crowdWave }, {
+    elapsed: 0,
+    duration: 1.75,
+    direction: 1,
+    originX: 452
+  });
+  rooftop.engine.receiptFreezeTimer = 0;
+  rooftop.engine.update(0.2);
+  assert.ok(Math.abs(rooftop.engine.getRooftopState().crowdWave.elapsed - 0.2) < 1e-12);
+
+  const subway = createWorld();
+  subway.start({ mode: 'booth', stageFloor: 0, roundsToWin: 1 });
+  subway.engine.p1.grudge = 100;
+  subway.engine.startSpecial(subway.engine.p1);
+  assert.equal(subway.engine.stageHazard.kind, 'express');
+  assert.equal(subway.engine.getRooftopState().crowdWave, undefined);
+});
+
 test('Story lines name the two fighters and leave no placeholder behind', () => {
   const { SG } = createWorld();
   const acts = [...SG.STORY_ACTS, ...SG.ROOFTOP_ACTS, SG.BOSS_ACT];
@@ -167,4 +241,16 @@ test('Big lettering uses the plain weight when Impact is installed and bold when
   assert.match(windows.bigFont(contextWith(96), 40), /^400 40px Impact/);
   const phone = createWorld().SG.Booth;
   assert.match(phone.bigFont(contextWith(140), 40), /^900 40px Impact/);
+});
+
+test('A new fight popup replaces the ones it would cover', () => {
+  const { engine } = createWorld();
+  const words = () => engine.popups.map((pp) => pp.text).join();
+  engine.popups = [];
+  engine.spawnPopup(590, -196, 'POW!', '#fff', 1, ROOFTOP);
+  engine.spawnPopup(590, -206, 'KRAK!!', '#fff', 1.25, ROOFTOP);
+  assert.equal(words(), 'KRAK!!');
+  engine.spawnPopup(590, -246, 'CROWD WAVE!!', '#fff', 1.18, ROOFTOP);
+  engine.spawnPopup(1100, -212, 'BLOCK!', '#fff', 1, ROOFTOP);
+  assert.equal(words(), 'KRAK!!,CROWD WAVE!!,BLOCK!');
 });

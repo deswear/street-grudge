@@ -392,11 +392,13 @@ test('Match telemetry tracks events accurately and locks after finalize', () => 
   assert.equal(tel.hits, 4);
 });
 
-function createSideEngineHarness() {
+function createSideEngineHarness(random = Math.random) {
   const noop = () => {};
+  const math = Object.create(Math);
+  math.random = random;
   const sandbox = {
     window: {},
-    Math,
+    Math: math,
     Date,
     Number,
     String,
@@ -966,6 +968,8 @@ test('PR #43 BAN_POOL slot 5 displays Stage Hazard while preserving canonical hy
   assert.ok(slot5, 'canonical hydrant ID must remain for telemetry & storage compatibility');
   assert.equal(slot5.labelEn, 'Stage Hazard');
   assert.equal(slot5.labelTr, 'Arena Tehlikesi');
+  assert.equal(slot5.hintEn, 'Locks Geyser / Express / Wave');
+  assert.equal(slot5.hintTr, 'Gayzer / Ekspres / Tribün dalgasını kilitler');
   assert.equal(Booth.formatBanTag('hydrant'), 'STAGE HAZARD');
   assert.equal(Booth.formatBanTag('dash'), 'DASH');
   assert.equal(
@@ -1004,9 +1008,10 @@ test('PR #43 RECEIPTS triggers freeze-frame guard-break and per-arena hazards ac
     engine.startSpecial(engine.p1);
     assert.equal(engine.stageHazard && engine.stageHazard.kind, 'express');
     assert.equal(engine.stageHazard.floor, 0);
+    assert.equal(engine.stageHazard.maxTimer, 1.55);
   }
 
-  // Rooftop watch party (floor 2): AIR DRAFT whipping receipt slips
+  // Rooftop watch party (floor 2): directional crowd wave and six slips
   {
     const { engine } = createSideEngineHarness();
     engine.start(true, zeynep, selin, { mode: 'booth', stageFloor: 2, seed: 'rcpt-sky' });
@@ -1015,7 +1020,99 @@ test('PR #43 RECEIPTS triggers freeze-frame guard-break and per-arena hazards ac
     engine.p1.grudge = 100;
     engine.startSpecial(engine.p1);
     assert.equal(engine.stageHazard && engine.stageHazard.kind, 'draft');
-    assert.equal(engine.stageHazard.slips.length, 18);
+    assert.equal(engine.stageHazard.maxTimer, 1.75);
+    assert.equal(engine.stageHazard.slips.length, 6);
+    assert.ok(engine.stageHazard.slips.every((sl) => sl.y >= 446 && sl.y <= 480));
+
+    engine.receiptFreezeTimer = 0;
+    engine.roundIntroTimer = 0;
+    engine.p2.hp = 120;
+    engine.p2.vx = 0;
+    engine.p2.vy = 0;
+    engine.update(0.249);
+    assert.equal(engine.stageHazard.hitDone, false, 'the draft must not hit before 0.25s');
+    assert.equal(engine.p2.hp, 120);
+    engine.update(0.002);
+    assert.equal(engine.stageHazard.hitDone, true, 'the draft hit remains at 0.25s');
+    assert.ok(engine.p2.hp < 120, 'the existing rooftop hit still applies damage');
+  }
+});
+
+test('rooftop draft preserves origin/main random stream, hit timing, damage and push', () => {
+  const fighter = { id: 'zeynep', name: 'ZEYNEP', short: 'ZEY', maxHp: 120, speed: 260 };
+  const randomAt = (index) => ((index * 37 + 11) % 257) / 257;
+
+  for (const [dir, mode] of [[1, 'booth'], [-1, 'booth'], [1, 'sf2p'], [-1, 'sf2p']]) {
+    let recording = false;
+    let calls = 0;
+    const { engine, game } = createSideEngineHarness(() => recording ? randomAt(calls++) : 0.5);
+    game.mode = mode;
+    engine.start(true, fighter, fighter, { mode, stageFloor: 2, seed: 'draft-regression' });
+    engine.p1.x = dir === 1 ? 500 : 800;
+    engine.p1.facing = dir;
+    engine.p2.x = engine.p1.x + dir * 300;
+    engine.p1.grudge = 100;
+    recording = true;
+    engine.startSpecial(engine.p1);
+
+    const hazard = engine.stageHazard;
+    assert.equal(hazard.kind, 'draft');
+    assert.equal(hazard.floor, 2);
+    assert.equal(hazard.dir, dir);
+    assert.equal(hazard.owner, engine.p1);
+    assert.equal(hazard.timer, 1.75);
+    assert.equal(hazard.maxTimer, 1.75);
+    assert.equal(calls, 18 * 8, 'all 18 original slips must consume eight random draws each');
+    assert.equal(hazard.slips.length, 6);
+
+    // origin/main creates 18 slips in this order; the wave retains indices 1, 4, 7, 10, 13, 16.
+    for (let i = 0; i < 6; i++) {
+      const offset = (i * 3 + 1) * 8;
+      const r = (field) => randomAt(offset + field);
+      const slip = hazard.slips[i];
+      const scale = Math.max((game.viewW + 4) / 1440, (game.viewH + 4) / 810, 1);
+      const originalY = 120 + r(1) * 440;
+      const crowdY = game.viewH - 810 * scale + (536 + ((originalY - 120) / 440) * 34) * scale;
+      assert.deepEqual(
+        [slip.x, slip.y, slip.vx, slip.vy, slip.rot, slip.vrot, slip.w, slip.h],
+        [(dir > 0 ? 40 : game.viewW - 40) + (r(0) - 0.5) * 320,
+          crowdY, dir * (460 + r(2) * 340), -40 + r(3) * 80,
+          r(4) * Math.PI * 2, (r(5) - 0.5) * 11, 14 + r(6) * 12, 18 + r(7) * 16],
+        `original random draw order for retained slip ${i * 3 + 1}`
+      );
+    }
+
+    const hits = [];
+    const applyHit = engine.applyHit.bind(engine);
+    engine.applyHit = (attacker, defender, type, damage) => {
+      const before = { vx: defender.vx, vy: defender.vy, hp: defender.hp };
+      applyHit(attacker, defender, type, damage);
+      hits.push({ attacker, defender, type, damage, before, after: { vx: defender.vx, vy: defender.vy, hp: defender.hp } });
+    };
+    engine.p2.vx = 17;
+    engine.p2.vy = 0;
+    engine.roundIntroTimer = 10;
+    engine.update(0.35);
+    assert.equal(hazard.timer, 1.75, 'receipt freeze pauses the hazard clock');
+    engine.update(0.25 - 1 / 1024);
+    assert.equal(hazard.hitDone, false);
+    assert.equal(engine.p2.hp, 120);
+    assert.equal(hits.length, 0);
+    engine.update(1 / 1024);
+    assert.equal(hazard.hitDone, true, 'the hit occurs at exactly 0.25 seconds');
+    assert.equal(hits.length, 1);
+    assert.equal(hits[0].attacker, engine.p1);
+    assert.equal(hits[0].defender, engine.p2);
+    assert.equal(hits[0].type, 'shockwave');
+    assert.equal(hits[0].damage, 10);
+    assert.deepEqual(hits[0].before, { vx: 17 + dir * 430, vy: -150, hp: 120 });
+    assert.deepEqual(hits[0].after, { vx: dir * 360, vy: -240, hp: mode === 'booth' ? 115 : 110 });
+    engine.update(1.5 - 1 / 1024);
+    assert.equal(engine.stageHazard, hazard, 'the hazard remains just before 1.75 seconds');
+    assert.equal(hits.length, 1, 'the hazard hits only once');
+    engine.update(1 / 1024);
+    assert.equal(engine.stageHazard, null, 'the hazard ends at exactly 1.75 seconds');
+    assert.equal(hits.length, 1);
   }
 });
 
