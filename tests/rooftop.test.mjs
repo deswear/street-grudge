@@ -193,8 +193,8 @@ test('On-screen copy matches the real round length', () => {
   assert.equal(Booth.BOOTH_ROUNDS_TO_WIN, 2);
   const copy = JSON.stringify(SG.I18N) + read('index.html');
   assert.doesNotMatch(copy, /\b75\s?(s|sn|sec|seconds|saniye)\b/i);
-  assert.match(SG.I18N.en.boothMatchSub, /35/);
-  assert.match(SG.I18N.tr.boothMatchSub, /35/);
+  assert.match(SG.I18N.en.draftSub, /35/);
+  assert.match(SG.I18N.tr.draftSub, /35/);
   assert.deepEqual(Object.keys(SG.I18N.en).sort(), Object.keys(SG.I18N.tr).sort());
 });
 

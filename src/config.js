@@ -18,62 +18,62 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted fighter sprite loader (offline local PNGs, automatic fallback if unavailable)
   SG.FIGHTER_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem.png?v=20',
-    ryo: 'assets/fighter_kerem.png?v=20',
-    demir: 'assets/fighter_demir.png?v=20',
-    brutus: 'assets/fighter_demir.png?v=20',
-    zeynep: 'assets/fighter_zeynep.png?v=20',
-    chun: 'assets/fighter_zeynep.png?v=20',
-    kadir: 'assets/fighter_kadir.png?v=20',
-    kenji: 'assets/fighter_kadir.png?v=20',
-    dorado: 'assets/fighter_kadir.png?v=20',
-    selin: 'assets/fighter_selin.png?v=20',
-    bison: 'assets/fighter_selin.png?v=20',
-    boss_tarik: 'assets/fighter_tarik.png?v=20',
-    tarik: 'assets/fighter_tarik.png?v=20'
+    kerem: 'assets/fighter_kerem.png?v=21',
+    ryo: 'assets/fighter_kerem.png?v=21',
+    demir: 'assets/fighter_demir.png?v=21',
+    brutus: 'assets/fighter_demir.png?v=21',
+    zeynep: 'assets/fighter_zeynep.png?v=21',
+    chun: 'assets/fighter_zeynep.png?v=21',
+    kadir: 'assets/fighter_kadir.png?v=21',
+    kenji: 'assets/fighter_kadir.png?v=21',
+    dorado: 'assets/fighter_kadir.png?v=21',
+    selin: 'assets/fighter_selin.png?v=21',
+    bison: 'assets/fighter_selin.png?v=21',
+    boss_tarik: 'assets/fighter_tarik.png?v=21',
+    tarik: 'assets/fighter_tarik.png?v=21'
   });
   SG.FIGHTER_ACTION_SPRITE_MAP = Object.freeze({
     kerem: Object.freeze({
-      punch: 'assets/fighter_kerem_punch.png?v=20',
-      kick: 'assets/fighter_kerem_kick.png?v=20',
-      block: 'assets/fighter_kerem_block.png?v=20',
-      hit: 'assets/fighter_kerem_hit.png?v=20',
-      ko: 'assets/fighter_kerem_ko.png?v=20'
+      punch: 'assets/fighter_kerem_punch.png?v=21',
+      kick: 'assets/fighter_kerem_kick.png?v=21',
+      block: 'assets/fighter_kerem_block.png?v=21',
+      hit: 'assets/fighter_kerem_hit.png?v=21',
+      ko: 'assets/fighter_kerem_ko.png?v=21'
     }),
     demir: Object.freeze({
-      punch: 'assets/fighter_demir_punch.png?v=20',
-      kick: 'assets/fighter_demir_kick.png?v=20',
-      block: 'assets/fighter_demir_block.png?v=20',
-      hit: 'assets/fighter_demir_hit.png?v=20',
-      ko: 'assets/fighter_demir_ko.png?v=20'
+      punch: 'assets/fighter_demir_punch.png?v=21',
+      kick: 'assets/fighter_demir_kick.png?v=21',
+      block: 'assets/fighter_demir_block.png?v=21',
+      hit: 'assets/fighter_demir_hit.png?v=21',
+      ko: 'assets/fighter_demir_ko.png?v=21'
     }),
     kadir: Object.freeze({
-      punch: 'assets/fighter_kadir_punch.png?v=20',
-      kick: 'assets/fighter_kadir_kick.png?v=20',
-      block: 'assets/fighter_kadir_block.png?v=20',
-      hit: 'assets/fighter_kadir_hit.png?v=20',
-      ko: 'assets/fighter_kadir_ko.png?v=20'
+      punch: 'assets/fighter_kadir_punch.png?v=21',
+      kick: 'assets/fighter_kadir_kick.png?v=21',
+      block: 'assets/fighter_kadir_block.png?v=21',
+      hit: 'assets/fighter_kadir_hit.png?v=21',
+      ko: 'assets/fighter_kadir_ko.png?v=21'
     }),
     boss_tarik: Object.freeze({
-      punch: 'assets/fighter_tarik_punch.png?v=20',
-      kick: 'assets/fighter_tarik_kick.png?v=20',
-      block: 'assets/fighter_tarik_block.png?v=20',
-      hit: 'assets/fighter_tarik_hit.png?v=20',
-      ko: 'assets/fighter_tarik_ko.png?v=20'
+      punch: 'assets/fighter_tarik_punch.png?v=21',
+      kick: 'assets/fighter_tarik_kick.png?v=21',
+      block: 'assets/fighter_tarik_block.png?v=21',
+      hit: 'assets/fighter_tarik_hit.png?v=21',
+      ko: 'assets/fighter_tarik_ko.png?v=21'
     }),
     zeynep: Object.freeze({
-      punch: 'assets/fighter_zeynep_punch.png?v=20',
-      kick: 'assets/fighter_zeynep_kick.png?v=20',
-      block: 'assets/fighter_zeynep_block.png?v=20',
-      hit: 'assets/fighter_zeynep_hit.png?v=20',
-      ko: 'assets/fighter_zeynep_ko.png?v=20'
+      punch: 'assets/fighter_zeynep_punch.png?v=21',
+      kick: 'assets/fighter_zeynep_kick.png?v=21',
+      block: 'assets/fighter_zeynep_block.png?v=21',
+      hit: 'assets/fighter_zeynep_hit.png?v=21',
+      ko: 'assets/fighter_zeynep_ko.png?v=21'
     }),
     selin: Object.freeze({
-      punch: 'assets/fighter_selin_punch.png?v=20',
-      kick: 'assets/fighter_selin_kick.png?v=20',
-      block: 'assets/fighter_selin_block.png?v=20',
-      hit: 'assets/fighter_selin_hit.png?v=20',
-      ko: 'assets/fighter_selin_ko.png?v=20'
+      punch: 'assets/fighter_selin_punch.png?v=21',
+      kick: 'assets/fighter_selin_kick.png?v=21',
+      block: 'assets/fighter_selin_block.png?v=21',
+      hit: 'assets/fighter_selin_hit.png?v=21',
+      ko: 'assets/fighter_selin_ko.png?v=21'
     })
   });
   SG.FIGHTER_ACTION_SPRITES = {};
@@ -101,19 +101,19 @@ window.StreetGrudge = window.StreetGrudge || {};
     return found && found._ready ? found : null;
   };
   SG.FIGHTER_PUNCH_SPRITE_MAP = Object.freeze({
-    kerem: 'assets/fighter_kerem_punch.png?v=20',
-    ryo: 'assets/fighter_kerem_punch.png?v=20',
-    demir: 'assets/fighter_demir_punch.png?v=20',
-    brutus: 'assets/fighter_demir_punch.png?v=20',
-    kadir: 'assets/fighter_kadir_punch.png?v=20',
-    kenji: 'assets/fighter_kadir_punch.png?v=20',
-    dorado: 'assets/fighter_kadir_punch.png?v=20',
-    boss_tarik: 'assets/fighter_tarik_punch.png?v=20',
-    tarik: 'assets/fighter_tarik_punch.png?v=20',
-    zeynep: 'assets/fighter_zeynep_punch.png?v=20',
-    chun: 'assets/fighter_zeynep_punch.png?v=20',
-    selin: 'assets/fighter_selin_punch.png?v=20',
-    bison: 'assets/fighter_selin_punch.png?v=20'
+    kerem: 'assets/fighter_kerem_punch.png?v=21',
+    ryo: 'assets/fighter_kerem_punch.png?v=21',
+    demir: 'assets/fighter_demir_punch.png?v=21',
+    brutus: 'assets/fighter_demir_punch.png?v=21',
+    kadir: 'assets/fighter_kadir_punch.png?v=21',
+    kenji: 'assets/fighter_kadir_punch.png?v=21',
+    dorado: 'assets/fighter_kadir_punch.png?v=21',
+    boss_tarik: 'assets/fighter_tarik_punch.png?v=21',
+    tarik: 'assets/fighter_tarik_punch.png?v=21',
+    zeynep: 'assets/fighter_zeynep_punch.png?v=21',
+    chun: 'assets/fighter_zeynep_punch.png?v=21',
+    selin: 'assets/fighter_selin_punch.png?v=21',
+    bison: 'assets/fighter_selin_punch.png?v=21'
   });
   SG.FIGHTER_PUNCH_SPRITES = {};
   SG.getFighterPunchSprite = function getFighterPunchSprite(id) {
@@ -123,7 +123,7 @@ window.StreetGrudge = window.StreetGrudge || {};
   SG.FIGHTER_SPRITES = {};
   SG.getFighterSprite = function getFighterSprite(id) {
     const key = String(id || '').toLowerCase();
-    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=20';
+    const src = SG.FIGHTER_SPRITE_MAP[key] || 'assets/fighter_kerem.png?v=21';
     if (!SG.FIGHTER_SPRITES[src] && typeof Image === 'function') {
       const img = new Image();
       img._ready = false;
@@ -138,8 +138,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   // Shared painted stage panoramas & prop sprites (offline local assets, automatic fallback)
   SG.STAGE_BG_MAP = Object.freeze({
-    0: 'assets/stage_subway.jpg?v=20',
-    1: 'assets/stage_street.jpg?v=20'
+    0: 'assets/stage_subway.jpg?v=21',
+    1: 'assets/stage_street.jpg?v=21'
   });
   // Floor 2 (the rooftop) is drawn by src/rooftop.js, so it has no entry in STAGE_BG_MAP.
   SG.ARENAS = Object.freeze([
@@ -241,9 +241,9 @@ window.StreetGrudge = window.StreetGrudge || {};
   };
 
   SG.PROP_SPRITE_MAP = Object.freeze({
-    hydrant: 'assets/prop_hydrant.png?v=20',
-    trash: 'assets/prop_trash.png?v=20',
-    espresso: 'assets/prop_espresso.png?v=20'
+    hydrant: 'assets/prop_hydrant.png?v=21',
+    trash: 'assets/prop_trash.png?v=21',
+    espresso: 'assets/prop_espresso.png?v=21'
   });
   SG.PROP_SPRITES = {};
   SG.getPropSprite = function getPropSprite(kind) {
@@ -545,31 +545,23 @@ window.StreetGrudge = window.StreetGrudge || {};
 
   SG.I18N = {
     en: {
-      subtitle: 'v3 DIRECTOR\'S CUT — ARCADE STREET BRAWLER',
-      pitch: 'Pick your fighter and start your day scattered across <b>Downtown &amp; Uptown</b>. Track down rivals, execute <b>Perfect Parries</b>, hurl <b>street weapons</b>, dodge the <b>Segway Mall Cop</b>, and unleash <b>ULTRA SUPER</b> moves before your <b>GRUDGE METER</b> hits 0% and you forget why you were mad!',
-      card1Title: '1. ROAM & CAFFEINE',
-      card1Body: 'Ride Subway Express, grab Espresso at kiosks (+Grudge & Speed), and press <b>[E]</b> to locate rivals.',
-      card2Title: '2. PARRY & WEAPONS',
-      card2Body: 'Time <b>Block [L]</b> right before a hit for a <b>PARRY!</b> Pick up trash lids, briefcases & cones to throw <b>[C]</b>.',
-      card3Title: '3. SUPER & GRUDGE',
-      card3Body: 'Build <b>SUPER 100%</b> for an Ultra Finisher <b>[U]</b>. If Grudge hits <b>0%</b>, the fight is canceled!',
       pickFighter: 'SELECT YOUR FIGHTER:',
       pickArena: 'ARENA:',
       arenaStreet: 'MAIN STREET',
       arenaSubway: 'SUBWAY STATION',
       arenaRooftop: 'ROOFTOP WATCH PARTY',
       startBtn: 'START THE DAY!',
-      playAgainBtn: 'START A NEW PETTY GRUDGE [R]',
+      playAgainBtn: 'PLAY AGAIN [R]',
       pauseBtn: 'PAUSE',
       resumeBtn: 'RESUME',
       pauseTitle: 'PAUSED',
       pauseHint: 'The grudge meter holds still. Esc resumes the beef.',
       pauseRestart: 'NEW DAY [R]',
       pauseMenu: 'MAIN MENU',
-      backTitleBtn: 'MAIN MENU / MODE & FIGHTER SELECT',
-      modeSf1pBtn: '🥊 1V1 STREET DUEL (1P vs AI)',
-      modeArcade: '🏆 ARCADE LADDER (5 RIVALS + BOSS)',
-      modeSf2pBtn: '🥊 2P LOCAL DUEL',
+      backTitleBtn: 'MAIN MENU',
+      modeSf1pBtn: '1V1 VS AI',
+      modeArcade: 'ARCADE LADDER',
+      modeSf2pBtn: '2 PLAYERS',
       modeTopBtn: '🗺️ OPEN-WORLD TOP-DOWN (6 AI)',
       arcadeStageLbl: 'STAGE',
       arcadeFinalLbl: 'FINAL',
@@ -695,23 +687,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'MAP',
-      startMetaNote: 'Chiptune BGM • Parry • Ultra Super • 3 Arenas',
-      modeBooth: 'BOOTH DUEL (BAN ONE MOVE, BEST OF 3)',
+      modeBooth: 'BOOTH DUEL',
       moreModesCollapsed: '+ More Modes (1v1, Arcade, 2P)',
       moreModesExpanded: '− Hide Extra Modes',
-      boothSubtitle: 'EVENT BOOTH DUEL: BAN ONE MOVE, WIN TWO ROUNDS',
-      boothPitch: 'Two neighbors, one front-row seat. Ban one of your rival\'s moves in <b>10 seconds</b>, then win <b>two rounds of 35 seconds</b>. The winner stays on, and everyone leaves with a <b>QR Victory Card</b>.',
-      boothCard1Title: '1. 10s PICK / BAN',
-      boothCard1Body: 'P1 bans for P2 <b>[1-5]</b>, P2 bans for P1 <b>[6-0]</b>. Auto-locks when time expires.',
-      boothCard2Title: '2. DROP-IN 2P / AI',
-      boothCard2Body: 'Play solo immediately. Press <b>Arrow keys</b> anytime to jump in as P2; idle returns to AI.',
-      boothCard3Title: '3. QR VICTORY CARD',
-      boothCard3Body: 'Shows your streak and score. The QR code opens the same duel on a phone.',
-      boothStartBtn: 'START BOOTH DUEL!',
-      boothMetaNote: 'Works offline. Play alone against the AI or with a friend.',
+      boothStartBtn: 'FIGHT!',
       draftTitle: 'BAN ONE MOVE',
-      draftSub: 'Your rival cannot use the move you ban. Then best of 3 rounds, 35 seconds each.',
-      draftLockBtn: 'LOCK & FIGHT!',
+      draftSub: 'Your rival loses it. Best of 3, 35 seconds a round.',
+      draftLockBtn: 'FIGHT!',
       attractBanner: 'DEMO · PRESS ANY BUTTON TO PLAY',
       boothLeaderboardTitle: "TODAY'S BOOTH LEADERBOARD",
       boothKingLabel: 'WINNER STAYS',
@@ -726,13 +708,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       guardBreak: 'GUARD BREAK!!',
       heroPress: 'PRESS ANY BUTTON',
       heroOptions: 'OPTIONS',
-      heroP1Hint: 'A / D TO CHANGE',
-      heroP2Hint: '← / → TO CHANGE',
+      heroP1Hint: '◀ A   D ▶',
+      heroP2Hint: '◀   ▶',
       boothMatchBanner: 'BEST OF 3',
-      boothMatchSub: '35 SECONDS A ROUND',
       padDraftHint: 'D-PAD: CHOOSE · A: BAN · START: FIGHT',
       padEndHint: 'D-PAD: INITIALS · A: SAVE AND REMATCH · B: TITLE',
-      rooftopTicker: 'SEAT A1 IS STILL EMPTY   ·   SNACKS AT THE BACK   ·   PLEASE STOP STANDING IN FRONT OF THE SCREEN   ·   ROOF CATS VS NIGHT SHIFT',
       rooftopRage: 'FURIOUS!',
       boothDrawTitle: 'TIME UP — DRAW!',
       boothDrawQuote: 'Dead heat at the buzzer. Next challenger up!',
@@ -743,31 +723,23 @@ window.StreetGrudge = window.StreetGrudge || {};
       ]
     },
     tr: {
-      subtitle: 'v3 YÖNETMEN SÜRÜMÜ — ARCADE SOKAK DÖVÜŞÜ',
-      pitch: 'Dövüşçünü seç ve <b>Downtown &amp; Uptown</b> sokaklarında güne başla! Rakipleri bul, <b>Kusursuz Parry</b> yap, <b>sokak silahları fırlat</b>, <b>Segway\'li Güvenlik Şefi\'nden</b> kaç ve <b>ÖFKE BARIN %0</b> olup neden kızdığını unutmadan <b>ULTRA SÜPER</b> hareketini patlat!',
-      card1Title: '1. GEZ & KAFEİN AL',
-      card1Body: 'Metro Ekspresine bin, kahve büfesinde Espresso kap (+Öfke & Hız) ve <b>[E]</b> ile rakipleri bul.',
-      card2Title: '2. PARRY & SİLAHLAR',
-      card2Body: 'Tam darbe anında <b>Blok [L]</b> ile <b>PARRY</b> yap! Çöp kapağı, evrak çantası ve duba fırlat <b>[C]</b>.',
-      card3Title: '3. SÜPER & ÖFKE BARI',
-      card3Body: '<b>SÜPER %100</b> dolunca <b>[U]</b> ile Ultra Finisher patlat. Öfke <b>%0</b> olursa dövüş iptal!',
       pickFighter: 'DÖVÜŞÇÜNÜ SEÇ:',
       pickArena: 'ARENA:',
       arenaStreet: 'ANA CADDE',
       arenaSubway: 'METRO İSTASYONU',
       arenaRooftop: 'ÇATI İZLEME PARTİSİ',
       startBtn: 'GÜNE BAŞLA!',
-      playAgainBtn: 'YENİ KİN BAŞLAT [R]',
+      playAgainBtn: 'TEKRAR OYNA [R]',
       pauseBtn: 'DURAKLAT',
       resumeBtn: 'DEVAM',
       pauseTitle: 'DURAKLATILDI',
       pauseHint: 'Öfke barı bekliyor. Esc ile maça geri dön.',
       pauseRestart: 'YENİ GÜN [R]',
       pauseMenu: 'ANA MENÜ',
-      backTitleBtn: 'ANA MENÜ / MOD & DÖVÜŞÇÜ SEÇ',
-      modeSf1pBtn: '🥊 1V1 SOKAK DÜELLOSU (1P vs AI)',
-      modeArcade: '🏆 ARCADE TURNUVA (5 RAKİP + BOSS)',
-      modeSf2pBtn: '🥊 2P YEREL DÜELLO',
+      backTitleBtn: 'ANA MENÜ',
+      modeSf1pBtn: 'YAPAY ZEKÂYA KARŞI',
+      modeArcade: 'ARCADE TURNUVA',
+      modeSf2pBtn: '2 OYUNCU',
       modeTopBtn: '🗺️ AÇIK DÜNYA TOP-DOWN (6 AI)',
       arcadeStageLbl: 'TUR',
       arcadeFinalLbl: 'FİNAL',
@@ -893,23 +865,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       languageToggle: 'EN | TR',
       radarLabel: 'RADAR',
       mapLabel: 'HARİTA',
-      startMetaNote: 'Chiptune BGM • Parry • Ultra Süper • 3 Arena',
-      modeBooth: 'STANT DÜELLOSU (BİR HAMLE YASAKLA, 2 TUR KAZAN)',
+      modeBooth: 'STANT DÜELLOSU',
       moreModesCollapsed: '+ Diğer Modlar (1v1, Arcade, 2P)',
       moreModesExpanded: '− Diğer Modları Gizle',
-      boothSubtitle: 'STANT DÜELLOSU: BİR HAMLE YASAKLA, İKİ TUR KAZAN',
-      boothPitch: 'İki komşu, ön sırada tek koltuk. <b>10 saniyede</b> rakibinin bir hamlesini yasakla, sonra <b>35 saniyelik iki tur</b> kazan. Kazanan kalır, herkes <b>QR Zafer Kartı</b> ile ayrılır.',
-      boothCard1Title: '1. 10sn PICK / BAN',
-      boothCard1Body: 'P1 rakibi için <b>[1-5]</b>, P2 rakibi için <b>[6-0]</b> yasaklar. Süre bitince otomatik kilitlenir.',
-      boothCard2Title: '2. ANINDA 2P / AI',
-      boothCard2Body: 'Tek başına hemen başla. <b>Ok tuşlarıyla</b> istediğin an P2 katıl; boşta AI devralır.',
-      boothCard3Title: '3. QR ZAFER KARTI',
-      boothCard3Body: 'Serini ve skorunu gösterir. QR kod aynı düelloyu telefonda açar.',
-      boothStartBtn: 'STANT DÜELLOSUNU BAŞLAT!',
-      boothMetaNote: 'İnternetsiz çalışır. Tek başına yapay zekâya karşı ya da bir arkadaşınla oyna.',
+      boothStartBtn: 'DÖVÜŞ!',
       draftTitle: 'BİR HAMLE YASAKLA',
-      draftSub: 'Rakibin yasakladığın hamleyi kullanamaz. Sonra 35 saniyelik turlar, iki tur alan kazanır.',
-      draftLockBtn: 'KİLİTLE & DÖVÜŞ!',
+      draftSub: 'Rakibin onu kullanamaz. 2 tur alan kazanır, tur 35 saniye.',
+      draftLockBtn: 'DÖVÜŞ!',
       attractBanner: 'DEMO · OYNAMAK İÇİN BİR TUŞA BAS',
       boothLeaderboardTitle: 'GÜNÜN STANT LİDERLERİ',
       boothKingLabel: 'KAZANAN KALIR',
@@ -924,13 +886,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       guardBreak: 'BLOK KIRILDI!!',
       heroPress: 'BİR TUŞA BAS',
       heroOptions: 'SEÇENEKLER',
-      heroP1Hint: 'A / D İLE DEĞİŞTİR',
-      heroP2Hint: '← / → İLE DEĞİŞTİR',
+      heroP1Hint: '◀ A   D ▶',
+      heroP2Hint: '◀   ▶',
       boothMatchBanner: '2 TUR ALAN KAZANIR',
-      boothMatchSub: 'HER TUR 35 SANİYE',
       padDraftHint: 'YÖN TUŞU: SEÇ · A: YASAKLA · START: DÖVÜŞ',
       padEndHint: 'YÖN TUŞU: HARFLER · A: KAYDET VE TEKRAR · B: BAŞLANGIÇ',
-      rooftopTicker: 'A1 KOLTUĞU HÂLÂ BOŞ   ·   ÇEREZLER ARKADA   ·   LÜTFEN EKRANIN ÖNÜNDE DURMAYIN   ·   ROOF CATS - NIGHT SHIFT',
       rooftopRage: 'ÇILDIRDI!',
       boothDrawTitle: 'SÜRE DOLDU — BERABERE!',
       boothDrawQuote: 'İki dövüşçü de eşit kaldı. Sıradaki meydan okuyan gelsin!',
