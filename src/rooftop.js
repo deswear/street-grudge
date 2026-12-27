@@ -612,30 +612,17 @@ window.StreetGrudge = window.StreetGrudge || {};
         const w = p.sprite.naturalWidth || p.sprite.width;
         const h = p.sprite.naturalHeight || p.sprite.height;
         ctx.save();
-        ctx.beginPath(); ctx.rect(0, 30, SCREEN.w, SCREEN.h - 72); ctx.clip();
+        ctx.beginPath(); ctx.rect(0, 30, SCREEN.w, SCREEN.h - 30); ctx.clip();
         ctx.translate(edge + dir * 118, 38 + Math.sin(t * 3 + edge) * 2);
         ctx.scale(dir, 1);
         ctx.drawImage(p.sprite, 0, 0, w, h * 0.62, -165, 0, 330, 330 * (h * 0.62) / w);
         ctx.restore();
       }
       ctx.fillStyle = 'rgba(7, 18, 38, 0.72)';
-      ctx.fillRect(dir > 0 ? 0 : SCREEN.w - 170, SCREEN.h - 72, 170, 32);
-      text(ctx, p.name, edge + dir * 16, SCREEN.h - 48, 25, '#ffffff', dir > 0 ? 'left' : 'right', 144);
+      ctx.fillRect(dir > 0 ? 0 : SCREEN.w - 170, SCREEN.h - 32, 170, 32);
+      text(ctx, p.name, edge + dir * 16, SCREEN.h - 8, 25, '#ffffff', dir > 0 ? 'left' : 'right', 144);
     });
     text(ctx, state.shout || 'VS', SCREEN.w / 2, 130, state.shout ? 40 : 58, state.shout ? '#fde047' : '#ffffff', 'center', 210);
-    text(ctx, tr ? 'ÖDÜL: A1 KOLTUĞU' : 'PRIZE: SEAT A1', SCREEN.w / 2, 164, 18, '#7dd3fc', 'center', 200);
-
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0, SCREEN.h - 40, SCREEN.w, 40); ctx.clip();
-    ctx.fillStyle = '#071226';
-    ctx.fillRect(0, SCREEN.h - 40, SCREEN.w, 40);
-    ctx.font = `900 18px ${FONT_MONO}`;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#bae6fd';
-    const ticker = `${state.ticker}   ·   `;
-    const len = Math.max(200, ctx.measureText(ticker).width || 200);
-    for (let x = -((t * 62) % len); x < SCREEN.w; x += len) ctx.fillText(ticker, x, SCREEN.h - 14);
-    ctx.restore();
   }
 
   function screenKo(ctx, t, state, tr) {

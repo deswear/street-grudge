@@ -203,8 +203,14 @@ window.StreetGrudge = window.StreetGrudge || {};
     syncAudioButtons() {
       const mute = document.getElementById('btnMute');
       const music = document.getElementById('btnMusic');
-      if (mute) mute.textContent = this.sfx.muted ? 'SFX: OFF' : 'SFX: ON';
-      if (music) music.textContent = this.sfx.musicEnabled ? 'BGM: ON' : 'BGM: OFF';
+      const sync = (button, icon, on) => {
+        if (!button) return;
+        button.textContent = icon;
+        button.classList.toggle('is-off', !on);
+        if (typeof button.setAttribute === 'function') button.setAttribute('aria-pressed', String(on));
+      };
+      sync(mute, this.sfx.muted ? '🔇' : '🔊', !this.sfx.muted);
+      sync(music, '♫', this.sfx.musicEnabled);
     }
 
     resize() {
@@ -230,7 +236,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           : f.short;
         const portrait = document.createElement('img');
         portrait.className = 'fighter-portrait';
-        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=20';
+        portrait.src = SG.FIGHTER_SPRITE_MAP[f.id] || 'assets/fighter_kerem.png?v=21';
         portrait.alt = displayShort;
 
         const nameEl = document.createElement('div');
@@ -633,23 +639,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     }
 
     syncStartModeCopy() {
-      const isBooth = this.mode === 'booth';
-      const setEl = (id, key, formatted) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (formatted) SEC.setSafeFormattedText(el, t(key));
-        else el.textContent = t(key);
-      };
-      setEl('startSubtitle', isBooth ? 'boothSubtitle' : 'subtitle', false);
-      setEl('startPitch', isBooth ? 'boothPitch' : 'pitch', true);
-      setEl('card1Title', isBooth ? 'boothCard1Title' : 'card1Title', false);
-      setEl('card1Body', isBooth ? 'boothCard1Body' : 'card1Body', true);
-      setEl('card2Title', isBooth ? 'boothCard2Title' : 'card2Title', false);
-      setEl('card2Body', isBooth ? 'boothCard2Body' : 'card2Body', true);
-      setEl('card3Title', isBooth ? 'boothCard3Title' : 'card3Title', false);
-      setEl('card3Body', isBooth ? 'boothCard3Body' : 'card3Body', true);
-      setEl('btnStartGame', isBooth ? 'boothStartBtn' : 'startBtn', false);
-      setEl('startMetaNote', isBooth ? 'boothMetaNote' : 'startMetaNote', false);
+      const start = document.getElementById('btnStartGame');
+      if (start) start.textContent = t(this.mode === 'booth' ? 'boothStartBtn' : 'startBtn');
     }
 
     selectMode(m, persist) {
@@ -698,7 +689,7 @@ window.StreetGrudge = window.StreetGrudge || {};
           cap.className = 'keycap';
           cap.textContent = k;
           row.appendChild(cap);
-          if (label) row.appendChild(document.createTextNode(label));
+          if (label) row.appendChild(document.createTextNode(` ${label}`));
         });
         frag.appendChild(row);
       };
@@ -713,8 +704,8 @@ window.StreetGrudge = window.StreetGrudge || {};
           const p2 = SG.currentLang === 'tr'
             ? [['OKLAR / RSHIFT', 'Hareket / Dash'], ['J/K', 'Saldırı'], ['U', 'Özel'], ['L', 'Blok / Parry']]
             : [['ARROWS / RSHIFT', 'Move / Dash'], ['J/K', 'Attack'], ['U', 'Special'], ['L', 'Block / Parry']];
-          addPlayerRow('#38bdf8', t('p1Controls'), p1);
-          addPlayerRow('#ffffff', t('p2Controls'), p2);
+          addPlayerRow('#38bdf8', 'P1', p1);
+          addPlayerRow('#ffffff', 'P2', p2);
         } else {
           addPlayerRow('#ffe135', t('p1Controls'), t('controlsP1'));
           addPlayerRow('#38bdf8', t('p2Controls'), t('controlsP2'));
@@ -785,16 +776,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       const map = document.getElementById('mapLabel');
       if (radar) radar.textContent = t('radarLabel');
       if (map) map.textContent = t('mapLabel');
-      const startMeta = document.getElementById('startMetaNote');
-      if (startMeta) startMeta.textContent = t('startMetaNote');
-      document.getElementById('startSubtitle').textContent = t('subtitle');
-      SEC.setSafeFormattedText(document.getElementById('startPitch'), t('pitch'));
-      document.getElementById('card1Title').textContent = t('card1Title');
-      SEC.setSafeFormattedText(document.getElementById('card1Body'), t('card1Body'));
-      document.getElementById('card2Title').textContent = t('card2Title');
-      SEC.setSafeFormattedText(document.getElementById('card2Body'), t('card2Body'));
-      document.getElementById('card3Title').textContent = t('card3Title');
-      SEC.setSafeFormattedText(document.getElementById('card3Body'), t('card3Body'));
       document.getElementById('pickFighterLabel').textContent = t('pickFighter');
       document.getElementById('btnStartGame').textContent = t('startBtn');
       document.getElementById('grudgeLabel').textContent = t('grudge');
@@ -2387,15 +2368,20 @@ window.StreetGrudge = window.StreetGrudge || {};
       const p1 = this.sideEngine.p1;
       const p2 = this.sideEngine.p2;
       if (!p1 || !p2) return;
+      // The booth is read from a few metres away: names, bars and the clock, words only when they call for a press
+      const booth = this.mode === 'booth';
 
       document.getElementById('p1Name').textContent = typeof SG.getFighterDisplayName === 'function'
-        ? SG.getFighterDisplayName(p1, false)
+        ? SG.getFighterDisplayName(p1, booth)
         : p1.name;
       const hp1 = Math.max(0, (p1.hp / p1.maxHp) * 100);
       document.getElementById('p1HealthFill').style.width = `${hp1}%`;
       document.getElementById('p1HealthTrail').style.width = `${hp1}%`;
       document.getElementById('p1HpText').textContent = `${Math.ceil(p1.hp)}/${p1.maxHp}`;
-      document.getElementById('koCountText').textContent = `SUPER ${Math.floor(p1.superMeter)}%`;
+      const superChip = document.getElementById('koCountText');
+      superChip.textContent = `SUPER ${Math.floor(p1.superMeter)}%`;
+      superChip.classList.remove('hidden');
+      document.getElementById('rivalZoneHint').classList.remove('hidden');
       document.getElementById('scoreDisplay').textContent = `SCORE ${String(this.score).padStart(6, '0')}`;
 
       this.updateGrudgeBarDOM(p1.grudge, p1.superMeter);
@@ -2424,14 +2410,29 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // Right panel: P2 / AI Rival
       document.getElementById('rivalName').textContent = typeof SG.getFighterDisplayName === 'function'
-        ? SG.getFighterDisplayName(p2, false)
+        ? SG.getFighterDisplayName(p2, booth)
         : p2.name;
       const hp2 = Math.max(0, (p2.hp / p2.maxHp) * 100);
       document.getElementById('rivalHealthFill').style.width = `${hp2}%`;
       document.getElementById('rivalHealthTrail').style.width = `${hp2}%`;
       document.getElementById('rivalHpText').textContent = `${Math.ceil(p2.hp)}/${p2.maxHp}`;
       document.getElementById('rivalStateTag').textContent = this.getArenaLabel(p2.floor);
-      if (this.mode === 'sf2p' || this.mode === 'booth') {
+      const rivalSuper = document.getElementById('rivalSuperFill');
+      if (rivalSuper) {
+        rivalSuper.style.width = `${Math.min(100, p2.superMeter)}%`;
+        rivalSuper.style.backgroundColor = p2.superMeter >= 100 ? '#ffe135' : '#38bdf8';
+      }
+      if (booth) {
+        const callUltra = (id, fighter, playerNum, key) => {
+          const chip = document.getElementById(id);
+          const locked = SG.Booth && SG.Booth.isAbilityBanned(this.activeDraft, playerNum, 'super');
+          const ready = fighter.superMeter >= 100 && !locked;
+          chip.textContent = ready ? `ULTRA [${key}]` : '';
+          chip.classList.toggle('hidden', !ready);
+        };
+        callUltra('koCountText', p1, 1, 'T');
+        callUltra('rivalZoneHint', p2, 2, 'U');
+      } else if (this.mode === 'sf2p') {
         const p2Sup = p2.superMeter >= 100 ? '⚡ULTRA [U]!' : `SUP ${Math.floor(p2.superMeter)}%`;
         document.getElementById('rivalZoneHint').textContent = `${p2Sup} • ${t('grudge')} ${Math.ceil(p2.grudge)}%`;
       } else {
@@ -2473,7 +2474,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       } else {
         if (banStrip) banStrip.classList.add('hidden');
       }
-      document.getElementById('grudgeReasonHud').textContent = `${t('grudge')}: ${this.grudgeReason}`;
+      document.getElementById('grudgeReasonHud').textContent = booth ? t('grudge') : `${t('grudge')}: ${this.grudgeReason}`;
+      if (booth) document.getElementById('grudgeStateText').textContent = t('grudge');
 
       const comboBox = document.getElementById('comboBox');
       if (this.comboCount >= 2) {
@@ -2702,21 +2704,16 @@ window.StreetGrudge = window.StreetGrudge || {};
           btn.className = `draft-btn font-pixel${pickedByThis ? (actor === 1 ? ' draft-picked-p1' : ' draft-picked-p2') : ''}${this.draftPadSeen[actor] && this.draftCursor[actor] === idx ? ' draft-cursor' : ''}`;
           btn.disabled = this.draftSession.locked || pickedByOther;
 
-          const labelGroup = document.createElement('span');
-          labelGroup.className = 'draft-label-group';
           const nameSpan = document.createElement('span');
           nameSpan.className = 'draft-name';
           nameSpan.textContent = SG.currentLang === 'tr' ? item.labelTr : item.labelEn;
-          const hintSpan = document.createElement('span');
-          hintSpan.className = 'draft-hint';
-          hintSpan.textContent = SG.currentLang === 'tr' ? item.hintTr : item.hintEn;
-          labelGroup.append(nameSpan, hintSpan);
+          btn.title = SG.currentLang === 'tr' ? item.hintTr : item.hintEn;
 
           const keySpan = document.createElement('span');
           keySpan.className = 'keycap';
           keySpan.textContent = keyLabels[idx];
 
-          btn.append(labelGroup, keySpan);
+          btn.append(nameSpan, keySpan);
           btn.addEventListener('click', () => {
             if (!this.draftSession || this.draftSession.locked) return;
             SG.Booth.applyBan(this.draftSession, actor, item.id);
@@ -2737,11 +2734,11 @@ window.StreetGrudge = window.StreetGrudge || {};
       buildPool(p1Pool, 1, ['1', '2', '3', '4', '5']);
       buildPool(p2Pool, 2, ['6', '7', '8', '9', '0']);
 
+      // The picked row is already highlighted, so this line only helps gamepad players
       if (status) {
-        const nameOf = (actor) => (this.draftSession.bansByActor[actor] ? SG.Booth.formatBanTag(this.draftSession.bansByActor[actor]) : '...');
-        status.textContent = this.draftPadSeen[1] || this.draftPadSeen[2]
-          ? t('padDraftHint')
-          : `P1 bans for P2: ${nameOf(1)}  |  P2 bans for P1: ${nameOf(2)}`;
+        const onPad = this.draftPadSeen[1] || this.draftPadSeen[2];
+        status.textContent = onPad ? t('padDraftHint') : '';
+        status.classList.toggle('hidden', !onPad);
       }
     }
 
@@ -2873,7 +2870,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const b2 = resolved ? fmtBan(resolved.bannedForPlayer[2]) : '-';
       this.showBanner(
         t('boothMatchBanner'),
-        `${t('boothMatchSub')} · P1 NO ${b1} · P2 NO ${b2}`,
+        `P1 NO ${b1} · P2 NO ${b2}`,
         2.2
       );
       this.sfx.challenger();
