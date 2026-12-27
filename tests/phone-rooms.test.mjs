@@ -95,8 +95,8 @@ test('a room without a phone expires, one in use stays', async (t) => {
 });
 
 test('one address cannot open connections without end, and floods are cut off', async (t) => {
-  const { open, host } = await start(t, { connectsPerMinute: 3 }, { behind: 'google' });
-  const from = (address) => open({ t: 'enter', r: CODE }, SITE, { 'x-forwarded-for': `made-up, ${address}` });
+  const { open, host } = await start(t, { connectsPerMinute: 3 }, { behindCloudflare: true });
+  const from = (address) => open({ t: 'enter', r: CODE }, SITE, { 'cf-connecting-ip': address });
   assert.deepEqual(await Promise.all([from('a').closed, from('a').closed, from('a').closed]), [4004, 4004, 4004]);
   assert.equal(await from('a').closed, 1006);
   assert.equal(await from('b').closed, 4004);
@@ -112,7 +112,7 @@ test('the number of rooms has a limit', async (t) => {
   assert.equal(await host('c'.repeat(22)).closed, 4006);
 });
 
-test('the preview serves the game with its own address, and only the published site may wake it', async (t) => {
+test('the preview serves the game with its own address', async (t) => {
   const { port } = await start(t);
   const get = (path, headers = {}) => new Promise((resolve, reject) => {
     http.get({ host: '127.0.0.1', port, path, headers }, (res) => {
@@ -125,9 +125,7 @@ test('the preview serves the game with its own address, and only the published s
   assert.match(page, /name="phone-server" content="wss:\/\/preview\.example\.org"/);
   assert.doesNotMatch(page, /street-grudge-phones/);
   assert.doesNotMatch((await get('/', { host: 'x"><script>' })).body, /x"><script>/);
-  assert.equal((await get('/phone/rooms.js')).status, 404);
-  assert.equal((await get('/wake', { origin: SITE })).headers['access-control-allow-origin'], SITE);
-  assert.equal((await get('/wake', { origin: 'https://example.com' })).headers['access-control-allow-origin'], undefined);
+  assert.equal((await get('/phone/lobby.js')).status, 404);
 });
 
 test('both pages and the security rule name the same server', () => {
@@ -136,5 +134,5 @@ test('both pages and the security rule name the same server', () => {
   const [, server] = /name="phone-server" content="(wss:\/\/[^"]+)"/.exec(index);
   assert.ok(pad.includes(`content="${server}"`));
   const connect = /connect-src ([^;]+);/.exec(index)[1].split(' ');
-  assert.deepEqual(connect, ["'self'", 'data:', 'blob:', server, server.replace('wss', 'https')]);
+  assert.deepEqual(connect, ["'self'", 'data:', 'blob:', server]);
 });

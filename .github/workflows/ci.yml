@@ -28,7 +28,7 @@ jobs:
 
       - name: Syntax checks
         run: |
-          for f in src/*.js phone/*.js tests/*.js tests/*.mjs; do node --check "$f"; done
+          for f in src/*.js phone/*.js phone/*.mjs tests/*.js tests/*.mjs; do node --check "$f"; done
           bash -n OYUNU_BASLAT.command
 
       - name: Run unit and smoke tests

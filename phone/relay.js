@@ -6,7 +6,7 @@
  * It serves the game to this computer, the controller page to phones on the same
  * Wi-Fi, and passes button states between them. No packages, no internet.
  * With --internet the phones come in through phone/tunnel.js instead.
- * The published game uses phone/rooms.js on a small public server instead.
+ * The published game uses phone/worker.mjs on Cloudflare instead.
  */
 'use strict';
 
@@ -17,23 +17,15 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
+const { createReader, createRoom } = require('./lobby.js');
 const { startTunnel } = require('./tunnel.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_PORT = 8791;
 const PORT_TRIES = 10;
-const MAX_PADS = 2;
 const MAX_PAYLOAD = 8192;
-const MAX_RTC = 7000;
-const MESSAGES_PER_SEC = 100;
-const MESSAGE_BURST = 200;
 const HEARTBEAT_MS = 1000;
-const SILENCE_MS = 3000;
 const NO_PHONE_HINT_MS = 45000;
-const BUTTON_MASK = 0xffff;
-const PHASES = new Set(['menu', 'draft', 'fight', 'pause', 'end']);
-const MAX_MOVES = 9;
-const MAX_MOVE_NAME = 40;
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -114,8 +106,7 @@ class Peer {
     this.buffer = head && head.length ? Buffer.from(head) : Buffer.alloc(0);
     this.open = true;
     this.lastSeen = Date.now();
-    this.budget = MESSAGE_BURST;
-    this.budgetAt = Date.now();
+    this.read = createReader();
     this.onMessage = () => {};
     this.onClose = () => {};
     socket.setNoDelay(true);
@@ -157,22 +148,9 @@ class Peer {
   }
 
   receive(text) {
-    // Fingers never get near this rate; a script would
-    const now = Date.now();
-    this.budget = Math.min(MESSAGE_BURST, this.budget + ((now - this.budgetAt) / 1000) * MESSAGES_PER_SEC);
-    this.budgetAt = now;
-    this.budget -= 1;
-    if (this.budget < 0) {
-      this.close(4008);
-      return;
-    }
-    let message;
-    try {
-      message = JSON.parse(text);
-    } catch (_) {
-      return;
-    }
-    if (message && typeof message === 'object' && !Array.isArray(message)) this.onMessage(message);
+    const message = this.read(text);
+    if (message === false) this.close(4008);
+    else if (message) this.onMessage(message);
   }
 
   write(opcode, payload) {
@@ -203,91 +181,6 @@ function acceptPeer(socket, wsKey, head) {
   const accept = crypto.createHash('sha1').update(wsKey + WS_GUID).digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   return new Peer(socket, head);
-}
-
-/**
- * One game window and up to two phones. Used by this file for the laptop at the booth
- * and by phone/rooms.js for the published site.
- */
-function createRoom({ welcome, onPhone = () => {}, silenceMs = SILENCE_MS }) {
-  const pads = new Array(MAX_PADS).fill(null);
-  let host = null;
-  let phase = { t: 'phase', v: 'menu', lang: 'en' };
-
-  const isRtc = (message) => typeof message.d === 'string' && message.d.length <= MAX_RTC;
-  const toHost = (message) => { if (host) host.send(message); };
-  const toPads = (message) => { for (const pad of pads) if (pad) pad.send(message); };
-
-  function joinHost(peer) {
-    // A reloaded or second game window takes over from the old one
-    const previous = host;
-    host = peer;
-    if (previous) previous.close(4000);
-    peer.onClose = () => {
-      if (host !== peer) return;
-      host = null;
-      toPads({ t: 'host', on: false });
-    };
-    peer.onMessage = (message) => {
-      if (host !== peer) return;
-      if (message.t === 'phase' && PHASES.has(message.v)) {
-        phase = { t: 'phase', v: message.v, lang: message.lang === 'tr' ? 'tr' : 'en' };
-        if (message.v === 'draft' && Array.isArray(message.moves) && Array.isArray(message.bans)) {
-          phase.moves = message.moves.slice(0, MAX_MOVES).map((name) => String(name).slice(0, MAX_MOVE_NAME));
-          phase.bans = pads.map((_, slot) => (Number.isInteger(message.bans[slot]) ? message.bans[slot] : -1));
-        }
-        toPads(phase);
-      } else if (message.t === 'pong' && pads[message.slot] && Number.isFinite(message.n)) {
-        pads[message.slot].send({ t: 'pong', n: message.n });
-      } else if (message.t === 'rtc' && pads[message.slot] && isRtc(message)) {
-        pads[message.slot].send({ t: 'rtc', d: message.d });
-      }
-    };
-    welcome(peer);
-    pads.forEach((pad, slot) => { if (pad) peer.send({ t: 'join', slot }); });
-    toPads({ t: 'host', on: true });
-  }
-
-  function joinPad(peer) {
-    const slot = pads.indexOf(null);
-    if (slot < 0) {
-      peer.close(4001);
-      return;
-    }
-    pads[slot] = peer;
-    peer.onClose = () => {
-      pads[slot] = null;
-      toHost({ t: 'leave', slot });
-    };
-    peer.onMessage = (message) => {
-      if (message.t === 's' && Number.isInteger(message.b)) {
-        toHost({ t: 's', slot, b: message.b & BUTTON_MASK, n: Number.isInteger(message.n) ? message.n : 0 });
-      } else if (message.t === 'ban' && Number.isInteger(message.i) && message.i >= 0 && message.i < MAX_MOVES) {
-        toHost({ t: 'ban', slot, i: message.i });
-      } else if (message.t === 'rtc' && isRtc(message)) toHost({ t: 'rtc', slot, d: message.d });
-      else if (message.t === 'ping' && Number.isFinite(message.n)) toHost({ t: 'ping', slot, n: message.n });
-    };
-    peer.send({ t: 'slot', slot });
-    peer.send({ t: 'host', on: Boolean(host) });
-    peer.send(phase);
-    toHost({ t: 'join', slot });
-    onPhone('joined', slot);
-  }
-
-  return {
-    joinHost,
-    joinPad,
-    inUse: () => Boolean(host) && pads.some(Boolean),
-    refresh: () => { if (host) welcome(host); },
-    // Phones ping every second. One that went silent must not leave a button held down.
-    sweep() {
-      for (const pad of pads) if (pad && Date.now() - pad.lastSeen > silenceMs) pad.close(4002);
-    },
-    close(code) {
-      if (host) host.close(code);
-      for (const pad of pads) if (pad) pad.close(code);
-    }
-  };
 }
 
 function createRelay(options = {}) {
@@ -469,7 +362,7 @@ async function main(argv) {
   }, NO_PHONE_HINT_MS).unref();
 }
 
-module.exports = { acceptPeer, createRoom, createRelay, listen, lanAddresses, openBrowser, resolvePublicFile, TYPES };
+module.exports = { acceptPeer, createRelay, listen, lanAddresses, openBrowser, resolvePublicFile, TYPES };
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch((error) => {

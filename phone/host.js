@@ -14,8 +14,7 @@
   // Opened from a folder there is no address a phone could open, and a phone needs no second one
   if (!relay && (!server || !location.protocol.startsWith('http') || matchMedia('(hover: none) and (pointer: coarse)').matches)) return;
 
-  // A server that was switched off needs a moment to start
-  const GIVE_UP_MS = 60000;
+  const GIVE_UP_MS = 20000;
   const RETRY_MS = 3000;
   const BUTTONS = 16;
   const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] };
@@ -291,12 +290,6 @@
       renderCard();
       connect();
     });
-    // Wake the server as soon as somebody is really here, so the code is quick when they ask
-    const wake = () => {
-      for (const type of ['pointermove', 'keydown']) window.removeEventListener(type, wake);
-      fetch(`${server.content.replace(/^ws/, 'http')}/wake`, { credentials: 'omit' }).catch(() => {});
-    };
-    for (const type of ['pointermove', 'keydown']) window.addEventListener(type, wake);
   }
 
   window.addEventListener('DOMContentLoaded', () => {

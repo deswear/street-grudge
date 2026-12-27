@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers settings, see worker.mjs. The free plan needs no card; past its daily limit it stops until midnight UTC.
+  "name": "street-grudge-phones",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Which files are public is decided in ../.assetsignore
+  "assets": { "directory": "..", "binding": "ASSETS", "html_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }]
+}

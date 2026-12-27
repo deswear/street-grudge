@@ -14,7 +14,7 @@ const { startTunnel } = require('./tunnel.js');
 
 // Plain ASCII: the Windows console garbles Turkish letters
 async function main() {
-  const { server } = createRooms({ behind: 'cloudflare' });
+  const { server } = createRooms({ behindCloudflare: true });
   const port = await listen(server, 8792);
   console.log('Gecici adres aciliyor, birkac dakika surebilir. Oyun kendiliginden acilacak...');
   const tunnel = await startTunnel(port, { log: console.log, onExit: () => console.log('Adres kapandi. Bu pencereyi kapatip yeniden ac.') });
