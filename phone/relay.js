@@ -469,7 +469,7 @@ async function main(argv) {
   }, NO_PHONE_HINT_MS).unref();
 }
 
-module.exports = { acceptPeer, createRoom, createRelay, listen, lanAddresses, resolvePublicFile, TYPES };
+module.exports = { acceptPeer, createRoom, createRelay, listen, lanAddresses, openBrowser, resolvePublicFile, TYPES };
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch((error) => {

@@ -4,9 +4,10 @@
  *   PORT=8792 node phone/rooms.js
  *
  * Runs on one small public server. The game window makes up a random room code and shows it
- * as a QR code. Nothing is stored: rooms live in memory and close after ten minutes
+ * as a QR code. Nothing is stored: rooms live in memory and close after five minutes
  * without a phone or without the game. It also serves the game itself, so a change can be tried before it is published.
- * Environment: PORT, ALLOWED_ORIGINS (comma separated), BEHIND_CLOUDFLARE=1 to trust its client address.
+ * Environment: PORT, ALLOWED_ORIGINS (comma separated), and BEHIND=cloudflare or BEHIND=google
+ * to read the visitor's address from the header that proxy sets.
  */
 'use strict';
 
@@ -17,7 +18,7 @@ const { acceptPeer, createRoom, listen, resolvePublicFile, TYPES } = require('./
 
 const ROOT = path.resolve(__dirname, '..');
 const PUBLISHED = 'https://deswear.github.io';
-const PUBLIC_SERVER = 'street-grudge-phones.onrender.com';
+const PUBLIC_SERVER = 'street-grudge-phones-382722681382.europe-west1.run.app';
 const CODE = /^[A-Za-z0-9_-]{22}$/;
 const LIMITS = {
   rooms: 60,
@@ -25,7 +26,7 @@ const LIMITS = {
   socketsPerAddress: 20,
   connectsPerMinute: 60,
   helloMs: 5000,
-  emptyMs: 10 * 60 * 1000,
+  emptyMs: 5 * 60 * 1000,
   silenceMs: 5000,
   sweepMs: 1000
 };
@@ -39,7 +40,11 @@ function createRooms(options = {}) {
   let sockets = 0;
 
   function addressOf(req) {
-    return (options.behindCloudflare && req.headers['cf-connecting-ip']) || req.socket.remoteAddress || '';
+    const own = req.socket.remoteAddress || '';
+    if (options.behind === 'cloudflare') return req.headers['cf-connecting-ip'] || own;
+    // Google adds the real address at the end; anything before it came from the visitor
+    if (options.behind === 'google') return String(req.headers['x-forwarded-for'] || '').split(',').pop().trim() || own;
+    return own;
   }
 
   function admit(address) {
@@ -102,7 +107,7 @@ function createRooms(options = {}) {
     };
     const { pathname } = new URL(req.url, 'http://rooms');
     if (req.method !== 'GET' && req.method !== 'HEAD') reply(405, 'text/plain', 'Method not allowed');
-    // The published page asks for this early, because a sleeping free server needs a minute to wake
+    // The published page asks for this early, because an idle server is switched off and needs time to start
     else if (pathname === '/wake') reply(204, 'text/plain', '', origins.has(req.headers.origin) ? { 'Access-Control-Allow-Origin': req.headers.origin } : {});
     else if (pathname === '/' || pathname === '/index.html') reply(200, TYPES['.html'], ownPage('index.html', req));
     else if (pathname === '/phone/pad.html') reply(200, TYPES['.html'], ownPage('phone/pad.html', req));
@@ -167,10 +172,10 @@ function createRooms(options = {}) {
 module.exports = { createRooms };
 
 if (require.main === module) {
-  const { PORT, ALLOWED_ORIGINS, BEHIND_CLOUDFLARE } = process.env;
+  const { PORT, ALLOWED_ORIGINS, BEHIND } = process.env;
   const app = createRooms({
     origins: ALLOWED_ORIGINS ? ALLOWED_ORIGINS.split(',').map((origin) => origin.trim()) : undefined,
-    behindCloudflare: BEHIND_CLOUDFLARE === '1'
+    behind: BEHIND
   });
   listen(app.server, Number(PORT) || 8792, 1).then((port) => console.log(`Phone rooms on port ${port}`), (error) => {
     console.error(error.message);

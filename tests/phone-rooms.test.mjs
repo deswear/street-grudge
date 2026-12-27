@@ -95,8 +95,8 @@ test('a room without a phone expires, one in use stays', async (t) => {
 });
 
 test('one address cannot open connections without end, and floods are cut off', async (t) => {
-  const { open, host } = await start(t, { connectsPerMinute: 3 }, { behindCloudflare: true });
-  const from = (address) => open({ t: 'enter', r: CODE }, SITE, { 'cf-connecting-ip': address });
+  const { open, host } = await start(t, { connectsPerMinute: 3 }, { behind: 'google' });
+  const from = (address) => open({ t: 'enter', r: CODE }, SITE, { 'x-forwarded-for': `made-up, ${address}` });
   assert.deepEqual(await Promise.all([from('a').closed, from('a').closed, from('a').closed]), [4004, 4004, 4004]);
   assert.equal(await from('a').closed, 1006);
   assert.equal(await from('b').closed, 4004);

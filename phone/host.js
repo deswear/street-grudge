@@ -14,8 +14,8 @@
   // Opened from a folder there is no address a phone could open, and a phone needs no second one
   if (!relay && (!server || !location.protocol.startsWith('http') || matchMedia('(hover: none) and (pointer: coarse)').matches)) return;
 
-  // A sleeping free server needs about a minute
-  const GIVE_UP_MS = 100000;
+  // A server that was switched off needs a moment to start
+  const GIVE_UP_MS = 60000;
   const RETRY_MS = 3000;
   const BUTTONS = 16;
   const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] };
@@ -165,7 +165,7 @@
       return;
     }
     if (room && !wasOnline) {
-      label.textContent = tr ? 'Kod hazırlanıyor. İlk açılış 1 dakika sürebilir.' : 'Preparing the code. The first time can take a minute.';
+      label.textContent = tr ? 'Kod hazırlanıyor, biraz sürebilir.' : 'Preparing the code, this can take a moment.';
       return;
     }
     if (!wasOnline) {
