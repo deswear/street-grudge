@@ -245,3 +245,13 @@ test('README.md documents v3 Director\'s Cut architecture, modes, fighters, and 
   assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'og.png')));
   assert.match(read('src', 'game.js'), /dismissBootSplash/);
 });
+
+test('Booth fight HUD keeps to names, bars and the clock', () => {
+  const styles = read('styles.css');
+  const index = read('index.html');
+  for (const id of ['p1StatusBadge', 'rivalStateTag', 'scoreDisplay', 'p1HpText', 'rivalHpText', 'grudgePctText']) {
+    assert.match(styles, new RegExp(`body\\.booth-active #${id},[^{}]*\\{ display: none; \\}`), `${id} should be hidden in the booth`);
+  }
+  assert.match(index, /id="rivalSuperFill"/);
+  assert.doesNotMatch(index, /info-card|startPitch|startMetaNote/);
+});

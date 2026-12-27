@@ -16,6 +16,7 @@
 | Phones as controllers, prototype (`phone/`) | Claude Code, not Junie | after version 20 |
 | Fighter choice for both players in the booth | Junie, in WebStorm 2026.3.2 | `dfb4474`, `474a4a8`, `711e79e` ([record](docs/junie/records/01-fighter-choice.md)) |
 | Crowd wave for the rooftop hazard | Junie, in WebStorm and then Junie CLI | `f8e31f8`, `e622391` ([record](docs/junie/records/02-crowd-wave.md)) |
+| Less on-screen text in the title, ban, fight, result and options screens | Claude Code, not Junie | branch `claude/project-thread-t9avgr` |
 | Critiques, and the brief Junie worked from | Claude, Codex, Grok and Gemini | before PR 30 and between PRs |
 
 Commits `3962cad`, `4920f8b` and `2bacee2` carry Junie's co-author line. `9546da1` and `1f8fdf4` came from the same session but do not carry it.

@@ -617,16 +617,11 @@ canvas#gameCanvas {
 }
 #startModal .modal-top-bar { margin-bottom: 6px; }
 #startModal .title-logo { font-size: 42px; }
-#startModal .title-sub { font-size: 14px; margin-top: 2px; }
-#startModal .pitch-box { margin-top: 8px; padding: 7px 10px; font-size: 12px; line-height: 1.35; }
 #startModal .mode-hero-row { margin-top: 8px; }
 #startModal .mode-hero-row .mode-booth { padding: 8px 12px; font-size: 13px; }
 #startModal .more-modes-toggle { margin-top: 6px; padding: 4px 8px; }
 #startModal .pick-label { margin-top: 7px; }
 #startModal .fighter-portrait { width: 48px; height: 52px; }
-#startModal .cards-grid { margin-top: 6px; gap: 6px; }
-#startModal .info-card { padding: 6px 8px; font-size: 10.5px; }
-#startModal .info-card h3 { font-size: 12.5px; margin-bottom: 2px; }
 #startModal .start-controls-box { margin-top: 8px; padding: 6px 8px; gap: 4px 10px; font-size: 10.5px; }
 #startModal .cta-row { margin-top: 8px; padding-top: 8px; }
 #startModal .primary-cta { padding: 10px 20px; font-size: 16px; }
@@ -655,14 +650,6 @@ canvas#gameCanvas {
 }
 #startModal .hi-score-label { color: #fde047; }
 #startModal .pick-label { color: #cbd5e1; }
-#startModal .meta-note { color: #94a3b8; }
-#startModal .title-sub { color: #fda4af; }
-#startModal .pitch-box {
-  background: rgba(15, 23, 42, 0.82);
-  color: #e2e8f0;
-  border-color: rgba(148, 163, 184, 0.38);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
-}
 #pauseModal .pitch-box {
   background: transparent;
   border: none;
@@ -876,11 +863,6 @@ canvas#gameCanvas {
   height: 40px;
   margin: 6px auto 0;
 }
-.title-sub {
-  margin: 4px 0 0;
-  font-size: 18px;
-  color: #dc2626;
-}
 .pitch-box {
   margin-top: 12px;
   padding: 10px 12px;
@@ -890,27 +872,6 @@ canvas#gameCanvas {
   line-height: 1.5;
   color: #1e293b;
 }
-
-.cards-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-top: 12px;
-}
-.info-card {
-  padding: 9px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  color: #1e293b;
-}
-.info-card h3 { margin: 0 0 4px; font-size: 14px; }
-.info-card p  { margin: 0; line-height: 1.35; }
-.info-card.c1 { background: #fef08a; }
-.info-card.c1 h3 { color: #b91c1c; }
-.info-card.c2 { background: #fed7aa; }
-.info-card.c2 h3 { color: #c2410c; }
-.info-card.c3 { background: #bae6fd; }
-.info-card.c3 h3 { color: #0369a1; }
 
 .mode-row {
   display: grid;
@@ -945,18 +906,6 @@ canvas#gameCanvas {
   font-size: 11px;
 }
 
-#startModal .info-card,
-#startModal .info-card.c1,
-#startModal .info-card.c2,
-#startModal .info-card.c3 {
-  background: rgba(15, 23, 42, 0.82);
-  color: #cbd5e1;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  box-shadow: none;
-}
-#startModal .info-card.c1 h3 { color: #fde047; }
-#startModal .info-card.c2 h3 { color: #fb923c; }
-#startModal .info-card.c3 h3 { color: #38bdf8; }
 .cta-row {
   margin-top: 12px;
   padding-top: 8px;
@@ -1065,7 +1014,6 @@ button:focus-visible {
 
 .hi-score-label { font-size: 11px; color: #b91c1c; }
 .pick-label { margin-top: 10px; font-size: 11px; color: #1e293b; }
-.meta-note { font-size: 11px; color: #475569; }
 .end-badge { display: inline-block; margin-bottom: 8px; }
 .end-title { margin: 0; font-size: 38px; }
 .end-quote { font-style: italic; }
@@ -1150,12 +1098,10 @@ button:focus-visible {
 }
 
 @media (max-width: 760px) {
-  .cards-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .controls-strip { display: none; }
   .minimap-frame { width: 112px; height: 84px; }
   .title-logo { font-size: 34px; }
-  .title-sub { font-size: 14px; }
   .modal-card { padding: 14px; }
   #startControlsBox { display: none; }
   .cta-row { margin: 10px -14px 0; padding: 8px 14px 2px; }
@@ -1558,21 +1504,9 @@ body.booth-active .bar-overlay-text.light {
   text-shadow: none;
 }
 
-.draft-label-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
 .draft-name {
   font-size: 12px;
   font-weight: 800;
-  line-height: 1.15;
-}
-.draft-hint {
-  font-size: 10px;
-  font-weight: 400;
-  opacity: 0.78;
   line-height: 1.15;
 }
 
@@ -1771,7 +1705,7 @@ body.hero-dom-title .hero-title {
 .hero-fighter-name,
 .hero-fighter-hint { display: block; white-space: nowrap; }
 .hero-fighter-name { color: #ffffff; font-size: clamp(20px, 1.6vw, 22px); }
-.hero-fighter-hint { margin-top: 3px; color: #bae6fd; font-size: clamp(14px, 1.1vw, 16px); }
+.hero-fighter-hint { margin-top: 3px; white-space: pre; color: #bae6fd; font-size: clamp(14px, 1.1vw, 16px); }
 @keyframes heroPulse { 50% { opacity: 0.45; } }
 .hero-links {
   position: absolute;
@@ -1839,6 +1773,50 @@ body.booth-active #endModal .pitch-box { background: none; border: 0; box-shadow
 #startModal .booth-lb-rank,
 #startModal .booth-lb-ko { color: #94a3b8; }
 #startModal .booth-lb-streak { color: #38bdf8; }
+
+/* Booth fight HUD: names, bars and the clock */
+.util-btn.is-off { opacity: 0.45; }
+body:not(.booth-active) .rival-super,
+body.booth-active #p1StatusBadge,
+body.booth-active #rivalStateTag,
+body.booth-active #scoreDisplay,
+body.booth-active #p1HpText,
+body.booth-active #rivalHpText,
+body.booth-active .grudge-label,
+body.booth-active #grudgePctText,
+body.booth-active .ko-badge-title,
+body.booth-active #boothTelemetryLine { display: none; }
+body.booth-active #rivalName { margin-left: auto; }
+body.booth-active #p2RoundPips { order: 1; }
+body.booth-active .bar-overlay-text { justify-content: flex-end; }
+body.booth-active .bar-overlay-text.light { justify-content: flex-start; }
+body.booth-active .rival-super { display: flex; justify-content: flex-end; }
+body.booth-active #rivalZoneHint { color: #fde047; }
+body.booth-active .grudge-overlay-text.center { justify-content: flex-end; }
+body.booth-active .ko-badge { height: 44px; }
+body.booth-active .ko-badge-clock { font-size: 24px; }
+
+/* Each player finds their keys on their own side */
+body.booth-active #controlsStrip {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  justify-content: space-between;
+  padding: 0;
+  background: none;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.booth-active #controlsStrip > span {
+  padding: 6px 10px;
+  background: rgba(8, 12, 22, 0.74);
+  border-radius: 5px;
+}
+body.booth-active .util-btn-row { margin-bottom: 40px; }
+body.booth-active .draft-name { font-size: 15px; }
+#startModal .primary-cta { width: 100%; }
 
 /* Phones that scanned the QR code: one player, thumbs at the bottom, less text on top */
 @media (hover: none) and (pointer: coarse) {

@@ -690,7 +690,6 @@ window.StreetGrudge = window.StreetGrudge || {};
       base.p1 = { name: n1, grudge: this.p1.grudge, sprite: spriteOf(this.p1) };
       base.p2 = { name: n2, grudge: this.p2.grudge, sprite: spriteOf(this.p2) };
       base.roundLabel = `${this.p1RoundWins} - ${this.p2RoundWins}`;
-      base.ticker = SG.t('rooftopTicker') || '';
       base.view = 'fight';
       const raging = (this.p1.rageBreakTimer || 0) > 0 ? n1 : ((this.p2.rageBreakTimer || 0) > 0 ? n2 : '');
       if (raging) base.shout = SG.t('rooftopRage') || 'FURIOUS!';
@@ -885,12 +884,14 @@ window.StreetGrudge = window.StreetGrudge || {};
         this.roundTransitionTimer = 1.35;
         this.game.sfx.koFanfare();
         const headline = reason === 'timeup' ? 'TIME UP!' : 'K.O.!!';
-        const sub = roundWinnerNum === 1
-          ? `${this.p1.shortEn || this.p1.short} TAKES ${SG.t('roundLabel') || 'ROUND'} ${this.roundNumber}!`
-          : (roundWinnerNum === 2
-            ? `${this.p2.shortEn || this.p2.short} TAKES ${SG.t('roundLabel') || 'ROUND'} ${this.roundNumber}!`
-            : (SG.currentLang === 'tr' ? 'BERABERE TUR!' : 'ROUND DRAW!'));
-        this.game.showBanner(headline, sub, 1.3);
+        const tr = SG.currentLang === 'tr';
+        const winner = roundWinnerNum === 1 ? this.p1 : (roundWinnerNum === 2 ? this.p2 : null);
+        const sub = winner
+          ? (tr ? `${winner.short} ${this.roundNumber}. TURU ALDI!` : `${winner.shortEn || winner.short} TAKES ROUND ${this.roundNumber}!`)
+          : (tr ? 'BERABERE TUR!' : 'ROUND DRAW!');
+        // The rooftop screen already shouts K.O., so the banner only adds who won
+        if (reason !== 'timeup' && this.isRooftopScreenShown()) this.game.showBanner(sub, '', 1.3);
+        else this.game.showBanner(headline, sub, 1.3);
         return;
       }
 
@@ -899,12 +900,20 @@ window.StreetGrudge = window.StreetGrudge || {};
         ? (this.is2P ? 'p1_win' : 'victory')
         : (finalWinner === 2 ? (this.is2P ? 'p2_win' : 'defeat') : 'draw');
       this.game.sfx.koFanfare();
+      const tr = SG.currentLang === 'tr';
+      const champ = finalWinner === 1 ? this.p1 : (finalWinner === 2 ? this.p2 : null);
       this.game.showBanner(
         reason === 'timeup' ? 'TIME UP!' : 'K.O.!!',
-        finalWinner === 1 ? `${this.p1.name} WINS!` : (finalWinner === 2 ? `${this.p2.name} WINS!` : 'DRAW!'),
+        champ
+          ? (tr ? `${champ.short} KAZANDI!` : `${champ.shortEn || champ.short} WINS!`)
+          : (tr ? 'BERABERE!' : 'DRAW!'),
         2.2
       );
       this.game.scheduleEndDay(outcome, reason === 'timeup' ? 1.0 : 1.25);
+    }
+
+    isRooftopScreenShown() {
+      return this.arenaFloor === ROOFTOP_FLOOR && !!SG.Rooftop && SG.Rooftop.isScreenVisible(this.game.viewW, this.game.viewH);
     }
 
     beginNextRound(lastRoundWinnerNum) {
@@ -946,7 +955,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const title = isFinal
         ? (SG.t('finalRoundLabel') || 'FINAL ROUND')
         : `${SG.t('roundLabel') || 'ROUND'} ${this.roundNumber}`;
-      this.game.showBanner(title, arenaName, 1.4);
+      this.game.showBanner(title, this.boothMode ? '' : arenaName, 1.4);
       this.game.sfx.challenger();
     }
 
