@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+const { createRelay, listen, lanAddresses, resolvePublicFile } = createRequire(import.meta.url)('../phone/relay.js');
+
+async function start(t) {
+  const relay = createRelay({ key: 'testkey', addresses: ['127.0.0.1'] });
+  const port = await listen(relay.server, 20000 + Math.floor(Math.random() * 20000));
+  t.after(() => relay.stop());
+  const open = (route, origin = `http://127.0.0.1:${port}`) => {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}${route}`, { headers: { origin } });
+    const inbox = [];
+    const waiting = [];
+    const settle = () => {
+      for (const wait of [...waiting]) {
+        const at = inbox.findIndex(wait.match);
+        if (at < 0) continue;
+        waiting.splice(waiting.indexOf(wait), 1);
+        wait.resolve(inbox.splice(at, 1)[0]);
+      }
+    };
+    socket.addEventListener('message', (event) => { inbox.push(JSON.parse(event.data)); settle(); });
+    const closed = new Promise((resolve) => socket.addEventListener('close', (event) => resolve(event.code)));
+    socket.addEventListener('error', () => {});
+    return {
+      closed,
+      close: () => socket.close(),
+      send: (message) => socket.send(typeof message === 'string' ? message : JSON.stringify(message)),
+      next: (type) => new Promise((resolve) => { waiting.push({ match: (m) => m.t === type, resolve }); settle(); })
+    };
+  };
+  return { port, open };
+}
+
+test('button states reach the game with the right player number, and leaving is reported', async (t) => {
+  const { open } = await start(t);
+  const host = open('/ws/host');
+  assert.equal((await host.next('hello')).key, 'testkey');
+  const first = open('/ws/pad?k=testkey');
+  assert.equal((await first.next('slot')).slot, 0);
+  const second = open('/ws/pad?k=testkey');
+  assert.equal((await second.next('slot')).slot, 1);
+
+  second.send({ t: 's', b: 5 });
+  assert.deepEqual(await host.next('s'), { t: 's', slot: 1, b: 5 });
+
+  first.close();
+  assert.deepEqual(await host.next('leave'), { t: 'leave', slot: 0 });
+  const replacement = open('/ws/pad?k=testkey');
+  assert.equal((await replacement.next('slot')).slot, 0);
+});
+
+test('a third phone, a wrong key and a foreign page are turned away', async (t) => {
+  const { open } = await start(t);
+  const pads = [open('/ws/pad?k=testkey'), open('/ws/pad?k=testkey')];
+  await Promise.all(pads.map((pad) => pad.next('slot')));
+  assert.equal(await open('/ws/pad?k=testkey').closed, 4001);
+  assert.equal(await open('/ws/pad?k=wrong').closed, 4003);
+  assert.equal(await open('/ws/host', 'https://example.com').closed, 1006);
+});
+
+test('malformed and oversized messages never reach the game', async (t) => {
+  const { open } = await start(t);
+  const host = open('/ws/host');
+  await host.next('hello');
+  const pad = open('/ws/pad?k=testkey');
+  await pad.next('slot');
+  for (const bad of ['{', '[]', 'null', '{"t":"s","b":"1"}', '{"t":"s","b":1.5}']) pad.send(bad);
+  pad.send({ t: 's', b: 0x7ffff });
+  assert.deepEqual(await host.next('s'), { t: 's', slot: 0, b: 0xffff });
+  pad.send('x'.repeat(600));
+  assert.equal(await pad.closed, 1002);
+  await host.next('leave');
+});
+
+test('the delay check goes to the game window and back', async (t) => {
+  const { open } = await start(t);
+  const host = open('/ws/host');
+  await host.next('hello');
+  const pad = open('/ws/pad?k=testkey');
+  await pad.next('slot');
+  pad.send({ t: 'ping', n: 12.5 });
+  assert.deepEqual(await host.next('ping'), { t: 'ping', slot: 0, n: 12.5 });
+  host.send({ t: 'pong', slot: 0, n: 12.5 });
+  assert.deepEqual(await pad.next('pong'), { t: 'pong', n: 12.5 });
+});
+
+test('only public game files are served', async (t) => {
+  assert.equal(path.basename(resolvePublicFile('/src/game.js')), 'game.js');
+  for (const hidden of ['/.git/config', '/phone/relay.js', '/src/../.git/config', '/src/%2e%2e/package.json', '/README.md', '/%']) {
+    assert.equal(resolvePublicFile(hidden), null, hidden);
+  }
+  const { port } = await start(t);
+  const game = await (await fetch(`http://127.0.0.1:${port}/`)).text();
+  assert.match(game, /phone\/host\.js/);
+  assert.equal((await fetch(`http://127.0.0.1:${port}/.git/config`)).status, 404);
+});
+
+test('the code on screen prefers the Wi-Fi address over virtual adapters', () => {
+  const entry = (address, internal = false) => [{ family: 'IPv4', address, internal }];
+  assert.deepEqual(lanAddresses({
+    lo: entry('127.0.0.1', true),
+    'vEthernet (WSL)': entry('172.20.0.1'),
+    'VirtualBox Host-Only': entry('192.168.56.1'),
+    'Wi-Fi': entry('192.168.1.20')
+  }), ['192.168.1.20', '192.168.56.1', '172.20.0.1']);
+});

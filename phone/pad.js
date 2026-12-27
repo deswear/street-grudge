@@ -1,0 +1,187 @@
+/** The controller page. Sends one number, the set of held buttons, whenever it changes. */
+(function () {
+  'use strict';
+
+  // Standard gamepad button numbers
+  const UP = 12;
+  const DOWN = 13;
+  const LEFT = 14;
+  const RIGHT = 15;
+  const DEAD_ZONE = 0.22;
+  const PING_MS = 1000;
+  const TEXT = {
+    en: {
+      menu: '◀ ▶ fighter, any button starts',
+      draft: '▲ ▼ choose, PUNCH bans it',
+      fight: '',
+      pause: 'Paused. START continues',
+      end: 'PUNCH plays again, KICK goes to the title',
+      wait: 'Connecting…',
+      noHost: 'Open the game on the computer',
+      full: 'Both players are already in',
+      badKey: 'Scan the code on the screen',
+      buttons: { 4: 'BLOCK', 2: 'SPECIAL', 5: 'DASH', 0: 'PUNCH', 1: 'KICK' }
+    },
+    tr: {
+      menu: '◀ ▶ dövüşçü, herhangi bir tuş başlatır',
+      draft: '▲ ▼ seç, YUMRUK yasaklar',
+      fight: '',
+      pause: 'Durdu. START devam ettirir',
+      end: 'YUMRUK tekrar oynar, TEKME menüye döner',
+      wait: 'Bağlanıyor…',
+      noHost: 'Bilgisayarda oyunu aç',
+      full: 'İki oyuncu da bağlı',
+      badKey: 'Ekrandaki kodu okut',
+      buttons: { 4: 'BLOK', 2: 'ÖZEL', 5: 'ATIL', 0: 'YUMRUK', 1: 'TEKME' }
+    }
+  };
+
+  const pad = document.getElementById('pad');
+  const stick = document.getElementById('stick');
+  const hint = document.getElementById('hint');
+  const player = document.getElementById('player');
+  const delay = document.getElementById('delay');
+  const buttons = [...document.querySelectorAll('button[data-bit]')];
+  const arrows = { [UP]: '.up', [DOWN]: '.down', [LEFT]: '.left', [RIGHT]: '.right' };
+  const key = new URLSearchParams(location.search).get('k') || '';
+
+  let lang = /^tr\b/i.test(navigator.language) ? 'tr' : 'en';
+  let status = 'wait';
+  let phase = 'menu';
+  let hostOn = false;
+  let socket = null;
+  let sent = 0;
+  const touches = new Map();
+
+  function render() {
+    const text = TEXT[lang];
+    document.documentElement.lang = lang;
+    hint.textContent = status ? text[status] : (hostOn ? text[phase] : text.noHost);
+    document.body.classList.toggle('offline', Boolean(status) || !hostOn);
+    for (const button of buttons) {
+      const name = text.buttons[button.dataset.bit];
+      if (name) button.textContent = name;
+    }
+  }
+
+  // --- touch ---------------------------------------------------------------
+  function stickMask(x, y) {
+    const box = stick.getBoundingClientRect();
+    const dx = (x - box.left - box.width / 2) / (box.width / 2);
+    const dy = (y - box.top - box.height / 2) / (box.height / 2);
+    if (Math.hypot(dx, dy) < DEAD_ZONE) return 0;
+    // Eight directions, 45 degrees each
+    const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+    let mask = 0;
+    if (Math.abs(sector) <= 1) mask |= 1 << RIGHT;
+    if (Math.abs(sector) >= 3) mask |= 1 << LEFT;
+    if (sector >= 1 && sector <= 3) mask |= 1 << DOWN;
+    if (sector <= -1 && sector >= -3) mask |= 1 << UP;
+    return mask;
+  }
+
+  function buttonMask(x, y) {
+    const hit = document.elementFromPoint(x, y);
+    const button = hit && hit.closest('button[data-bit]');
+    return button ? 1 << Number(button.dataset.bit) : 0;
+  }
+
+  function send() {
+    let mask = 0;
+    for (const touch of touches.values()) mask |= touch.mask;
+    if (mask === sent) return;
+    const pressed = mask & ~sent;
+    sent = mask;
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ t: 's', b: mask }));
+    if (pressed && navigator.vibrate) navigator.vibrate(12);
+    for (const button of buttons) button.classList.toggle('on', (mask & (1 << Number(button.dataset.bit))) !== 0);
+    for (const bit of Object.keys(arrows)) stick.querySelector(arrows[bit]).classList.toggle('on', (mask & (1 << bit)) !== 0);
+  }
+
+  function track(event) {
+    const touch = touches.get(event.pointerId);
+    if (!touch) return;
+    touch.mask = touch.onStick ? stickMask(event.clientX, event.clientY) : buttonMask(event.clientX, event.clientY);
+    send();
+  }
+
+  pad.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    // A thumb that starts on the stick keeps steering even if it slides off it
+    touches.set(event.pointerId, { onStick: stick.contains(event.target), mask: 0 });
+    track(event);
+  });
+  window.addEventListener('pointermove', track);
+  const release = (event) => {
+    if (touches.delete(event.pointerId)) send();
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  const releaseAll = () => {
+    touches.clear();
+    send();
+  };
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseAll();
+    else if (!socket) connect();
+  });
+  document.addEventListener('contextmenu', (event) => event.preventDefault());
+  document.addEventListener('gesturestart', (event) => event.preventDefault());
+
+  // Android hides the address bar in full screen; iPhones refuse and stay as they are
+  pad.addEventListener('pointerup', () => {
+    const root = document.documentElement;
+    if (document.fullscreenElement || !root.requestFullscreen || !matchMedia('(pointer: coarse)').matches) return;
+    root.requestFullscreen({ navigationUI: 'hide' })
+      .then(() => screen.orientation.lock('landscape'))
+      .catch(() => {});
+  });
+
+  // --- connection ----------------------------------------------------------
+  const RETRY = { 4001: 'full', 4003: 'badKey' };
+
+  function connect() {
+    if (!key) {
+      status = 'badKey';
+      render();
+      return;
+    }
+    const own = new WebSocket(`ws://${location.host}/ws/pad?k=${encodeURIComponent(key)}`);
+    socket = own;
+    own.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data);
+      if (message.t === 'pong') {
+        delay.textContent = `${Math.round(performance.now() - message.n)} ms`;
+        return;
+      }
+      if (message.t === 'slot') {
+        status = '';
+        player.textContent = `P${message.slot + 1}`;
+        document.body.classList.toggle('p2', message.slot === 1);
+        if (sent) own.send(JSON.stringify({ t: 's', b: sent }));
+      } else if (message.t === 'host') hostOn = message.on;
+      else if (message.t === 'phase') {
+        phase = message.v;
+        lang = message.lang;
+      }
+      render();
+    });
+    own.addEventListener('close', (event) => {
+      if (socket !== own) return;
+      socket = null;
+      status = RETRY[event.code] || 'wait';
+      delay.textContent = '';
+      render();
+      // An old code never becomes valid again
+      if (event.code !== 4003) setTimeout(() => { if (!socket && !document.hidden) connect(); }, 1000);
+    });
+  }
+
+  setInterval(() => {
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ t: 'ping', n: performance.now() }));
+  }, PING_MS);
+
+  render();
+  connect();
+})();

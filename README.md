@@ -19,6 +19,16 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
   - **macOS:** `OYUNU_BASLAT.command`
   - **Web Kısayolu:** `Street_Grudge_Oyna.url`
 
+### Telefon kumanda (prototip) / Phones as controllers (prototype)
+
+`TELEFONLA_OYNA.bat` (veya `node phone/relay.js --open`) oyunu bu bilgisayarda açar. Aynı Wi-Fi'daki telefon ekrandaki kodu okutur ve kumanda olur; ilk telefon P1, ikincisi P2. Node.js gerekir, internet gerekmez. Yayındaki sürüm bu klasörü kullanmaz; klavye ve gamepad aynen çalışır.
+
+Run `node phone/relay.js --open`, then scan the code on the screen with a phone on the same Wi-Fi. Needs Node.js, not the internet.
+
+- Windows sorarsa Node.js'e özel ağ izni ver / allow Node.js on private networks.
+- Kod açılmıyorsa üstüne tıkla, bilgisayarın diğer adresine geçer / click the code to try the computer's next address.
+- Bazı etkinlik ağları cihazları birbirinden ayırır; o zaman bilgisayarın mobil erişim noktasını kullan / if the venue Wi-Fi isolates devices, use the laptop's hotspot.
+
 ## Oyun Modları / Game Modes (v3 Director's Cut)
 
 1. **Street Fighter: 2 Ekran Yan Görünüm (1P → vs AI ←)** *(Varsayılan)* — Sol ekranda 1. Oyuncu batıdan sağa (`→`), sağ ekranda AI rakip doğudan sola (`←`) ilerler. İki dövüşçü aynı katta karşılaştığı an bölünmüş ekran parçalanır ve klasik tek ekran 2D Street Fighter arenasına birleşir!

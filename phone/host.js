@@ -1,0 +1,149 @@
+/**
+ * Runs in the game window, only when phone/relay.js serves the page.
+ * Each phone shows up as a standard gamepad, so every screen that already
+ * works with a gamepad works with a phone and the game code stays as it is.
+ */
+(function () {
+  'use strict';
+
+  const SG = window.StreetGrudge;
+  const BUTTONS = 16;
+  const phones = [null, null];
+  const nativeGamepads = typeof navigator.getGamepads === 'function'
+    ? navigator.getGamepads.bind(navigator)
+    : () => [];
+
+  const toPad = (mask) => ({
+    axes: [0, 0],
+    buttons: Array.from({ length: BUTTONS }, (_, i) => ({ pressed: (mask & (1 << i)) !== 0 }))
+  });
+
+  // Phones keep the player number printed on their screen; real pads take what is left
+  navigator.getGamepads = () => {
+    const real = Array.from(nativeGamepads() || []).filter(Boolean);
+    return phones.map((phone) => phone || real.shift() || null);
+  };
+
+  const poll = () => {
+    if (window.streetGrudgeGame) window.streetGrudgeGame.pollGamepads();
+  };
+
+  // Acting on arrival, not on the next frame, keeps a quick tap from being lost
+  function setButtons(slot, mask) {
+    phones[slot] = toPad(mask);
+    poll();
+  }
+
+  function removePhone(slot) {
+    if (!phones[slot]) return;
+    setButtons(slot, 0);
+    phones[slot] = null;
+    renderCard();
+  }
+
+  // --- join card -----------------------------------------------------------
+  const card = document.createElement('aside');
+  card.className = 'phone-card font-pixel';
+  const code = document.createElement('canvas');
+  code.className = 'phone-qr';
+  const label = document.createElement('div');
+  card.append(code, label);
+  document.body.appendChild(card);
+
+  let session = null;
+  let addressIdx = 0;
+
+  function drawCode() {
+    const address = session.addresses[addressIdx];
+    code.hidden = !address;
+    if (!address) return;
+    const matrix = SG.Booth.generateQrMatrix(`http://${address}:${session.port}/pad?k=${session.key}`);
+    const quiet = 4;
+    const cell = 6;
+    code.width = code.height = (matrix.length + quiet * 2) * cell;
+    const ctx = code.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, code.width, code.height);
+    ctx.fillStyle = '#0f172a';
+    matrix.forEach((row, y) => row.forEach((dark, x) => {
+      if (dark) ctx.fillRect((x + quiet) * cell, (y + quiet) * cell, cell, cell);
+    }));
+  }
+
+  function renderCard() {
+    // Key names on the big screen only confuse someone holding a phone
+    document.body.classList.toggle('phone-joined', phones.some(Boolean));
+    if (!session) return;
+    const tr = SG.currentLang === 'tr';
+    const next = phones.findIndex((phone) => !phone);
+    if (!session.addresses.length) label.textContent = tr ? 'Wi-Fi yok' : 'No Wi-Fi';
+    else label.textContent = tr ? `P${next + 1}: telefonla oyna` : `P${next + 1}: play on your phone`;
+  }
+
+  // A laptop can sit on several networks. Clicking the code tries the next one.
+  card.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (!session || session.addresses.length < 2) return;
+    addressIdx = (addressIdx + 1) % session.addresses.length;
+    card.title = session.addresses[addressIdx];
+    drawCode();
+  });
+
+  // --- relay connection ----------------------------------------------------
+  let socket = null;
+  let sentPhase = '';
+
+  function phaseOf(game) {
+    if (game.inAttractMode) return 'menu';
+    if (game.draftSession && !game.draftSession.locked) return 'draft';
+    if (game.gameOver) return 'end';
+    if (!game.running) return 'menu';
+    return game.paused ? 'pause' : 'fight';
+  }
+
+  function syncScreen() {
+    const game = window.streetGrudgeGame;
+    if (!game) return;
+    const phase = phaseOf(game);
+    const online = Boolean(session && socket && socket.readyState === WebSocket.OPEN);
+    card.classList.toggle('phone-card-on', online && phase === 'menu' && phones.includes(null));
+    const stamp = `${phase}:${SG.currentLang}`;
+    if (!online || stamp === sentPhase) return;
+    sentPhase = stamp;
+    socket.send(JSON.stringify({ t: 'phase', v: phase, lang: SG.currentLang }));
+    renderCard();
+  }
+
+  function connect() {
+    socket = new WebSocket(`ws://${location.host}/ws/host`);
+    const own = socket;
+    socket.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data);
+      if (message.t === 's') setButtons(message.slot, message.b);
+      else if (message.t === 'ping') own.send(JSON.stringify({ t: 'pong', slot: message.slot, n: message.n }));
+      else if (message.t === 'join') {
+        phones[message.slot] = toPad(0);
+        renderCard();
+      } else if (message.t === 'leave') removePhone(message.slot);
+      else if (message.t === 'hello') {
+        session = message;
+        sentPhase = '';
+        addressIdx = 0;
+        drawCode();
+        renderCard();
+        syncScreen();
+      }
+    });
+    socket.addEventListener('close', (event) => {
+      phones.forEach((_, slot) => removePhone(slot));
+      syncScreen();
+      // 4000: another game window took over
+      if (event.code !== 4000) setTimeout(connect, 1000);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    connect();
+    setInterval(syncScreen, 100);
+  });
+})();
