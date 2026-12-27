@@ -171,5 +171,6 @@ test('the tunnel address is used only when it is published, and a failing progra
   );
   blind.stop();
   assert.equal(blind.url, tunnel.url);
+  await assert.rejects(run("console.error('https://some-random-words.trycloudflare.com'); setInterval(() => {}, 1000)", async () => true), /7844/);
   await assert.rejects(run('process.exit(3)', async () => true), /kapandi \(3\)/);
 });

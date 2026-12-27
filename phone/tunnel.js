@@ -68,14 +68,21 @@ async function startTunnel(port, options = {}) {
   fs.mkdirSync(CACHE, { recursive: true });
   const config = path.join(CACHE, 'tunnel.yml');
   fs.writeFileSync(config, 'no-autoupdate: true\n');
-  const child = spawn(program, [...(options.args || []), 'tunnel', '--config', config, '--url', `http://127.0.0.1:${port}`],
+  const child = spawn(program, [...(options.args || []), 'tunnel', '--config', config,
+    // UDP is what home and venue networks block most often
+    '--protocol', 'http2', '--url', `http://127.0.0.1:${port}`],
     { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   const stop = () => child.kill();
   process.once('exit', stop);
 
   let output = '';
   let failure = null;
-  const read = (chunk) => { output = (output + chunk).slice(-20000); };
+  const logFile = path.join(CACHE, 'tunnel.log');
+  fs.writeFileSync(logFile, '');
+  const read = (chunk) => {
+    output = (output + chunk).slice(-20000);
+    fs.appendFile(logFile, chunk, () => {});
+  };
   child.stdout.on('data', read);
   child.stderr.on('data', read);
   child.on('error', (error) => { failure = error.message; });
@@ -86,16 +93,19 @@ async function startTunnel(port, options = {}) {
 
   let url = null;
   let unanswered = 0;
+  const registered = () => /Registered tunnel connection/.test(output);
   for (const end = deadline(); Date.now() < end && !failure; await wait(options.pollMs || POLL_MS)) {
     url = url || findTunnelUrl(output);
-    if (url && /Registered tunnel connection/.test(output)) {
+    if (url && registered()) {
       const answer = await published(url);
       if (answer === null) unanswered += 1;
       if (answer || unanswered >= BLIND_POLLS) return { url, stop };
     }
   }
   stop();
-  throw new Error(failure || 'zaman asimi');
+  const stage = !url ? 'Cloudflare adres vermedi'
+    : !registered() ? 'Cloudflare sunucusuna baglanilamadi (7844 portu)' : 'adres yayina girmedi';
+  throw new Error(`${failure || `zaman asimi, ${stage}`}. Ayrinti: ${logFile}`);
 }
 
 module.exports = { startTunnel, findTunnelUrl };
