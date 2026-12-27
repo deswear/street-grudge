@@ -10,11 +10,12 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const dgram = require('node:dgram');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { execFile, spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_PORT = 8791;
@@ -23,6 +24,7 @@ const MAX_PADS = 2;
 const MAX_PAYLOAD = 512;
 const HEARTBEAT_MS = 1000;
 const SILENCE_MS = 3000;
+const NO_PHONE_HINT_MS = 45000;
 const BUTTON_MASK = 0xffff;
 const PHASES = new Set(['menu', 'draft', 'fight', 'pause', 'end']);
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
@@ -38,13 +40,27 @@ const TYPES = {
 };
 const VIRTUAL_ADAPTER = /vethernet|virtualbox|vmware|docker|wsl|hyper-v|tailscale|zerotier|^br-|^veth|^utun|^tun|^tap/i;
 
+/** The address this computer uses to go online. Connecting a UDP socket sends nothing. */
+function routedAddress() {
+  return new Promise((resolve) => {
+    const socket = dgram.createSocket('udp4');
+    const done = (address) => {
+      socket.close();
+      resolve(address);
+    };
+    socket.once('error', () => done(''));
+    socket.connect(53, '192.0.2.1', () => done(socket.address().address));
+  });
+}
+
 /** IPv4 addresses a phone could reach, most likely first. */
-function lanAddresses(interfaces = os.networkInterfaces()) {
+function lanAddresses(interfaces = os.networkInterfaces(), routed = '') {
   const found = [];
   for (const [name, entries] of Object.entries(interfaces)) {
     for (const entry of entries || []) {
       if (entry.family !== 'IPv4' || entry.internal || entry.address.startsWith('169.254.')) continue;
-      const rank = (VIRTUAL_ADAPTER.test(name) ? 10 : 0)
+      // Windows calls VirtualBox adapters plain "Ethernet 2", so the name alone is not enough
+      const rank = (VIRTUAL_ADAPTER.test(name) ? 10 : 0) - (entry.address === routed ? 5 : 0)
         + (entry.address.startsWith('192.168.') ? 0 : entry.address.startsWith('10.') ? 1 : 2);
       found.push({ address: entry.address, rank });
     }
@@ -160,7 +176,9 @@ class Peer {
 
 function createRelay(options = {}) {
   const key = options.key || crypto.randomBytes(6).toString('hex');
-  const addresses = options.addresses || lanAddresses();
+  const onPhone = options.onPhone || (() => {});
+  // Read again for every game window: the laptop may have changed Wi-Fi since the start
+  const findAddresses = async () => options.addresses || lanAddresses(os.networkInterfaces(), await routedAddress());
   const pads = new Array(MAX_PADS).fill(null);
   let host = null;
   let phase = { t: 'phase', v: 'menu', lang: 'en' };
@@ -187,8 +205,11 @@ function createRelay(options = {}) {
         pads[message.slot].send({ t: 'pong', n: message.n });
       }
     };
-    peer.send({ t: 'hello', key, addresses, port: server.address().port });
-    pads.forEach((pad, slot) => { if (pad) peer.send({ t: 'join', slot }); });
+    const { port } = server.address();
+    findAddresses().then((addresses) => {
+      peer.send({ t: 'hello', key, addresses, port });
+      pads.forEach((pad, slot) => { if (pad) peer.send({ t: 'join', slot }); });
+    });
     toPads({ t: 'host', on: true });
   }
 
@@ -211,6 +232,7 @@ function createRelay(options = {}) {
     peer.send({ t: 'host', on: Boolean(host) });
     peer.send(phase);
     toHost({ t: 'join', slot });
+    onPhone('joined', slot);
   }
 
   const server = http.createServer((req, res) => {
@@ -229,6 +251,7 @@ function createRelay(options = {}) {
     }
     const isGame = url.pathname === '/' || url.pathname === '/index.html';
     if (url.pathname === '/pad' || (isGame && !isLoopback(req.socket.remoteAddress))) {
+      onPhone('opened', req.socket.remoteAddress);
       reply(200, TYPES['.html'], fs.readFileSync(path.join(__dirname, 'pad.html')));
       return;
     }
@@ -254,9 +277,9 @@ function createRelay(options = {}) {
     const url = new URL(req.url, 'http://relay');
     const hostName = String(req.headers.host || '').replace(/:\d+$/, '');
     // A web page from somewhere else must not be able to drive the game
-    const ownOrigin = req.headers.origin === `http://${req.headers.host}`
-      && ['localhost', '127.0.0.1', ...addresses].includes(hostName);
-    const asHost = url.pathname === '/ws/host' && isLoopback(req.socket.remoteAddress);
+    const ownOrigin = req.headers.origin === `http://${req.headers.host}`;
+    const asHost = url.pathname === '/ws/host' && isLoopback(req.socket.remoteAddress)
+      && ['localhost', '127.0.0.1'].includes(hostName);
     const asPad = url.pathname === '/ws/pad';
     const wsKey = req.headers['sec-websocket-key'];
     if (!ownOrigin || !wsKey || !(asHost || asPad)) {
@@ -285,7 +308,7 @@ function createRelay(options = {}) {
     server.close();
     server.closeAllConnections();
   };
-  return { server, key, addresses, stop };
+  return { server, key, findAddresses, stop };
 }
 
 function listen(server, port, tries = PORT_TRIES) {
@@ -313,18 +336,48 @@ function openBrowser(url) {
   child.unref();
 }
 
+/** Windows blocks phones on a network marked Public. Reads the setting, changes nothing. */
+function warnAboutPublicNetwork() {
+  if (process.platform !== 'win32') return;
+  execFile('powershell.exe', ['-NoProfile', '-Command', '(Get-NetConnectionProfile).NetworkCategory'],
+    { windowsHide: true, timeout: 15000 }, (error, output) => {
+      if (error || !/Public|^0\s*$/m.test(output)) return;
+      console.log('\nDIKKAT: Windows bu agi "Ortak" sayiyor, telefonu engelleyebilir.');
+      console.log('Ayarlar > Ag ve Internet > Wi-Fi > ag ozellikleri > "Ozel ag" sec.');
+    });
+}
+
 async function main(argv) {
   const option = (name) => (argv.find((arg) => arg.startsWith(`--${name}=`)) || '').split('=')[1];
   const port = Number(option('port')) || DEFAULT_PORT;
   const forced = option('host');
-  const relay = createRelay(forced ? { addresses: [forced] } : {});
+  let reached = false;
+  // Plain ASCII: the Windows console garbles Turkish letters
+  const onPhone = (event, detail) => {
+    if (event === 'opened') {
+      if (!reached) console.log(`\nTelefon bilgisayara ulasti (${detail}). Ag sorunu yok.`);
+      reached = true;
+    } else console.log(`P${detail + 1} baglandi.`);
+  };
+  const relay = createRelay({ onPhone, ...(forced ? { addresses: [forced] } : {}) });
   const used = await listen(relay.server, port);
+  const addresses = await relay.findAddresses();
   const gameUrl = `http://localhost:${used}/`;
-  console.log(`Game (this computer):  ${gameUrl}`);
-  if (!relay.addresses.length) console.log('No network found. Connect to Wi-Fi, then start this again.');
-  for (const address of relay.addresses) console.log(`Phones (same Wi-Fi):   http://${address}:${used}/pad?k=${relay.key}`);
-  console.log('Keep this window open while playing. Ctrl+C stops it.');
+  console.log(`Oyun (bu bilgisayarda):  ${gameUrl}`);
+  if (!addresses.length) console.log('Ag bulunamadi. Wi-Fi\'a baglan, sonra bunu yeniden ac.');
+  addresses.forEach((address, i) => {
+    console.log(`${i ? 'Olmazsa bunu dene:     ' : 'Telefon (ayni Wi-Fi):   '} http://${address}:${used}/pad?k=${relay.key}`);
+  });
+  console.log('Oynarken bu pencere acik kalsin. Ctrl+C kapatir.');
   if (argv.includes('--open')) openBrowser(gameUrl);
+  warnAboutPublicNetwork();
+  setTimeout(() => {
+    if (reached) return;
+    console.log('\nHenuz hicbir telefon ulasmadi. Kodu okuttuysan sirayla bak:');
+    console.log(' 1. Telefon bu bilgisayarla ayni Wi-Fi\'da mi? Mobil veriyi kapat.');
+    console.log(' 2. Windows Guvenlik Duvari > Bir uygulamaya izin ver > Node.js: Ozel ve Ortak isaretli mi?');
+    console.log(' 3. Birden fazla adres varsa oyundaki koda tikla, sonraki adrese gecer.');
+  }, NO_PHONE_HINT_MS).unref();
 }
 
 module.exports = { createRelay, listen, lanAddresses, resolvePublicFile };

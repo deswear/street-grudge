@@ -107,3 +107,9 @@ test('the code on screen prefers the Wi-Fi address over virtual adapters', () =>
     'Wi-Fi': entry('192.168.1.20')
   }), ['192.168.1.20', '192.168.56.1', '172.20.0.1']);
 });
+
+test('an unnamed virtual adapter loses to the address that goes online', () => {
+  const entry = (address) => [{ family: 'IPv4', address, internal: false }];
+  const adapters = { 'Ethernet 2': entry('192.168.56.1'), 'Wi-Fi': entry('10.0.0.7') };
+  assert.deepEqual(lanAddresses(adapters, '10.0.0.7'), ['10.0.0.7', '192.168.56.1']);
+});

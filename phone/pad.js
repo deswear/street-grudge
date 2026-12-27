@@ -9,6 +9,7 @@
   const RIGHT = 15;
   const DEAD_ZONE = 0.22;
   const PING_MS = 1000;
+  const LOST_AFTER = 4;
   const TEXT = {
     en: {
       menu: '◀ ▶ fighter, any button starts',
@@ -17,6 +18,7 @@
       pause: 'Paused. START continues',
       end: 'PUNCH plays again, KICK goes to the title',
       wait: 'Connecting…',
+      lost: 'Cannot reach the computer. Same Wi-Fi? Scan the code again',
       noHost: 'Open the game on the computer',
       full: 'Both players are already in',
       badKey: 'Scan the code on the screen',
@@ -29,6 +31,7 @@
       pause: 'Durdu. START devam ettirir',
       end: 'YUMRUK tekrar oynar, TEKME menüye döner',
       wait: 'Bağlanıyor…',
+      lost: 'Bilgisayara ulaşılamıyor. Aynı Wi-Fi mı? Kodu yeniden okut',
       noHost: 'Bilgisayarda oyunu aç',
       full: 'İki oyuncu da bağlı',
       badKey: 'Ekrandaki kodu okut',
@@ -51,6 +54,7 @@
   let hostOn = false;
   let socket = null;
   let sent = 0;
+  let failures = 0;
   const touches = new Map();
 
   function render() {
@@ -157,6 +161,7 @@
       }
       if (message.t === 'slot') {
         status = '';
+        failures = 0;
         player.textContent = `P${message.slot + 1}`;
         document.body.classList.toggle('p2', message.slot === 1);
         if (sent) own.send(JSON.stringify({ t: 's', b: sent }));
@@ -170,7 +175,8 @@
     own.addEventListener('close', (event) => {
       if (socket !== own) return;
       socket = null;
-      status = RETRY[event.code] || 'wait';
+      failures += 1;
+      status = RETRY[event.code] || (failures >= LOST_AFTER ? 'lost' : 'wait');
       delay.textContent = '';
       render();
       // An old code never becomes valid again
