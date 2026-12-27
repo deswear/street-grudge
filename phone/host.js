@@ -127,11 +127,13 @@
       return;
     }
     const next = phones.findIndex((phone) => !phone);
-    if (session.waiting) label.textContent = tr ? 'Kod hazırlanıyor…' : 'Preparing the code…';
+    if (!session.links.length && session.waiting) label.textContent = tr ? 'Kod hazırlanıyor…' : 'Preparing the code…';
     else if (!session.links.length) label.textContent = tr ? 'Wi-Fi yok' : 'No Wi-Fi';
     else {
       label.textContent = tr ? `P${next + 1}: telefonla oyna` : `P${next + 1}: play on your phone`;
-      if (session.failed) label.textContent += tr ? ' (aynı Wi-Fi)' : ' (same Wi-Fi)';
+      if (session.waiting) {
+        label.textContent += tr ? ' (aynı Wi-Fi). Açılmazsa bekle, kod birazdan değişecek' : ' (same Wi-Fi). If it does not open, wait for a new code';
+      } else if (session.failed) label.textContent += tr ? ' (yalnız aynı Wi-Fi)' : ' (same Wi-Fi only)';
     }
   }
 

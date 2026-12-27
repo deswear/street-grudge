@@ -200,7 +200,6 @@ function createRelay(options = {}) {
   const toPads = (message) => { for (const pad of pads) if (pad) pad.send(message); };
 
   async function getLinks() {
-    if (publicUrl === null) return [];
     const { port } = server.address();
     const local = (await findAddresses()).map((address) => `http://${address}:${port}`);
     return (publicUrl ? [publicUrl, ...local] : local).map((base) => `${base}/pad?k=${key}`);
@@ -396,7 +395,7 @@ async function main(argv) {
   if (argv.includes('--open')) openBrowser(gameUrl);
 
   if (internet) {
-    console.log('\nTelefon baglantisi aciliyor, yarim dakika kadar surer, bazen daha uzun...');
+    console.log('\nEkrandaki ilk kod ayni Wi-Fi icin. Her yerden calisan kod hazirlaniyor, birkac dakika surebilir...');
     try {
       const tunnel = await startTunnel(used, {
         log: console.log,

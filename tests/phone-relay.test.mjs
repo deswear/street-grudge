@@ -5,7 +5,7 @@ import http from 'node:http';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { startTunnel, findTunnelUrl } = require('../phone/tunnel.js');
+const { startTunnel, findTunnelUrl, download } = require('../phone/tunnel.js');
 const { createRelay, listen, lanAddresses, resolvePublicFile } = require('../phone/relay.js');
 
 async function start(t) {
@@ -141,11 +141,11 @@ test('through the tunnel a phone can join, but nobody can take over the game win
   assert.doesNotMatch((await ask('/')).body, /phone\/host\.js/);
 });
 
-test('the game window gets the public link first once the tunnel is open', async (t) => {
+test('the Wi-Fi code is there at once, and the public link comes first once the tunnel is open', async (t) => {
   const relay = createRelay({ key: 'testkey', addresses: ['127.0.0.1'], internet: true });
   await listen(relay.server, 20000 + Math.floor(Math.random() * 20000));
   t.after(() => relay.stop());
-  assert.deepEqual(await relay.getLinks(), []);
+  assert.match((await relay.getLinks())[0], /^http:\/\/127/);
   relay.setPublicUrl('https://some-random-words.trycloudflare.com');
   assert.equal((await relay.getLinks())[0], 'https://some-random-words.trycloudflare.com/pad?k=testkey');
   relay.setPublicUrl('');
@@ -173,4 +173,17 @@ test('the tunnel address is used only when it is published, and a failing progra
   assert.equal(blind.url, tunnel.url);
   await assert.rejects(run("console.error('https://some-random-words.trycloudflare.com'); setInterval(() => {}, 1000)", async () => true), /7844/);
   await assert.rejects(run('process.exit(3)', async () => true), /kapandi \(3\)/);
+});
+
+test('a download that stops halfway is given up instead of waiting forever', async (t) => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-length': 8 });
+    if (req.url === '/whole') res.end('12345678');
+    else res.write('1234');
+  });
+  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  assert.equal(String(await download(`${base}/whole`, () => {}, 2000)), '12345678');
+  await assert.rejects(download(`${base}/half`, () => {}, 200), /indirme durdu/);
 });

@@ -20,3 +20,8 @@
 .phone-qr[hidden] { display: none; }
 body.phone-joined #controlsStrip,
 body.phone-joined .hero-fighter-hint { display: none; }
+.phone-card > div {
+  padding: 6px 8px;
+  background: rgba(11, 18, 32, 0.85);
+  line-height: 1.35;
+}

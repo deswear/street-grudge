@@ -19,6 +19,7 @@ const DOWNLOAD_URL = `https://github.com/cloudflare/cloudflared/releases/downloa
 const CACHE = path.join(__dirname, '.cache');
 // A busy 8 GB laptop needed 34 s once and more than 60 s another time
 const READY_MS = 180000;
+const STALL_MS = 20000;
 const POLL_MS = 1500;
 const BLIND_POLLS = 6;
 
@@ -31,15 +32,43 @@ function findTunnelUrl(text) {
 
 const checksum = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
+/** Gives up when nothing arrives for a while; a slow but moving download may take its time. */
+async function download(url, log, stallMs = STALL_MS) {
+  const abort = new AbortController();
+  let timer;
+  const alive = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => abort.abort(new Error('indirme durdu, internet yavas ya da kesik')), stallMs);
+  };
+  alive();
+  try {
+    const response = await fetch(url, { signal: abort.signal });
+    if (!response.ok) throw new Error(`indirme hatasi ${response.status}`);
+    const total = Number(response.headers.get('content-length'));
+    const parts = [];
+    let size = 0;
+    let shown = 0;
+    for await (const part of response.body) {
+      alive();
+      parts.push(part);
+      size += part.length;
+      const quarter = total ? Math.floor((size / total) * 4) : 0;
+      if (quarter > shown) log(`  %${quarter * 25}`);
+      shown = quarter;
+    }
+    return Buffer.concat(parts);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function getProgram(log) {
   // Elsewhere, use the one installed with the system's package manager
   if (process.platform !== 'win32') return 'cloudflared';
   const file = path.join(CACHE, `cloudflared-${VERSION}.exe`);
   if (fs.existsSync(file) && checksum(fs.readFileSync(file)) === WINDOWS_SHA256) return file;
   log('Cloudflare baglanti programi indiriliyor (yalniz ilk seferde)...');
-  const response = await fetch(DOWNLOAD_URL);
-  if (!response.ok) throw new Error(`indirme hatasi ${response.status}`);
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const bytes = await download(DOWNLOAD_URL, log);
   if (checksum(bytes) !== WINDOWS_SHA256) throw new Error('indirilen dosya beklenen dosya degil, silindi');
   fs.mkdirSync(CACHE, { recursive: true });
   fs.writeFileSync(file, bytes);
@@ -107,4 +136,4 @@ async function startTunnel(port, options = {}) {
   throw new Error(`${failure || `zaman asimi, ${stage}`}. Ayrinti: ${logFile}`);
 }
 
-module.exports = { startTunnel, findTunnelUrl };
+module.exports = { startTunnel, findTunnelUrl, download };
