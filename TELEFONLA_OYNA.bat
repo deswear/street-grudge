@@ -12,6 +12,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-node "%~dp0phone\relay.js" --open
+node "%~dp0phone\relay.js" --internet --open
 pause
 endlocal

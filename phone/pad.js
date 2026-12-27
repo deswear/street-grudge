@@ -10,6 +10,8 @@
   const DEAD_ZONE = 0.22;
   const PING_MS = 1000;
   const LOST_AFTER = 4;
+  const DIRECT_SILENCE_MS = 2500;
+  const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] };
   const TEXT = {
     en: {
       menu: '◀ ▶ fighter, any button starts',
@@ -55,6 +57,10 @@
   let socket = null;
   let sent = 0;
   let failures = 0;
+  let seq = 0;
+  let link = null;
+  let channel = null;
+  let lastPong = 0;
   const touches = new Map();
 
   function render() {
@@ -90,13 +96,20 @@
     return button ? 1 << Number(button.dataset.bit) : 0;
   }
 
+  function sendState() {
+    seq += 1;
+    const text = JSON.stringify({ t: 's', b: sent, n: seq });
+    if (channel) channel.send(text);
+    else if (socket && socket.readyState === WebSocket.OPEN) socket.send(text);
+  }
+
   function send() {
     let mask = 0;
     for (const touch of touches.values()) mask |= touch.mask;
     if (mask === sent) return;
     const pressed = mask & ~sent;
     sent = mask;
-    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ t: 's', b: mask }));
+    sendState();
     if (pressed && navigator.vibrate) navigator.vibrate(12);
     for (const button of buttons) button.classList.toggle('on', (mask & (1 << Number(button.dataset.bit))) !== 0);
     for (const bit of Object.keys(arrows)) stick.querySelector(arrows[bit]).classList.toggle('on', (mask & (1 << bit)) !== 0);
@@ -143,6 +156,57 @@
   });
 
   // --- connection ----------------------------------------------------------
+  // The relay always works. Next to it the phone tries a direct link, which is faster
+  // on the same Wi-Fi, and quietly stays on the relay when that fails.
+  function dropDirect() {
+    const wasUsed = Boolean(channel);
+    channel = null;
+    if (link) link.close();
+    link = null;
+    if (wasUsed) sendState();
+  }
+
+  async function offerDirect(own) {
+    dropDirect();
+    if (typeof RTCPeerConnection !== 'function') return;
+    const attempt = new RTCPeerConnection(RTC_CONFIG);
+    link = attempt;
+    const opening = attempt.createDataChannel('pad');
+    opening.addEventListener('open', () => {
+      if (link !== attempt) return;
+      channel = opening;
+      lastPong = performance.now();
+      sendState();
+    });
+    opening.addEventListener('close', () => { if (link === attempt) dropDirect(); });
+    opening.addEventListener('message', (event) => {
+      const message = JSON.parse(event.data);
+      if (link !== attempt || message.t !== 'pong') return;
+      lastPong = performance.now();
+      showDelay(message.n);
+    });
+    try {
+      await attempt.setLocalDescription(await attempt.createOffer());
+      if (attempt.iceGatheringState !== 'complete') {
+        await new Promise((resolve) => {
+          setTimeout(resolve, 2000);
+          attempt.addEventListener('icegatheringstatechange', () => {
+            if (attempt.iceGatheringState === 'complete') resolve();
+          });
+        });
+      }
+      if (link === attempt && own.readyState === WebSocket.OPEN) {
+        own.send(JSON.stringify({ t: 'rtc', d: attempt.localDescription.sdp }));
+      }
+    } catch (_) {
+      if (link === attempt) dropDirect();
+    }
+  }
+
+  function showDelay(since) {
+    delay.textContent = `${Math.round(performance.now() - since)} ms`;
+  }
+
   const RETRY = { 4001: 'full', 4003: 'badKey' };
 
   function connect() {
@@ -151,12 +215,18 @@
       render();
       return;
     }
-    const own = new WebSocket(`ws://${location.host}/ws/pad?k=${encodeURIComponent(key)}`);
+    const own = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/pad?k=${encodeURIComponent(key)}`);
     socket = own;
     own.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
       if (message.t === 'pong') {
-        delay.textContent = `${Math.round(performance.now() - message.n)} ms`;
+        if (!channel) showDelay(message.n);
+        return;
+      }
+      if (message.t === 'rtc') {
+        if (link && link.signalingState === 'have-local-offer') {
+          link.setRemoteDescription({ type: 'answer', sdp: message.d }).catch(dropDirect);
+        }
         return;
       }
       if (message.t === 'slot') {
@@ -164,9 +234,12 @@
         failures = 0;
         player.textContent = `P${message.slot + 1}`;
         document.body.classList.toggle('p2', message.slot === 1);
-        if (sent) own.send(JSON.stringify({ t: 's', b: sent }));
-      } else if (message.t === 'host') hostOn = message.on;
-      else if (message.t === 'phase') {
+        if (sent) sendState();
+      } else if (message.t === 'host') {
+        hostOn = message.on;
+        if (hostOn) offerDirect(own);
+        else dropDirect();
+      } else if (message.t === 'phase') {
         phase = message.v;
         lang = message.lang;
       }
@@ -175,6 +248,7 @@
     own.addEventListener('close', (event) => {
       if (socket !== own) return;
       socket = null;
+      dropDirect();
       failures += 1;
       status = RETRY[event.code] || (failures >= LOST_AFTER ? 'lost' : 'wait');
       delay.textContent = '';
@@ -185,7 +259,11 @@
   }
 
   setInterval(() => {
-    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ t: 'ping', n: performance.now() }));
+    if (channel && performance.now() - lastPong > DIRECT_SILENCE_MS) dropDirect();
+    const text = JSON.stringify({ t: 'ping', n: performance.now() });
+    if (channel) channel.send(text);
+    // Also over the relay: its silence means the phone is gone
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send(text);
   }, PING_MS);
 
   render();

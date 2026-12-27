@@ -8,7 +8,10 @@
 
   const SG = window.StreetGrudge;
   const BUTTONS = 16;
+  const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] };
   const phones = [null, null];
+  const direct = [null, null];
+  const lastSeq = [0, 0];
   const nativeGamepads = typeof navigator.getGamepads === 'function'
     ? navigator.getGamepads.bind(navigator)
     : () => [];
@@ -34,7 +37,51 @@
     poll();
   }
 
+  function receive(slot, message) {
+    if (!phones[slot]) return;
+    // Two routes can overlap for a moment. Older news must not undo newer.
+    if (message.n && message.n <= lastSeq[slot]) return;
+    lastSeq[slot] = message.n || 0;
+    setButtons(slot, message.b);
+  }
+
+  // A direct link to the phone skips the relay and, on the same Wi-Fi, the internet
+  async function answerDirect(slot, offer) {
+    if (direct[slot]) direct[slot].close();
+    const link = new RTCPeerConnection(RTC_CONFIG);
+    direct[slot] = link;
+    link.addEventListener('datachannel', ({ channel }) => {
+      channel.addEventListener('message', (event) => {
+        if (direct[slot] !== link) return;
+        const message = JSON.parse(event.data);
+        if (message.t === 's') receive(slot, message);
+        else if (message.t === 'ping') channel.send(JSON.stringify({ t: 'pong', n: message.n }));
+      });
+    });
+    try {
+      await link.setRemoteDescription({ type: 'offer', sdp: offer });
+      await link.setLocalDescription(await link.createAnswer());
+      await gathered(link);
+      if (direct[slot] === link) socket.send(JSON.stringify({ t: 'rtc', slot, d: link.localDescription.sdp }));
+    } catch (_) {
+      link.close();
+    }
+  }
+
+  function gathered(link) {
+    if (link.iceGatheringState === 'complete') return Promise.resolve();
+    return new Promise((resolve) => {
+      setTimeout(resolve, 2000);
+      link.addEventListener('icegatheringstatechange', () => {
+        if (link.iceGatheringState === 'complete') resolve();
+      });
+    });
+  }
+
   function removePhone(slot) {
+    if (direct[slot]) direct[slot].close();
+    direct[slot] = null;
+    lastSeq[slot] = 0;
     if (!phones[slot]) return;
     setButtons(slot, 0);
     phones[slot] = null;
@@ -51,13 +98,13 @@
   document.body.appendChild(card);
 
   let session = null;
-  let addressIdx = 0;
+  let linkIdx = 0;
 
   function drawCode() {
-    const address = session.addresses[addressIdx];
-    code.hidden = !address;
-    if (!address) return;
-    const matrix = SG.Booth.generateQrMatrix(`http://${address}:${session.port}/pad?k=${session.key}`);
+    const link = session.links[linkIdx];
+    code.hidden = !link;
+    if (!link) return;
+    const matrix = SG.Booth.generateQrMatrix(link);
     const quiet = 4;
     const cell = 6;
     code.width = code.height = (matrix.length + quiet * 2) * cell;
@@ -76,16 +123,17 @@
     if (!session) return;
     const tr = SG.currentLang === 'tr';
     const next = phones.findIndex((phone) => !phone);
-    if (!session.addresses.length) label.textContent = tr ? 'Wi-Fi yok' : 'No Wi-Fi';
+    if (session.waiting) label.textContent = tr ? 'Kod hazırlanıyor…' : 'Preparing the code…';
+    else if (!session.links.length) label.textContent = tr ? 'Wi-Fi yok' : 'No Wi-Fi';
     else label.textContent = tr ? `P${next + 1}: telefonla oyna` : `P${next + 1}: play on your phone`;
   }
 
   // A laptop can sit on several networks. Clicking the code tries the next one.
   card.addEventListener('click', (event) => {
     event.stopPropagation();
-    if (!session || session.addresses.length < 2) return;
-    addressIdx = (addressIdx + 1) % session.addresses.length;
-    card.title = session.addresses[addressIdx];
+    if (!session || session.links.length < 2) return;
+    linkIdx = (linkIdx + 1) % session.links.length;
+    card.title = new URL(session.links[linkIdx]).hostname;
     drawCode();
   });
 
@@ -119,16 +167,18 @@
     const own = socket;
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
-      if (message.t === 's') setButtons(message.slot, message.b);
+      if (message.t === 's') receive(message.slot, message);
+      else if (message.t === 'rtc') answerDirect(message.slot, message.d);
       else if (message.t === 'ping') own.send(JSON.stringify({ t: 'pong', slot: message.slot, n: message.n }));
       else if (message.t === 'join') {
         phones[message.slot] = toPad(0);
+        lastSeq[message.slot] = 0;
         renderCard();
       } else if (message.t === 'leave') removePhone(message.slot);
       else if (message.t === 'hello') {
         session = message;
         sentPhase = '';
-        addressIdx = 0;
+        linkIdx = 0;
         drawCode();
         renderCard();
         syncScreen();

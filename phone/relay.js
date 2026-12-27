@@ -1,10 +1,11 @@
 /**
  * Phone controllers: a small local server for the laptop at the booth.
  *
- *   node phone/relay.js [--port=8791] [--host=192.168.1.20] [--open]
+ *   node phone/relay.js [--port=8791] [--host=192.168.1.20] [--internet] [--open]
  *
  * It serves the game to this computer, the controller page to phones on the same
  * Wi-Fi, and passes button states between them. No packages, no internet.
+ * With --internet the phones come in through phone/tunnel.js instead.
  * The published game never loads anything from this folder.
  */
 'use strict';
@@ -16,12 +17,14 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
+const { startTunnel } = require('./tunnel.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_PORT = 8791;
 const PORT_TRIES = 10;
 const MAX_PADS = 2;
-const MAX_PAYLOAD = 512;
+const MAX_PAYLOAD = 8192;
+const MAX_RTC = 7000;
 const HEARTBEAT_MS = 1000;
 const SILENCE_MS = 3000;
 const NO_PHONE_HINT_MS = 45000;
@@ -70,6 +73,13 @@ function lanAddresses(interfaces = os.networkInterfaces(), routed = '') {
 
 function isLoopback(address) {
   return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
+}
+
+/** Tunnel traffic also arrives from this computer, but under its public name. */
+function isThisComputer(req) {
+  const name = String(req.headers.host || '').replace(/:\d+$/, '');
+  return isLoopback(req.socket.remoteAddress) && ['localhost', '127.0.0.1'].includes(name)
+    && !req.headers['cf-connecting-ip'];
 }
 
 /** Only the game's own public files; everything else in the folder stays private. */
@@ -177,14 +187,33 @@ class Peer {
 function createRelay(options = {}) {
   const key = options.key || crypto.randomBytes(6).toString('hex');
   const onPhone = options.onPhone || (() => {});
+  // undefined: no tunnel wanted. null: still opening. After that, the address, or '' if it failed.
+  let publicUrl = options.internet ? null : undefined;
   // Read again for every game window: the laptop may have changed Wi-Fi since the start
   const findAddresses = async () => options.addresses || lanAddresses(os.networkInterfaces(), await routedAddress());
   const pads = new Array(MAX_PADS).fill(null);
   let host = null;
   let phase = { t: 'phase', v: 'menu', lang: 'en' };
 
+  const isRtc = (message) => typeof message.d === 'string' && message.d.length <= MAX_RTC;
   const toHost = (message) => { if (host) host.send(message); };
   const toPads = (message) => { for (const pad of pads) if (pad) pad.send(message); };
+
+  async function getLinks() {
+    if (publicUrl === null) return [];
+    const { port } = server.address();
+    const local = (await findAddresses()).map((address) => `http://${address}:${port}`);
+    return (publicUrl ? [publicUrl, ...local] : local).map((base) => `${base}/pad?k=${key}`);
+  }
+
+  async function sendLinks(peer) {
+    peer.send({ t: 'hello', links: await getLinks(), waiting: publicUrl === null });
+  }
+
+  function setPublicUrl(url) {
+    publicUrl = url;
+    if (host) sendLinks(host);
+  }
 
   function joinHost(peer) {
     // A reloaded or second game window takes over from the old one
@@ -203,13 +232,12 @@ function createRelay(options = {}) {
         toPads(phase);
       } else if (message.t === 'pong' && pads[message.slot] && Number.isFinite(message.n)) {
         pads[message.slot].send({ t: 'pong', n: message.n });
+      } else if (message.t === 'rtc' && pads[message.slot] && isRtc(message)) {
+        pads[message.slot].send({ t: 'rtc', d: message.d });
       }
     };
-    const { port } = server.address();
-    findAddresses().then((addresses) => {
-      peer.send({ t: 'hello', key, addresses, port });
-      pads.forEach((pad, slot) => { if (pad) peer.send({ t: 'join', slot }); });
-    });
+    sendLinks(peer);
+    pads.forEach((pad, slot) => { if (pad) peer.send({ t: 'join', slot }); });
     toPads({ t: 'host', on: true });
   }
 
@@ -225,7 +253,9 @@ function createRelay(options = {}) {
       toHost({ t: 'leave', slot });
     };
     peer.onMessage = (message) => {
-      if (message.t === 's' && Number.isInteger(message.b)) toHost({ t: 's', slot, b: message.b & BUTTON_MASK });
+      if (message.t === 's' && Number.isInteger(message.b)) {
+        toHost({ t: 's', slot, b: message.b & BUTTON_MASK, n: Number.isInteger(message.n) ? message.n : 0 });
+      } else if (message.t === 'rtc' && isRtc(message)) toHost({ t: 'rtc', slot, d: message.d });
       else if (message.t === 'ping' && Number.isFinite(message.n)) toHost({ t: 'ping', slot, n: message.n });
     };
     peer.send({ t: 'slot', slot });
@@ -250,8 +280,8 @@ function createRelay(options = {}) {
       return;
     }
     const isGame = url.pathname === '/' || url.pathname === '/index.html';
-    if (url.pathname === '/pad' || (isGame && !isLoopback(req.socket.remoteAddress))) {
-      onPhone('opened', req.socket.remoteAddress);
+    if (url.pathname === '/pad' || (isGame && !isThisComputer(req))) {
+      onPhone('opened', isThisComputer(req) ? 'bu bilgisayar' : isLoopback(req.socket.remoteAddress) ? 'internet' : req.socket.remoteAddress);
       reply(200, TYPES['.html'], fs.readFileSync(path.join(__dirname, 'pad.html')));
       return;
     }
@@ -275,11 +305,9 @@ function createRelay(options = {}) {
   server.on('upgrade', (req, socket, head) => {
     socket.on('error', () => socket.destroy());
     const url = new URL(req.url, 'http://relay');
-    const hostName = String(req.headers.host || '').replace(/:\d+$/, '');
     // A web page from somewhere else must not be able to drive the game
-    const ownOrigin = req.headers.origin === `http://${req.headers.host}`;
-    const asHost = url.pathname === '/ws/host' && isLoopback(req.socket.remoteAddress)
-      && ['localhost', '127.0.0.1'].includes(hostName);
+    const ownOrigin = [`http://${req.headers.host}`, `https://${req.headers.host}`].includes(req.headers.origin);
+    const asHost = url.pathname === '/ws/host' && isThisComputer(req);
     const asPad = url.pathname === '/ws/pad';
     const wsKey = req.headers['sec-websocket-key'];
     if (!ownOrigin || !wsKey || !(asHost || asPad)) {
@@ -308,7 +336,7 @@ function createRelay(options = {}) {
     server.close();
     server.closeAllConnections();
   };
-  return { server, key, findAddresses, stop };
+  return { server, getLinks, setPublicUrl, key, findAddresses, stop };
 }
 
 function listen(server, port, tries = PORT_TRIES) {
@@ -359,24 +387,38 @@ async function main(argv) {
       reached = true;
     } else console.log(`P${detail + 1} baglandi.`);
   };
-  const relay = createRelay({ onPhone, ...(forced ? { addresses: [forced] } : {}) });
+  const internet = argv.includes('--internet');
+  const relay = createRelay({ onPhone, internet, ...(forced ? { addresses: [forced] } : {}) });
   const used = await listen(relay.server, port);
-  const addresses = await relay.findAddresses();
   const gameUrl = `http://localhost:${used}/`;
   console.log(`Oyun (bu bilgisayarda):  ${gameUrl}`);
-  if (!addresses.length) console.log('Ag bulunamadi. Wi-Fi\'a baglan, sonra bunu yeniden ac.');
-  addresses.forEach((address, i) => {
-    console.log(`${i ? 'Olmazsa bunu dene:     ' : 'Telefon (ayni Wi-Fi):   '} http://${address}:${used}/pad?k=${relay.key}`);
-  });
   console.log('Oynarken bu pencere acik kalsin. Ctrl+C kapatir.');
   if (argv.includes('--open')) openBrowser(gameUrl);
+
+  if (internet) {
+    console.log('\nTelefon baglantisi aciliyor, 10-30 saniye surebilir...');
+    try {
+      const tunnel = await startTunnel(used, {
+        log: console.log,
+        onExit: () => relay.setPublicUrl('')
+      });
+      relay.setPublicUrl(tunnel.url);
+      console.log(`Hazir. Oyundaki kodu okut ya da ac:\n${(await relay.getLinks())[0]}`);
+      return;
+    } catch (error) {
+      relay.setPublicUrl('');
+      console.log(`Internet baglantisi acilamadi: ${error.message}. Ayni Wi-Fi ile devam.`);
+    }
+  }
+
+  const links = await relay.getLinks();
+  if (!links.length) console.log('Ag bulunamadi. Wi-Fi\'a baglan, sonra bunu yeniden ac.');
+  links.forEach((link, i) => console.log(`${i ? 'Olmazsa bunu dene:     ' : 'Telefon (ayni Wi-Fi):   '} ${link}`));
   warnAboutPublicNetwork();
   setTimeout(() => {
     if (reached) return;
-    console.log('\nHenuz hicbir telefon ulasmadi. Kodu okuttuysan sirayla bak:');
-    console.log(' 1. Telefon bu bilgisayarla ayni Wi-Fi\'da mi? Mobil veriyi kapat.');
-    console.log(' 2. Windows Guvenlik Duvari > Bir uygulamaya izin ver > Node.js: Ozel ve Ortak isaretli mi?');
-    console.log(' 3. Birden fazla adres varsa oyundaki koda tikla, sonraki adrese gecer.');
+    console.log('\nHenuz hicbir telefon ulasmadi. Telefon ayni Wi-Fi\'da mi, mobil veri kapali mi?');
+    console.log('Yine olmazsa pencereyi kapat, TELEFONLA_OYNA.bat ile ac: o yol ag ayari istemez.');
   }, NO_PHONE_HINT_MS).unref();
 }
 

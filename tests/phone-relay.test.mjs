@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import http from 'node:http';
 import path from 'node:path';
 
-const { createRelay, listen, lanAddresses, resolvePublicFile } = createRequire(import.meta.url)('../phone/relay.js');
+const require = createRequire(import.meta.url);
+const { startTunnel, findTunnelUrl } = require('../phone/tunnel.js');
+const { createRelay, listen, lanAddresses, resolvePublicFile } = require('../phone/relay.js');
 
 async function start(t) {
   const relay = createRelay({ key: 'testkey', addresses: ['127.0.0.1'] });
@@ -31,20 +34,20 @@ async function start(t) {
       next: (type) => new Promise((resolve) => { waiting.push({ match: (m) => m.t === type, resolve }); settle(); })
     };
   };
-  return { port, open };
+  return { port, open, relay };
 }
 
 test('button states reach the game with the right player number, and leaving is reported', async (t) => {
   const { open } = await start(t);
   const host = open('/ws/host');
-  assert.equal((await host.next('hello')).key, 'testkey');
+  assert.match((await host.next('hello')).links[0], /^http:\/\/127\.0\.0\.1:\d+\/pad\?k=testkey$/);
   const first = open('/ws/pad?k=testkey');
   assert.equal((await first.next('slot')).slot, 0);
   const second = open('/ws/pad?k=testkey');
   assert.equal((await second.next('slot')).slot, 1);
 
-  second.send({ t: 's', b: 5 });
-  assert.deepEqual(await host.next('s'), { t: 's', slot: 1, b: 5 });
+  second.send({ t: 's', b: 5, n: 3 });
+  assert.deepEqual(await host.next('s'), { t: 's', slot: 1, b: 5, n: 3 });
 
   first.close();
   assert.deepEqual(await host.next('leave'), { t: 'leave', slot: 0 });
@@ -69,8 +72,8 @@ test('malformed and oversized messages never reach the game', async (t) => {
   await pad.next('slot');
   for (const bad of ['{', '[]', 'null', '{"t":"s","b":"1"}', '{"t":"s","b":1.5}']) pad.send(bad);
   pad.send({ t: 's', b: 0x7ffff });
-  assert.deepEqual(await host.next('s'), { t: 's', slot: 0, b: 0xffff });
-  pad.send('x'.repeat(600));
+  assert.deepEqual(await host.next('s'), { t: 's', slot: 0, b: 0xffff, n: 0 });
+  pad.send('x'.repeat(9000));
   assert.equal(await pad.closed, 1002);
   await host.next('leave');
 });
@@ -112,4 +115,55 @@ test('an unnamed virtual adapter loses to the address that goes online', () => {
   const entry = (address) => [{ family: 'IPv4', address, internal: false }];
   const adapters = { 'Ethernet 2': entry('192.168.56.1'), 'Wi-Fi': entry('10.0.0.7') };
   assert.deepEqual(lanAddresses(adapters, '10.0.0.7'), ['10.0.0.7', '192.168.56.1']);
+});
+
+test('through the tunnel a phone can join, but nobody can take over the game window', async (t) => {
+  const { port } = await start(t);
+  const name = 'some-random-words.trycloudflare.com';
+  const ask = (route, headers = {}) => new Promise((resolve, reject) => {
+    const req = http.request({ port, host: '127.0.0.1', path: route, headers: { host: name, ...headers } });
+    req.on('response', (res) => {
+      let body = '';
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, body }));
+    });
+    req.on('upgrade', (res, socket) => { socket.destroy(); resolve({ status: 101 }); });
+    req.on('error', reject);
+    req.end();
+  });
+  const upgrade = {
+    connection: 'Upgrade', upgrade: 'websocket', origin: `https://${name}`,
+    'sec-websocket-version': '13', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ=='
+  };
+  assert.equal((await ask('/ws/pad?k=testkey', upgrade)).status, 101);
+  assert.equal((await ask('/ws/host', upgrade)).status, 403);
+  assert.equal((await ask('/ws/host', { ...upgrade, host: `127.0.0.1:${port}`, origin: `http://127.0.0.1:${port}`, 'cf-connecting-ip': '203.0.113.9' })).status, 403);
+  assert.doesNotMatch((await ask('/')).body, /phone\/host\.js/);
+});
+
+test('the game window gets the public link first once the tunnel is open', async (t) => {
+  const relay = createRelay({ key: 'testkey', addresses: ['127.0.0.1'], internet: true });
+  await listen(relay.server, 20000 + Math.floor(Math.random() * 20000));
+  t.after(() => relay.stop());
+  assert.deepEqual(await relay.getLinks(), []);
+  relay.setPublicUrl('https://some-random-words.trycloudflare.com');
+  assert.equal((await relay.getLinks())[0], 'https://some-random-words.trycloudflare.com/pad?k=testkey');
+  relay.setPublicUrl('');
+  assert.match((await relay.getLinks())[0], /^http:\/\/127/);
+});
+
+test('the tunnel address is used only when it is published, and a failing program is reported', async () => {
+  assert.equal(findTunnelUrl('error https://api.trycloudflare.com/tunnel'), null);
+  const run = (script, isPublished) => startTunnel(1, {
+    program: process.execPath, args: ['-e', script], isPublished, pollMs: 20, readyMs: 3000
+  });
+  let asked = 0;
+  const tunnel = await run(
+    "console.error('|  https://some-random-words.trycloudflare.com  |\\nINF Registered tunnel connection'); setInterval(() => {}, 1000)",
+    async () => { asked += 1; return asked === 3; }
+  );
+  tunnel.stop();
+  assert.equal(tunnel.url, 'https://some-random-words.trycloudflare.com');
+  assert.equal(asked, 3);
+  await assert.rejects(run('process.exit(3)', async () => true), /kapandi \(3\)/);
 });

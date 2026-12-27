@@ -21,13 +21,10 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 
 ### Telefon kumanda (prototip) / Phones as controllers (prototype)
 
-`TELEFONLA_OYNA.bat` (veya `node phone/relay.js --open`) oyunu bu bilgisayarda açar. Aynı Wi-Fi'daki telefon ekrandaki kodu okutur ve kumanda olur; ilk telefon P1, ikincisi P2. Node.js gerekir, internet gerekmez. Yayındaki sürüm bu klasörü kullanmaz; klavye ve gamepad aynen çalışır.
+`TELEFONLA_OYNA.bat` oyunu bu bilgisayarda açar, telefon ekrandaki kodu okutur ve kumanda olur. İlk telefon P1, ikincisi P2. Node.js ve internet gerekir. Yayındaki sürüm bu klasörü kullanmaz; klavye ve gamepad aynen çalışır.
 
-Run `node phone/relay.js --open`, then scan the code on the screen with a phone on the same Wi-Fi. Needs Node.js, not the internet.
-
-- Windows sorarsa Node.js'e özel ağ izni ver / allow Node.js on private networks.
-- Kod açılmıyorsa üstüne tıkla, bilgisayarın diğer adresine geçer / click the code to try the computer's next address.
-- Bazı etkinlik ağları cihazları birbirinden ayırır; o zaman bilgisayarın mobil erişim noktasını kullan / if the venue Wi-Fi isolates devices, use the laptop's hotspot.
+- **İnternetli / with internet:** `node phone/relay.js --internet --open`. The phone page is reached through a Cloudflare quick tunnel, so the Windows firewall and the router do not matter. No account. On Windows the first run downloads Cloudflare's `cloudflared` into `phone/.cache/` and checks its SHA-256; elsewhere install `cloudflared` first. Only the controller page and button presses go through it. When phone and computer can reach each other directly, button presses skip Cloudflare.
+- **İnternetsiz / offline:** `node phone/relay.js --open`. Same Wi-Fi, nothing downloaded. Windows must allow Node.js through its firewall.
 
 ## Oyun Modları / Game Modes (v3 Director's Cut)
 
