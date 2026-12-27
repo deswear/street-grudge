@@ -17,7 +17,8 @@ const VERSION = '2026.12.2';
 const WINDOWS_SHA256 = '6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264';
 const DOWNLOAD_URL = `https://github.com/cloudflare/cloudflared/releases/download/${VERSION}/cloudflared-windows-amd64.exe`;
 const CACHE = path.join(__dirname, '.cache');
-const READY_MS = 60000;
+// A busy 8 GB laptop needed 34 s once and more than 60 s another time
+const READY_MS = 180000;
 const POLL_MS = 1500;
 const BLIND_POLLS = 6;
 
@@ -68,9 +69,7 @@ async function startTunnel(port, options = {}) {
   fs.mkdirSync(CACHE, { recursive: true });
   const config = path.join(CACHE, 'tunnel.yml');
   fs.writeFileSync(config, 'no-autoupdate: true\n');
-  const child = spawn(program, [...(options.args || []), 'tunnel', '--config', config,
-    // UDP is what home and venue networks block most often
-    '--protocol', 'http2', '--url', `http://127.0.0.1:${port}`],
+  const child = spawn(program, [...(options.args || []), 'tunnel', '--config', config, '--url', `http://127.0.0.1:${port}`],
     { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   const stop = () => child.kill();
   process.once('exit', stop);

@@ -396,7 +396,7 @@ async function main(argv) {
   if (argv.includes('--open')) openBrowser(gameUrl);
 
   if (internet) {
-    console.log('\nTelefon baglantisi aciliyor, 10-30 saniye surebilir...');
+    console.log('\nTelefon baglantisi aciliyor, yarim dakika kadar surer, bazen daha uzun...');
     try {
       const tunnel = await startTunnel(used, {
         log: console.log,
