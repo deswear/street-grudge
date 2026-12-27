@@ -64,8 +64,6 @@ body.choosing #moves {
 #moves button { grid-column: span 2; padding: 4px 8px; background: #273449; color: #ffffff; font-size: clamp(17px, 6vmin, 30px); }
 #moves button:nth-child(n + 4) { grid-column: span 3; }
 #moves button.mine { background: #ffe135; color: #111111; }
-#moves button:disabled { opacity: 0.45; }
-#moves small { display: block; margin-top: 4px; font: 14px system-ui, sans-serif; }
 body.choosing #hint { font-size: clamp(17px, 5vmin, 24px); }
 body.choosing #delay { display: none; }
 @media (orientation: portrait) {

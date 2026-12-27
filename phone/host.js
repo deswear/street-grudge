@@ -84,6 +84,7 @@
     const draft = game && game.draftSession;
     const move = SG.Booth.BAN_POOL[idx];
     if (!phones[slot] || !draft || draft.locked || !move) return;
+    draft.secret = true;
     SG.Booth.applyBan(draft, slot + 1, move.id);
     // With one phone nobody else is choosing, so do not wait for the clock
     const alone = Array.from(navigator.getGamepads()).filter(Boolean).length < 2;
@@ -187,6 +188,10 @@
     }
     const news = { t: 'phase', v: phase, lang: SG.currentLang };
     if (phase === 'draft') {
+      if (!game.draftSession.secret && phones.some(Boolean)) {
+        game.draftSession.secret = true;
+        game.renderDraftModal();
+      }
       const pool = SG.Booth.BAN_POOL;
       news.moves = pool.map((move) => (SG.currentLang === 'tr' ? move.labelTr : move.labelEn));
       news.bans = [1, 2].map((actor) => pool.findIndex((move) => move.id === game.draftSession.bansByActor[actor]));

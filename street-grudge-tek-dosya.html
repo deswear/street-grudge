@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-r9BilEXKZdp2CJpX9Ov5EF9Iplmu3+s9bQwH8mAo4Tg='; style-src 'self' 'sha256-d6dpxj9CalN7jUTEN3RJeGWI42qhR0ZVCACTC9yroRY='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lrk8mznlJ1fhNqS240DiarJ75Zb+ym9EqppsBVu/Cls='; style-src 'self' 'sha256-d6dpxj9CalN7jUTEN3RJeGWI42qhR0ZVCACTC9yroRY='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
   <style>
 /* =========================================================================
@@ -2525,6 +2525,8 @@ body.booth-active .draft-name { font-size: 15px; }
       remainingSec: cleanDuration,
       bansByActor: { 1: null, 2: null },
       autoAssigned: { 1: false, 2: false },
+      // Set while phones are in use: picks stay off the shared screen until both are in
+      secret: false,
       locked: false,
       resolved: null
     };
@@ -2546,7 +2548,8 @@ body.booth-active .draft-name { font-size: 15px; }
       return { ok: false, reason: 'duplicate_ban' };
     }
     const otherActor = actor === 1 ? 2 : 1;
-    if (session.bansByActor[otherActor] === cleanId) {
+    // Refusing the same move would tell a secret, so then both may lose it
+    if (!session.secret && session.bansByActor[otherActor] === cleanId) {
       return { ok: false, reason: 'duplicate_ban' };
     }
     session.bansByActor[actor] = cleanId;
@@ -4128,6 +4131,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       draftTitle: 'BAN ONE MOVE',
       draftSub: 'Your rival loses it. Best of 3, 35 seconds a round.',
       draftLockBtn: 'FIGHT!',
+      draftReady: 'READY',
       attractBanner: 'DEMO · PRESS ANY BUTTON TO PLAY',
       boothLeaderboardTitle: "TODAY'S BOOTH LEADERBOARD",
       boothKingLabel: 'WINNER STAYS',
@@ -4306,6 +4310,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       draftTitle: 'BİR HAMLE YASAKLA',
       draftSub: 'Rakibin onu kullanamaz. 2 tur alan kazanır, tur 35 saniye.',
       draftLockBtn: 'DÖVÜŞ!',
+      draftReady: 'HAZIR',
       attractBanner: 'DEMO · OYNAMAK İÇİN BİR TUŞA BAS',
       boothLeaderboardTitle: 'GÜNÜN STANT LİDERLERİ',
       boothKingLabel: 'KAZANAN KALIR',
@@ -13021,9 +13026,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         const frag = document.createDocumentFragment();
         SG.Booth.BAN_POOL.forEach((item, idx) => {
           const btn = document.createElement('button');
-          const pickedByThis = this.draftSession.bansByActor[actor] === item.id;
+          const secret = this.draftSession.secret;
+          const pickedByThis = !secret && this.draftSession.bansByActor[actor] === item.id;
           const otherActor = actor === 1 ? 2 : 1;
-          const pickedByOther = this.draftSession.bansByActor[otherActor] === item.id;
+          const pickedByOther = !secret && this.draftSession.bansByActor[otherActor] === item.id;
           btn.className = `draft-btn font-pixel${pickedByThis ? (actor === 1 ? ' draft-picked-p1' : ' draft-picked-p2') : ''}${this.draftPadSeen[actor] && this.draftCursor[actor] === idx ? ' draft-cursor' : ''}`;
           btn.disabled = this.draftSession.locked || pickedByOther;
 
@@ -13056,6 +13062,10 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       buildPool(p1Pool, 1, ['1', '2', '3', '4', '5']);
       buildPool(p2Pool, 2, ['6', '7', '8', '9', '0']);
+      document.querySelectorAll('#draftModal .draft-col-head').forEach((head, i) => {
+        const ready = this.draftSession.secret && this.draftSession.bansByActor[i + 1];
+        head.textContent = ready ? `P${i + 1} ${t('draftReady')}` : `P${i + 1}`;
+      });
 
       // The picked row is already highlighted, so this line only helps gamepad players
       if (status) {
@@ -13413,7 +13423,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         // Skip the move the other player already took
         let next = this.draftCursor[actor];
         do next = (next + stepY + pool.length) % pool.length;
-        while (pool[next].id === this.draftSession.bansByActor[other]);
+        while (!this.draftSession.secret && pool[next].id === this.draftSession.bansByActor[other]);
         this.draftCursor[actor] = next;
       }
       const alreadyPicked = this.draftSession.bansByActor[actor] === pool[this.draftCursor[actor]].id;

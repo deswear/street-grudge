@@ -2698,9 +2698,10 @@ window.StreetGrudge = window.StreetGrudge || {};
         const frag = document.createDocumentFragment();
         SG.Booth.BAN_POOL.forEach((item, idx) => {
           const btn = document.createElement('button');
-          const pickedByThis = this.draftSession.bansByActor[actor] === item.id;
+          const secret = this.draftSession.secret;
+          const pickedByThis = !secret && this.draftSession.bansByActor[actor] === item.id;
           const otherActor = actor === 1 ? 2 : 1;
-          const pickedByOther = this.draftSession.bansByActor[otherActor] === item.id;
+          const pickedByOther = !secret && this.draftSession.bansByActor[otherActor] === item.id;
           btn.className = `draft-btn font-pixel${pickedByThis ? (actor === 1 ? ' draft-picked-p1' : ' draft-picked-p2') : ''}${this.draftPadSeen[actor] && this.draftCursor[actor] === idx ? ' draft-cursor' : ''}`;
           btn.disabled = this.draftSession.locked || pickedByOther;
 
@@ -2733,6 +2734,10 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       buildPool(p1Pool, 1, ['1', '2', '3', '4', '5']);
       buildPool(p2Pool, 2, ['6', '7', '8', '9', '0']);
+      document.querySelectorAll('#draftModal .draft-col-head').forEach((head, i) => {
+        const ready = this.draftSession.secret && this.draftSession.bansByActor[i + 1];
+        head.textContent = ready ? `P${i + 1} ${t('draftReady')}` : `P${i + 1}`;
+      });
 
       // The picked row is already highlighted, so this line only helps gamepad players
       if (status) {
@@ -3090,7 +3095,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         // Skip the move the other player already took
         let next = this.draftCursor[actor];
         do next = (next + stepY + pool.length) % pool.length;
-        while (pool[next].id === this.draftSession.bansByActor[other]);
+        while (!this.draftSession.secret && pool[next].id === this.draftSession.bansByActor[other]);
         this.draftCursor[actor] = next;
       }
       const alreadyPicked = this.draftSession.bansByActor[actor] === pool[this.draftCursor[actor]].id;

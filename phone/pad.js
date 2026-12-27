@@ -19,7 +19,6 @@
       menu: '◀ ▶ fighter, any button starts',
       draft: 'Tap one move. Your rival cannot use it in this match',
       rival: 'You chose. Waiting for your rival',
-      taken: 'your rival took this',
       fight: '',
       pause: 'Paused. START continues',
       end: 'PUNCH plays again, KICK goes to the title',
@@ -34,7 +33,6 @@
       menu: '◀ ▶ dövüşçü, herhangi bir tuş başlatır',
       draft: 'Bir harekete dokun, rakibin bu maçta onu yapamasın',
       rival: 'Seçtin. Rakibin bekleniyor',
-      taken: 'bunu rakibin seçti',
       fight: '',
       pause: 'Durdu. START devam ettirir',
       end: 'YUMRUK tekrar oynar, TEKME menüye döner',
@@ -87,12 +85,6 @@
       button.type = 'button';
       button.textContent = name;
       button.dataset.move = i;
-      button.disabled = bans[1 - slot] === i;
-      if (button.disabled) {
-        const note = document.createElement('small');
-        note.textContent = text.taken;
-        button.append(note);
-      }
       button.classList.toggle('mine', bans[slot] === i);
       return button;
     }));
@@ -160,7 +152,7 @@
   list.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     const button = event.target.closest('button[data-move]');
-    if (!button || button.disabled || performance.now() - listedAt < TAP_GUARD_MS) return;
+    if (!button || performance.now() - listedAt < TAP_GUARD_MS) return;
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify({ t: 'ban', i: Number(button.dataset.move) }));
     if (navigator.vibrate) navigator.vibrate(12);

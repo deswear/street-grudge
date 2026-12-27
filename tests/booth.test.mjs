@@ -44,6 +44,11 @@ test('Pick/Ban draft accepts valid bans, rejects unknown/duplicate IDs, and maps
 
   assert.equal(Booth.applyBan(session, 1, 'parry').reason, 'duplicate_ban');
   assert.equal(Booth.applyBan(session, 2, 'parry').reason, 'duplicate_ban');
+  // Picks made on phones are secret, so taking the same move must not be refused
+  const secret = Object.assign(Booth.createDraftSession(), { secret: true });
+  Booth.applyBan(secret, 1, 'parry');
+  assert.equal(Booth.applyBan(secret, 2, 'parry').locked, true);
+  assert.deepEqual({ ...secret.resolved.bannedForPlayer }, { 1: 'parry', 2: 'parry' });
 
   const r2 = Booth.applyBan(session, 2, 'dash');
   assert.equal(r2.ok, true);

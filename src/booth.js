@@ -91,6 +91,8 @@
       remainingSec: cleanDuration,
       bansByActor: { 1: null, 2: null },
       autoAssigned: { 1: false, 2: false },
+      // Set while phones are in use: picks stay off the shared screen until both are in
+      secret: false,
       locked: false,
       resolved: null
     };
@@ -112,7 +114,8 @@
       return { ok: false, reason: 'duplicate_ban' };
     }
     const otherActor = actor === 1 ? 2 : 1;
-    if (session.bansByActor[otherActor] === cleanId) {
+    // Refusing the same move would tell a secret, so then both may lose it
+    if (!session.secret && session.bansByActor[otherActor] === cleanId) {
       return { ok: false, reason: 'duplicate_ban' };
     }
     session.bansByActor[actor] = cleanId;
