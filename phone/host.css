@@ -18,5 +18,5 @@
   image-rendering: pixelated;
 }
 .phone-qr[hidden] { display: none; }
-.phone-joined #controlsStrip,
-.phone-joined .hero-fighter-hint { display: none; }
+body.phone-joined #controlsStrip,
+body.phone-joined .hero-fighter-hint { display: none; }
