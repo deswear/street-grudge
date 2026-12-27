@@ -1,5 +1,7 @@
 /**
- * Runs in the game window, only when phone/relay.js serves the page.
+ * Phones as controllers, in the game window. When phone/relay.js serves the page the code is
+ * there at once. On the published site a button asks phone/rooms.js for a room first, and
+ * without that server the game plays as it always did.
  * Each phone shows up as a standard gamepad, so every screen that already
  * works with a gamepad works with a phone and the game code stays as it is.
  */
@@ -7,8 +9,18 @@
   'use strict';
 
   const SG = window.StreetGrudge;
+  const relay = document.querySelector('meta[name="phone-relay"]');
+  const server = document.querySelector('meta[name="phone-server"]');
+  // Opened from a folder there is no address a phone could open, and a phone needs no second one
+  if (!relay && (!server || !location.protocol.startsWith('http') || matchMedia('(hover: none) and (pointer: coarse)').matches)) return;
+
+  // A sleeping free server needs about a minute
+  const GIVE_UP_MS = 100000;
+  const RETRY_MS = 3000;
   const BUTTONS = 16;
   const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] };
+  const randomCode = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const phones = [null, null];
   const direct = [null, null];
   const lastSeq = [0, 0];
@@ -109,9 +121,16 @@
   const code = document.createElement('canvas');
   code.className = 'phone-qr';
   const label = document.createElement('div');
-  card.append(code, label);
+  const ask = document.createElement('button');
+  ask.type = 'button';
+  ask.className = 'phone-ask font-pixel';
+  card.append(code, label, ask);
   document.body.appendChild(card);
 
+  // Published site only: off until someone asks, then the room of this window
+  let room = null;
+  let askedAt = 0;
+  let trouble = '';
   let session = null;
   let linkIdx = 0;
 
@@ -137,6 +156,18 @@
     document.body.classList.toggle('phone-joined', phones.some(Boolean));
     const tr = SG.currentLang === 'tr';
     code.hidden = !wasOnline || !session.links.length;
+    ask.hidden = Boolean(relay || room);
+    label.hidden = !ask.hidden && !trouble;
+    if (!ask.hidden) {
+      ask.textContent = tr ? 'TELEFONLA OYNA' : 'PLAY WITH PHONES';
+      if (trouble === 'failed') label.textContent = tr ? 'Telefon bağlantısı şu an yok. Klavye çalışıyor.' : 'Phones are not available now. The keyboard works.';
+      if (trouble === 'expired') label.textContent = tr ? 'Kodun süresi doldu.' : 'The code has expired.';
+      return;
+    }
+    if (room && !wasOnline) {
+      label.textContent = tr ? 'Kod hazırlanıyor. İlk açılış 1 dakika sürebilir.' : 'Preparing the code. The first time can take a minute.';
+      return;
+    }
     if (!wasOnline) {
       label.textContent = tr ? 'Bağlantı yok. Siyah pencere açık mı?' : 'No connection. Is the black window open?';
       return;
@@ -165,6 +196,7 @@
   let socket = null;
   let sentPhase = '';
   let wasOnline = null;
+  let shownLang = '';
 
   function phaseOf(game) {
     if (game.inAttractMode) return 'menu';
@@ -191,6 +223,10 @@
       news.moves = pool.map((move) => (SG.currentLang === 'tr' ? move.labelTr : move.labelEn));
       news.bans = [1, 2].map((actor) => pool.findIndex((move) => move.id === game.draftSession.bansByActor[actor]));
     }
+    if (SG.currentLang !== shownLang) {
+      shownLang = SG.currentLang;
+      renderCard();
+    }
     const stamp = JSON.stringify(news);
     if (!online || stamp === sentPhase) return;
     sentPhase = stamp;
@@ -199,8 +235,9 @@
   }
 
   function connect() {
-    socket = new WebSocket(`ws://${location.host}/ws/host`);
+    socket = new WebSocket(relay ? `ws://${location.host}/ws/host` : `${server.content}/ws`);
     const own = socket;
+    if (room) own.addEventListener('open', () => own.send(JSON.stringify({ t: 'open', r: room.code, s: room.secret })));
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
       if (message.t === 's') receive(message.slot, message);
@@ -213,7 +250,8 @@
         renderCard();
       } else if (message.t === 'leave') removePhone(message.slot);
       else if (message.t === 'hello') {
-        session = message;
+        session = room ? { links: [new URL(`phone/pad.html#r=${room.code}`, location.href).href] } : message;
+        askedAt = 0;
         sentPhase = '';
         linkIdx = 0;
         drawCode();
@@ -225,12 +263,44 @@
       phones.forEach((_, slot) => removePhone(slot));
       syncScreen();
       // 4000: another game window took over
-      if (event.code !== 4000) setTimeout(connect, 1000);
+      if (event.code === 4000) return;
+      if (relay) setTimeout(connect, 1000);
+      else reopen(event.code);
     });
   }
 
+  function reopen(closeCode) {
+    askedAt = askedAt || performance.now();
+    const expired = closeCode === 4005;
+    if (expired || performance.now() - askedAt > GIVE_UP_MS) {
+      trouble = expired ? 'expired' : 'failed';
+      room = null;
+      session = null;
+      renderCard();
+    } else setTimeout(connect, RETRY_MS);
+  }
+
+  if (!relay) {
+    // Pressing it must not also start a match
+    for (const type of ['pointerdown', 'mousedown', 'touchstart', 'keydown']) card.addEventListener(type, (event) => event.stopPropagation());
+    ask.addEventListener('click', () => {
+      ask.blur();
+      room = { code: randomCode(), secret: randomCode() };
+      trouble = '';
+      askedAt = performance.now();
+      renderCard();
+      connect();
+    });
+    // Wake the server as soon as somebody is really here, so the code is quick when they ask
+    const wake = () => {
+      for (const type of ['pointermove', 'keydown']) window.removeEventListener(type, wake);
+      fetch(`${server.content.replace(/^ws/, 'http')}/wake`, { credentials: 'omit' }).catch(() => {});
+    };
+    for (const type of ['pointermove', 'keydown']) window.addEventListener(type, wake);
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
-    connect();
+    if (relay) connect();
     setInterval(syncScreen, 100);
   });
 })();

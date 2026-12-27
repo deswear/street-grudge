@@ -40,7 +40,7 @@ async function start(t) {
 test('button states reach the game with the right player number, and leaving is reported', async (t) => {
   const { open } = await start(t);
   const host = open('/ws/host');
-  assert.match((await host.next('hello')).links[0], /^http:\/\/127\.0\.0\.1:\d+\/pad\?k=testkey$/);
+  assert.match((await host.next('hello')).links[0], /^http:\/\/127\.0\.0\.1:\d+\/phone\/pad\.html\?k=testkey$/);
   const first = open('/ws/pad?k=testkey');
   assert.equal((await first.next('slot')).slot, 0);
   const second = open('/ws/pad?k=testkey');
@@ -147,7 +147,7 @@ test('the Wi-Fi code is there at once, and the public link comes first once the 
   t.after(() => relay.stop());
   assert.match((await relay.getLinks())[0], /^http:\/\/127/);
   relay.setPublicUrl('https://some-random-words.trycloudflare.com');
-  assert.equal((await relay.getLinks())[0], 'https://some-random-words.trycloudflare.com/pad?k=testkey');
+  assert.equal((await relay.getLinks())[0], 'https://some-random-words.trycloudflare.com/phone/pad.html?k=testkey');
   relay.setPublicUrl('');
   assert.match((await relay.getLinks())[0], /^http:\/\/127/);
 });

@@ -21,10 +21,11 @@ Hiçbir sunucu, derleme veya kurulum gerekmez (**%100 çevrimdışı**):
 
 ### Telefon kumanda (prototip) / Phones as controllers (prototype)
 
-`TELEFONLA_OYNA.bat` oyunu bu bilgisayarda açar, telefon ekrandaki kodu okutur ve kumanda olur. İlk telefon P1, ikincisi P2. Node.js ve internet gerekir. Yayındaki sürüm bu klasörü kullanmaz; klavye ve gamepad aynen çalışır.
+`TELEFONLA_OYNA.bat` oyunu bu bilgisayarda açar, telefon ekrandaki kodu okutur ve kumanda olur. İlk telefon P1, ikincisi P2. Node.js ve internet gerekir. Klavye ve gamepad aynen çalışır.
 
 - **İnternetli / with internet:** `node phone/relay.js --internet --open`. The phone page is reached through a Cloudflare quick tunnel, so the Windows firewall and the router do not matter. No account. On Windows the first run downloads Cloudflare's `cloudflared` into `phone/.cache/` and checks its SHA-256; elsewhere install `cloudflared` first. Only the controller page and button presses go through it. When phone and computer can reach each other directly, button presses skip Cloudflare.
 - **İnternetsiz / offline:** `node phone/relay.js --open`. Same Wi-Fi, nothing downloaded. Windows must allow Node.js through its firewall.
+- **Yayındaki site / published site:** the title screen has a PLAY WITH PHONES button, nothing to install. `phone/rooms.js` is the small public server that brings the game and the phones together (`node phone/rooms.js`, no packages, set `BEHIND_CLOUDFLARE=1` on Render). Phone and computer then talk directly when their networks allow it, otherwise through that server. It stores nothing: rooms live in memory and close ten minutes after they fall out of use. Without the server the button says so and the game plays as before.
 
 ## Oyun Modları / Game Modes (v3 Director's Cut)
 

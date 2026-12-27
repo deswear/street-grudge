@@ -19,9 +19,11 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob: wss://street-grudge-phones.onrender.com https://street-grudge-phones.onrender.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
   <link rel="stylesheet" href="styles.css?v=21" />
+  <meta name="phone-server" content="wss://street-grudge-phones.onrender.com" />
+  <link rel="stylesheet" href="phone/host.css?v=21" />
 </head>
 <body>
 
@@ -336,5 +338,7 @@
   <script defer src="src/rooftop.js?v=21"></script>
   <script defer src="src/sidefighter.js?v=21"></script>
   <script defer src="src/game.js?v=21"></script>
+  <!-- Optional: phones as controllers. The game does not need it. -->
+  <script defer src="phone/host.js?v=21"></script>
 </body>
 </html>

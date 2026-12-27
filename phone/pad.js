@@ -25,6 +25,8 @@
       end: 'PUNCH plays again, KICK goes to the title',
       wait: 'Connecting…',
       lost: 'Cannot reach the computer. Same Wi-Fi? Scan the code again',
+      offline: 'No connection. Trying again',
+      gone: 'This code is no longer open. Scan the one on the screen',
       noHost: 'Open the game on the computer',
       full: 'Both players are already in',
       badKey: 'Scan the code on the screen',
@@ -40,6 +42,8 @@
       end: 'YUMRUK tekrar oynar, TEKME menüye döner',
       wait: 'Bağlanıyor…',
       lost: 'Bilgisayara ulaşılamıyor. Aynı Wi-Fi mı? Kodu yeniden okut',
+      offline: 'Bağlantı yok. Yeniden deneniyor',
+      gone: 'Bu kod kapandı. Ekrandaki kodu okut',
       noHost: 'Bilgisayarda oyunu aç',
       full: 'İki oyuncu da bağlı',
       badKey: 'Ekrandaki kodu okut',
@@ -55,7 +59,12 @@
   const delay = document.getElementById('delay');
   const buttons = [...document.querySelectorAll('button[data-bit]')];
   const arrows = { [UP]: '.up', [DOWN]: '.down', [LEFT]: '.left', [RIGHT]: '.right' };
+  // On the published site the code sits behind the # and never reaches the web server
+  const room = new URLSearchParams(location.hash.slice(1)).get('r') || '';
   const key = new URLSearchParams(location.search).get('k') || '';
+  const address = room
+    ? `${document.querySelector('meta[name="phone-server"]').content}/ws`
+    : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/pad?k=${encodeURIComponent(key)}`;
 
   let lang = /^tr\b/i.test(navigator.language) ? 'tr' : 'en';
   let status = 'wait';
@@ -244,16 +253,17 @@
     delay.textContent = `${Math.round(performance.now() - since)} ms`;
   }
 
-  const RETRY = { 4001: 'full', 4003: 'badKey' };
+  const RETRY = { 4001: 'full', 4003: 'badKey', 4004: 'gone', 4005: 'gone' };
 
   function connect() {
-    if (!key) {
+    if (!key && !room) {
       status = 'badKey';
       render();
       return;
     }
-    const own = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/pad?k=${encodeURIComponent(key)}`);
+    const own = new WebSocket(address);
     socket = own;
+    if (room) own.addEventListener('open', () => own.send(JSON.stringify({ t: 'enter', r: room })));
     own.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
       if (message.t === 'pong') {
@@ -290,11 +300,11 @@
       socket = null;
       dropDirect();
       failures += 1;
-      status = RETRY[event.code] || (failures >= LOST_AFTER ? 'lost' : 'wait');
+      status = RETRY[event.code] || (failures >= LOST_AFTER ? (room ? 'offline' : 'lost') : 'wait');
       delay.textContent = '';
       render();
       // An old code never becomes valid again
-      if (event.code !== 4003) setTimeout(() => { if (!socket && !document.hidden) connect(); }, 1000);
+      if (event.code !== 4003 && event.code !== 4005) setTimeout(() => { if (!socket && !document.hidden) connect(); }, Math.min(1000 * failures, 5000));
     });
   }
 

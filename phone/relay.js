@@ -6,7 +6,7 @@
  * It serves the game to this computer, the controller page to phones on the same
  * Wi-Fi, and passes button states between them. No packages, no internet.
  * With --internet the phones come in through phone/tunnel.js instead.
- * The published game never loads anything from this folder.
+ * The published game uses phone/rooms.js on a small public server instead.
  */
 'use strict';
 
@@ -25,6 +25,8 @@ const PORT_TRIES = 10;
 const MAX_PADS = 2;
 const MAX_PAYLOAD = 8192;
 const MAX_RTC = 7000;
+const MESSAGES_PER_SEC = 100;
+const MESSAGE_BURST = 200;
 const HEARTBEAT_MS = 1000;
 const SILENCE_MS = 3000;
 const NO_PHONE_HINT_MS = 45000;
@@ -112,6 +114,8 @@ class Peer {
     this.buffer = head && head.length ? Buffer.from(head) : Buffer.alloc(0);
     this.open = true;
     this.lastSeen = Date.now();
+    this.budget = MESSAGE_BURST;
+    this.budgetAt = Date.now();
     this.onMessage = () => {};
     this.onClose = () => {};
     socket.setNoDelay(true);
@@ -153,6 +157,15 @@ class Peer {
   }
 
   receive(text) {
+    // Fingers never get near this rate; a script would
+    const now = Date.now();
+    this.budget = Math.min(MESSAGE_BURST, this.budget + ((now - this.budgetAt) / 1000) * MESSAGES_PER_SEC);
+    this.budgetAt = now;
+    this.budget -= 1;
+    if (this.budget < 0) {
+      this.close(4008);
+      return;
+    }
     let message;
     try {
       message = JSON.parse(text);
@@ -186,13 +199,17 @@ class Peer {
   }
 }
 
-function createRelay(options = {}) {
-  const key = options.key || crypto.randomBytes(6).toString('hex');
-  const onPhone = options.onPhone || (() => {});
-  // undefined: no tunnel wanted. null: still opening. After that, the address, or '' if it failed.
-  let publicUrl = options.internet ? null : undefined;
-  // Read again for every game window: the laptop may have changed Wi-Fi since the start
-  const findAddresses = async () => options.addresses || lanAddresses(os.networkInterfaces(), await routedAddress());
+function acceptPeer(socket, wsKey, head) {
+  const accept = crypto.createHash('sha1').update(wsKey + WS_GUID).digest('base64');
+  socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+  return new Peer(socket, head);
+}
+
+/**
+ * One game window and up to two phones. Used by this file for the laptop at the booth
+ * and by phone/rooms.js for the published site.
+ */
+function createRoom({ welcome, onPhone = () => {}, silenceMs = SILENCE_MS }) {
   const pads = new Array(MAX_PADS).fill(null);
   let host = null;
   let phase = { t: 'phase', v: 'menu', lang: 'en' };
@@ -200,21 +217,6 @@ function createRelay(options = {}) {
   const isRtc = (message) => typeof message.d === 'string' && message.d.length <= MAX_RTC;
   const toHost = (message) => { if (host) host.send(message); };
   const toPads = (message) => { for (const pad of pads) if (pad) pad.send(message); };
-
-  async function getLinks() {
-    const { port } = server.address();
-    const local = (await findAddresses()).map((address) => `http://${address}:${port}`);
-    return (publicUrl ? [publicUrl, ...local] : local).map((base) => `${base}/pad?k=${key}`);
-  }
-
-  async function sendLinks(peer) {
-    peer.send({ t: 'hello', links: await getLinks(), waiting: publicUrl === null, failed: publicUrl === '' });
-  }
-
-  function setPublicUrl(url) {
-    publicUrl = url;
-    if (host) sendLinks(host);
-  }
 
   function joinHost(peer) {
     // A reloaded or second game window takes over from the old one
@@ -241,7 +243,7 @@ function createRelay(options = {}) {
         pads[message.slot].send({ t: 'rtc', d: message.d });
       }
     };
-    sendLinks(peer);
+    welcome(peer);
     pads.forEach((pad, slot) => { if (pad) peer.send({ t: 'join', slot }); });
     toPads({ t: 'host', on: true });
   }
@@ -272,6 +274,46 @@ function createRelay(options = {}) {
     onPhone('joined', slot);
   }
 
+  return {
+    joinHost,
+    joinPad,
+    inUse: () => Boolean(host) && pads.some(Boolean),
+    refresh: () => { if (host) welcome(host); },
+    // Phones ping every second. One that went silent must not leave a button held down.
+    sweep() {
+      for (const pad of pads) if (pad && Date.now() - pad.lastSeen > silenceMs) pad.close(4002);
+    },
+    close(code) {
+      if (host) host.close(code);
+      for (const pad of pads) if (pad) pad.close(code);
+    }
+  };
+}
+
+function createRelay(options = {}) {
+  const key = options.key || crypto.randomBytes(6).toString('hex');
+  const onPhone = options.onPhone || (() => {});
+  // undefined: no tunnel wanted. null: still opening. After that, the address, or '' if it failed.
+  let publicUrl = options.internet ? null : undefined;
+  // Read again for every game window: the laptop may have changed Wi-Fi since the start
+  const findAddresses = async () => options.addresses || lanAddresses(os.networkInterfaces(), await routedAddress());
+  const room = createRoom({ welcome: sendLinks, onPhone });
+
+  async function getLinks() {
+    const { port } = server.address();
+    const local = (await findAddresses()).map((address) => `http://${address}:${port}`);
+    return (publicUrl ? [publicUrl, ...local] : local).map((base) => `${base}/phone/pad.html?k=${key}`);
+  }
+
+  async function sendLinks(peer) {
+    peer.send({ t: 'hello', links: await getLinks(), waiting: publicUrl === null, failed: publicUrl === '' });
+  }
+
+  function setPublicUrl(url) {
+    publicUrl = url;
+    room.refresh();
+  }
+
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://relay');
     const reply = (status, type, body) => {
@@ -287,14 +329,18 @@ function createRelay(options = {}) {
       return;
     }
     const isGame = url.pathname === '/' || url.pathname === '/index.html';
-    if (url.pathname === '/pad' || (isGame && !isThisComputer(req))) {
+    if (isGame && !isThisComputer(req)) {
+      res.writeHead(302, { Location: '/phone/pad.html' });
+      res.end();
+      return;
+    }
+    if (url.pathname === '/phone/pad.html') {
       onPhone('opened', isThisComputer(req) ? 'bu bilgisayar' : isLoopback(req.socket.remoteAddress) ? 'internet' : req.socket.remoteAddress);
       reply(200, TYPES['.html'], fs.readFileSync(path.join(__dirname, 'pad.html')));
       return;
     }
     if (isGame) {
-      const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('</body>',
-        '<link rel="stylesheet" href="/phone/host.css" />\n<script defer src="/phone/host.js"></script>\n</body>');
+      const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<meta name="phone-server"[^>]*>/, '<meta name="phone-relay" content="here" />');
       reply(200, TYPES['.html'], page);
       return;
     }
@@ -321,25 +367,19 @@ function createRelay(options = {}) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
       return;
     }
-    const accept = crypto.createHash('sha1').update(wsKey + WS_GUID).digest('base64');
-    socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
-    const peer = new Peer(socket, head);
-    if (asHost) joinHost(peer);
-    else if (url.searchParams.get('k') === key) joinPad(peer);
+    const peer = acceptPeer(socket, wsKey, head);
+    if (asHost) room.joinHost(peer);
+    else if (url.searchParams.get('k') === key) room.joinPad(peer);
     else peer.close(4003);
     peer.drain();
   });
 
-  // Phones ping every second. One that went silent must not leave a button held down.
-  const heartbeat = setInterval(() => {
-    for (const pad of pads) if (pad && Date.now() - pad.lastSeen > SILENCE_MS) pad.close(4002);
-  }, HEARTBEAT_MS);
+  const heartbeat = setInterval(room.sweep, HEARTBEAT_MS);
   heartbeat.unref();
   server.on('close', () => clearInterval(heartbeat));
 
   const stop = () => {
-    if (host) host.close(1001);
-    for (const pad of pads) if (pad) pad.close(1001);
+    room.close(1001);
     server.close();
     server.closeAllConnections();
   };
@@ -429,7 +469,7 @@ async function main(argv) {
   }, NO_PHONE_HINT_MS).unref();
 }
 
-module.exports = { createRelay, listen, lanAddresses, resolvePublicFile };
+module.exports = { acceptPeer, createRoom, createRelay, listen, lanAddresses, resolvePublicFile, TYPES };
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch((error) => {
