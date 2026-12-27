@@ -207,7 +207,7 @@ function createRelay(options = {}) {
   }
 
   async function sendLinks(peer) {
-    peer.send({ t: 'hello', links: await getLinks(), waiting: publicUrl === null });
+    peer.send({ t: 'hello', links: await getLinks(), waiting: publicUrl === null, failed: publicUrl === '' });
   }
 
   function setPublicUrl(url) {

@@ -165,5 +165,11 @@ test('the tunnel address is used only when it is published, and a failing progra
   tunnel.stop();
   assert.equal(tunnel.url, 'https://some-random-words.trycloudflare.com');
   assert.equal(asked, 3);
+  const blind = await run(
+    "console.error('https://some-random-words.trycloudflare.com INF Registered tunnel connection'); setInterval(() => {}, 1000)",
+    async () => null
+  );
+  blind.stop();
+  assert.equal(blind.url, tunnel.url);
   await assert.rejects(run('process.exit(3)', async () => true), /kapandi \(3\)/);
 });

@@ -19,6 +19,7 @@ const DOWNLOAD_URL = `https://github.com/cloudflare/cloudflared/releases/downloa
 const CACHE = path.join(__dirname, '.cache');
 const READY_MS = 60000;
 const POLL_MS = 1500;
+const BLIND_POLLS = 6;
 
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -52,7 +53,8 @@ async function isPublished(url) {
     const answer = await response.json();
     return Array.isArray(answer.Answer) && answer.Answer.length > 0;
   } catch (_) {
-    return false;
+    // The question itself failed, which says nothing about the address
+    return null;
   }
 }
 
@@ -83,9 +85,14 @@ async function startTunnel(port, options = {}) {
   });
 
   let url = null;
+  let unanswered = 0;
   for (const end = deadline(); Date.now() < end && !failure; await wait(options.pollMs || POLL_MS)) {
     url = url || findTunnelUrl(output);
-    if (url && /Registered tunnel connection/.test(output) && await published(url)) return { url, stop };
+    if (url && /Registered tunnel connection/.test(output)) {
+      const answer = await published(url);
+      if (answer === null) unanswered += 1;
+      if (answer || unanswered >= BLIND_POLLS) return { url, stop };
+    }
   }
   stop();
   throw new Error(failure || 'zaman asimi');

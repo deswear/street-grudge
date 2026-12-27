@@ -120,12 +120,19 @@
   function renderCard() {
     // Key names on the big screen only confuse someone holding a phone
     document.body.classList.toggle('phone-joined', phones.some(Boolean));
-    if (!session) return;
     const tr = SG.currentLang === 'tr';
+    code.hidden = !wasOnline || !session.links.length;
+    if (!wasOnline) {
+      label.textContent = tr ? 'Bağlantı yok. Siyah pencere açık mı?' : 'No connection. Is the black window open?';
+      return;
+    }
     const next = phones.findIndex((phone) => !phone);
     if (session.waiting) label.textContent = tr ? 'Kod hazırlanıyor…' : 'Preparing the code…';
     else if (!session.links.length) label.textContent = tr ? 'Wi-Fi yok' : 'No Wi-Fi';
-    else label.textContent = tr ? `P${next + 1}: telefonla oyna` : `P${next + 1}: play on your phone`;
+    else {
+      label.textContent = tr ? `P${next + 1}: telefonla oyna` : `P${next + 1}: play on your phone`;
+      if (session.failed) label.textContent += tr ? ' (aynı Wi-Fi)' : ' (same Wi-Fi)';
+    }
   }
 
   // A laptop can sit on several networks. Clicking the code tries the next one.
@@ -140,6 +147,7 @@
   // --- relay connection ----------------------------------------------------
   let socket = null;
   let sentPhase = '';
+  let wasOnline = null;
 
   function phaseOf(game) {
     if (game.inAttractMode) return 'menu';
@@ -154,7 +162,12 @@
     if (!game) return;
     const phase = phaseOf(game);
     const online = Boolean(session && socket && socket.readyState === WebSocket.OPEN);
-    card.classList.toggle('phone-card-on', online && phase === 'menu' && phones.includes(null));
+    // Shown without a connection too: an empty corner tells nobody what is wrong
+    card.classList.toggle('phone-card-on', phase === 'menu' && phones.includes(null));
+    if (online !== wasOnline) {
+      wasOnline = online;
+      renderCard();
+    }
     const stamp = `${phase}:${SG.currentLang}`;
     if (!online || stamp === sentPhase) return;
     sentPhase = stamp;
@@ -180,8 +193,8 @@
         sentPhase = '';
         linkIdx = 0;
         drawCode();
-        renderCard();
         syncScreen();
+        renderCard();
       }
     });
     socket.addEventListener('close', (event) => {
