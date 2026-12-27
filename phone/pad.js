@@ -10,12 +10,16 @@
   const DEAD_ZONE = 0.22;
   const PING_MS = 1000;
   const LOST_AFTER = 4;
+  // The start button sits where a move appears a moment later
+  const TAP_GUARD_MS = 350;
   const DIRECT_SILENCE_MS = 2500;
   const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] };
   const TEXT = {
     en: {
       menu: '◀ ▶ fighter, any button starts',
-      draft: '▲ ▼ choose, PUNCH bans it',
+      draft: 'Tap one move. Your rival cannot use it in this match',
+      rival: 'You chose. Waiting for your rival',
+      taken: 'your rival took this',
       fight: '',
       pause: 'Paused. START continues',
       end: 'PUNCH plays again, KICK goes to the title',
@@ -28,7 +32,9 @@
     },
     tr: {
       menu: '◀ ▶ dövüşçü, herhangi bir tuş başlatır',
-      draft: '▲ ▼ seç, YUMRUK yasaklar',
+      draft: 'Bir harekete dokun, rakibin bu maçta onu yapamasın',
+      rival: 'Seçtin. Rakibin bekleniyor',
+      taken: 'bunu rakibin seçti',
       fight: '',
       pause: 'Durdu. START devam ettirir',
       end: 'YUMRUK tekrar oynar, TEKME menüye döner',
@@ -43,6 +49,7 @@
 
   const pad = document.getElementById('pad');
   const stick = document.getElementById('stick');
+  const list = document.getElementById('moves');
   const hint = document.getElementById('hint');
   const player = document.getElementById('player');
   const delay = document.getElementById('delay');
@@ -53,6 +60,10 @@
   let lang = /^tr\b/i.test(navigator.language) ? 'tr' : 'en';
   let status = 'wait';
   let phase = 'menu';
+  let moves = [];
+  let bans = [-1, -1];
+  let slot = 0;
+  let listedAt = 0;
   let hostOn = false;
   let socket = null;
   let sent = 0;
@@ -66,7 +77,25 @@
   function render() {
     const text = TEXT[lang];
     document.documentElement.lang = lang;
-    hint.textContent = status ? text[status] : (hostOn ? text[phase] : text.noHost);
+    const choosing = !status && hostOn && phase === 'draft' && moves.length > 0;
+    const news = choosing && bans[slot] >= 0 ? 'rival' : phase;
+    hint.textContent = status ? text[status] : (hostOn ? text[news] : text.noHost);
+    if (choosing && !document.body.classList.contains('choosing')) listedAt = performance.now();
+    document.body.classList.toggle('choosing', choosing);
+    list.replaceChildren(...(choosing ? moves : []).map((name, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.dataset.move = i;
+      button.disabled = bans[1 - slot] === i;
+      if (button.disabled) {
+        const note = document.createElement('small');
+        note.textContent = text.taken;
+        button.append(note);
+      }
+      button.classList.toggle('mine', bans[slot] === i);
+      return button;
+    }));
     document.body.classList.toggle('offline', Boolean(status) || !hostOn);
     for (const button of buttons) {
       const name = text.buttons[button.dataset.bit];
@@ -127,6 +156,14 @@
     // A thumb that starts on the stick keeps steering even if it slides off it
     touches.set(event.pointerId, { onStick: stick.contains(event.target), mask: 0 });
     track(event);
+  });
+  list.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    const button = event.target.closest('button[data-move]');
+    if (!button || button.disabled || performance.now() - listedAt < TAP_GUARD_MS) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    socket.send(JSON.stringify({ t: 'ban', i: Number(button.dataset.move) }));
+    if (navigator.vibrate) navigator.vibrate(12);
   });
   window.addEventListener('pointermove', track);
   const release = (event) => {
@@ -232,6 +269,7 @@
       if (message.t === 'slot') {
         status = '';
         failures = 0;
+        slot = message.slot;
         player.textContent = `P${message.slot + 1}`;
         document.body.classList.toggle('p2', message.slot === 1);
         if (sent) sendState();
@@ -242,6 +280,8 @@
       } else if (message.t === 'phase') {
         phase = message.v;
         lang = message.lang;
+        moves = message.moves || [];
+        bans = message.bans || [-1, -1];
       }
       render();
     });

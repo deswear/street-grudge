@@ -25,3 +25,6 @@ body.phone-joined .hero-fighter-hint { display: none; }
   background: rgba(11, 18, 32, 0.85);
   line-height: 1.35;
 }
+/* The phone lists the moves itself, so the big screen needs no cursor and no pad hint */
+body.phone-joined #draftStatus { display: none; }
+body.phone-joined .draft-cursor { outline: none; box-shadow: none; }

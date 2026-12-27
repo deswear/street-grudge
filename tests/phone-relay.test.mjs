@@ -187,3 +187,16 @@ test('a download that stops halfway is given up instead of waiting forever', asy
   assert.equal(String(await download(`${base}/whole`, () => {}, 2000)), '12345678');
   await assert.rejects(download(`${base}/half`, () => {}, 200), /indirme durdu/);
 });
+
+test('the ban screen sends move names to the phones, and a tapped move goes to the game', async (t) => {
+  const { open } = await start(t);
+  const host = open('/ws/host');
+  await host.next('hello');
+  const pad = open('/ws/pad?k=testkey');
+  await pad.next('phase');
+  host.send({ t: 'phase', v: 'draft', lang: 'tr', moves: ['A', 'x'.repeat(90)], bans: [1, 'no'] });
+  assert.deepEqual(await pad.next('phase'), { t: 'phase', v: 'draft', lang: 'tr', moves: ['A', 'x'.repeat(40)], bans: [1, -1] });
+  for (const i of ['1', -1, 9, 1.5]) pad.send({ t: 'ban', i });
+  pad.send({ t: 'ban', i: 1 });
+  assert.deepEqual(await host.next('ban'), { t: 'ban', slot: 0, i: 1 });
+});

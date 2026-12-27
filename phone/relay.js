@@ -30,6 +30,8 @@ const SILENCE_MS = 3000;
 const NO_PHONE_HINT_MS = 45000;
 const BUTTON_MASK = 0xffff;
 const PHASES = new Set(['menu', 'draft', 'fight', 'pause', 'end']);
+const MAX_MOVES = 9;
+const MAX_MOVE_NAME = 40;
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -228,6 +230,10 @@ function createRelay(options = {}) {
       if (host !== peer) return;
       if (message.t === 'phase' && PHASES.has(message.v)) {
         phase = { t: 'phase', v: message.v, lang: message.lang === 'tr' ? 'tr' : 'en' };
+        if (message.v === 'draft' && Array.isArray(message.moves) && Array.isArray(message.bans)) {
+          phase.moves = message.moves.slice(0, MAX_MOVES).map((name) => String(name).slice(0, MAX_MOVE_NAME));
+          phase.bans = pads.map((_, slot) => (Number.isInteger(message.bans[slot]) ? message.bans[slot] : -1));
+        }
         toPads(phase);
       } else if (message.t === 'pong' && pads[message.slot] && Number.isFinite(message.n)) {
         pads[message.slot].send({ t: 'pong', n: message.n });
@@ -254,6 +260,8 @@ function createRelay(options = {}) {
     peer.onMessage = (message) => {
       if (message.t === 's' && Number.isInteger(message.b)) {
         toHost({ t: 's', slot, b: message.b & BUTTON_MASK, n: Number.isInteger(message.n) ? message.n : 0 });
+      } else if (message.t === 'ban' && Number.isInteger(message.i) && message.i >= 0 && message.i < MAX_MOVES) {
+        toHost({ t: 'ban', slot, i: message.i });
       } else if (message.t === 'rtc' && isRtc(message)) toHost({ t: 'rtc', slot, d: message.d });
       else if (message.t === 'ping' && Number.isFinite(message.n)) toHost({ t: 'ping', slot, n: message.n });
     };

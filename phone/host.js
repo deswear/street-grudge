@@ -78,6 +78,21 @@
     });
   }
 
+  // The phone lists the moves by name, so one tap is the whole choice
+  function ban(slot, idx) {
+    const game = window.streetGrudgeGame;
+    const draft = game && game.draftSession;
+    const move = SG.Booth.BAN_POOL[idx];
+    if (!phones[slot] || !draft || draft.locked || !move) return;
+    SG.Booth.applyBan(draft, slot + 1, move.id);
+    // With one phone nobody else is choosing, so do not wait for the clock
+    const alone = Array.from(navigator.getGamepads()).filter(Boolean).length < 2;
+    if (draft.locked) game.launchBoothMatch();
+    else if (alone) game.lockBoothDraft();
+    else game.renderDraftModal();
+    syncScreen();
+  }
+
   function removePhone(slot) {
     if (direct[slot]) direct[slot].close();
     direct[slot] = null;
@@ -170,10 +185,16 @@
       wasOnline = online;
       renderCard();
     }
-    const stamp = `${phase}:${SG.currentLang}`;
+    const news = { t: 'phase', v: phase, lang: SG.currentLang };
+    if (phase === 'draft') {
+      const pool = SG.Booth.BAN_POOL;
+      news.moves = pool.map((move) => (SG.currentLang === 'tr' ? move.labelTr : move.labelEn));
+      news.bans = [1, 2].map((actor) => pool.findIndex((move) => move.id === game.draftSession.bansByActor[actor]));
+    }
+    const stamp = JSON.stringify(news);
     if (!online || stamp === sentPhase) return;
     sentPhase = stamp;
-    socket.send(JSON.stringify({ t: 'phase', v: phase, lang: SG.currentLang }));
+    socket.send(stamp);
     renderCard();
   }
 
@@ -183,6 +204,7 @@
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
       if (message.t === 's') receive(message.slot, message);
+      else if (message.t === 'ban') ban(message.slot, message.i);
       else if (message.t === 'rtc') answerDirect(message.slot, message.d);
       else if (message.t === 'ping') own.send(JSON.stringify({ t: 'pong', slot: message.slot, n: message.n }));
       else if (message.t === 'join') {
