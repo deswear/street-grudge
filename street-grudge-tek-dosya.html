@@ -19,7 +19,7 @@
   <meta name="twitter:image" content="https://deswear.github.io/street-grudge/assets/og.png" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lrk8mznlJ1fhNqS240DiarJ75Zb+ym9EqppsBVu/Cls='; style-src 'self' 'sha256-d6dpxj9CalN7jUTEN3RJeGWI42qhR0ZVCACTC9yroRY='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NNijEi/FDGf+qzV6I3YYcjXngigdQGRMqcD4qlMWSjM='; style-src 'self' 'sha256-XoiujZDBXPBopeDUxG56a+aZkHWQOYJfIY4AoBB4D/c='; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none';" />
   <title>STREET GRUDGE v3 — Arcade Street Brawler & Booth Duel</title>
   <style>
 /* =========================================================================
@@ -640,6 +640,11 @@ canvas#gameCanvas {
   scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
 }
 #startModal .modal-top-bar { margin-bottom: 6px; }
+.booth-settings { display: grid; gap: 5px; margin: 14px 0; text-align: left; }
+.booth-settings h2 { margin: 0 0 4px; font-size: 13px; }
+.booth-settings label { font-size: 13px; }
+.booth-settings input { width: 100%; padding: 6px; color: #f8fafc; background: #0f172a; border: 1px solid #64748b; }
+.booth-settings button { justify-self: start; padding: 6px 10px; cursor: pointer; }
 #startModal .title-logo { font-size: 42px; }
 #startModal .mode-hero-row { margin-top: 8px; }
 #startModal .mode-hero-row .mode-booth { padding: 8px 12px; font-size: 13px; }
@@ -2071,6 +2076,15 @@ body.booth-active .draft-name { font-size: 15px; }
         <div id="boothLeaderboardRows" class="booth-lb-rows font-pixel"></div>
       </section>
 
+      <section class="booth-settings" aria-labelledby="boothSettingsTitle">
+        <h2 id="boothSettingsTitle" class="font-pixel">BOOTH SETTINGS</h2>
+        <label for="boothEventName" id="boothEventLabel">Event name</label>
+        <input id="boothEventName" type="text" maxlength="28" autocomplete="off" />
+        <label for="boothPrizeLine" id="boothPrizeLabel">Prize line</label>
+        <input id="boothPrizeLine" type="text" maxlength="40" autocomplete="off" placeholder="Top streak at 17:00 wins" />
+        <button id="btnResetBoothScores" type="button">Reset today's scores</button>
+      </section>
+
       <!-- PLAYABLE FIGHTER ROSTER PICKER -->
       <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÜŞÇÜNÜ SEÇ:</div>
       <div id="fighterPicker" class="fighter-grid"></div>
@@ -2453,6 +2467,7 @@ body.booth-active .draft-name { font-size: 15px; }
   const LEADERBOARD_KEY_PREFIX = 'street_grudge_booth_lb_';
   const LEADERBOARD_MAX_ENTRIES = 10;
   const LEADERBOARD_MAX_BYTES = 16384;
+  const BOOTH_SETTINGS_KEY = 'street_grudge_booth_settings_v1';
   const BAN_META_STORAGE_KEY = 'street_grudge_booth_ban_meta_v1';
   const BAN_META_MAX_COUNT = 1000000;
   const QR_VERSION = 6;
@@ -2623,6 +2638,24 @@ body.booth-active .draft-name { font-size: 15px; }
       .replace(/[^A-Z0-9]/g, '')
       .slice(0, 3);
     return cleaned.length > 0 ? cleaned : cleanFallback;
+  }
+
+  function sanitizeBoothSettings(raw) {
+    const settings = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const clean = (value, limit) => typeof value === 'string'
+      ? value.replace(/[\x00-\x1f\x7f-\x9f]/g, '').trim().slice(0, limit).trim()
+      : '';
+    return { eventName: clean(settings.eventName, 28), prizeLine: clean(settings.prizeLine, 40) };
+  }
+
+  function readBoothSettings(storage) {
+    if (!Security) return sanitizeBoothSettings(null);
+    const raw = Security.safeGetItem(storage, BOOTH_SETTINGS_KEY, null);
+    return sanitizeBoothSettings(Security.safeJsonParse(raw, null, 4096));
+  }
+
+  function writeBoothSettings(storage, settings) {
+    return !!Security && Security.safeSetItem(storage, BOOTH_SETTINGS_KEY, JSON.stringify(sanitizeBoothSettings(settings)));
   }
 
   function normalizeDateKey(dateKey) {
@@ -2842,6 +2875,10 @@ body.booth-active .draft-name { font-size: 15px; }
     } catch (_) {
       return false;
     }
+  }
+
+  function clearDailyLeaderboard(storage, dateKey) {
+    return !!Security && Security.safeRemoveItem(storage, leaderboardStorageKey(dateKey));
   }
 
   function shouldStartAttractMode(idleSec, isRunning, isModalOpen) {
@@ -3293,6 +3330,13 @@ body.booth-active .draft-name { font-size: 15px; }
     ctx.font = '900 22px "Courier New", monospace';
     ctx.fillText('STREET GRUDGE • BOOTH K.O.', 34, 42, 680);
 
+    const eventName = sanitizeBoothSettings({ eventName: card.eventName }).eventName;
+    if (eventName) {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 14px "Courier New", monospace';
+      ctx.fillText(eventName, 34, 61, 420);
+    }
+
     const initials = sanitizeInitials(card.winnerInitials, 'DRW');
     ctx.fillStyle = '#f8fafc';
     ctx.font = bigFont(ctx, 92);
@@ -3388,6 +3432,7 @@ body.booth-active .draft-name { font-size: 15px; }
     ATTRACT_IDLE_SEC,
     DRAFT_DEFAULT_DURATION_SEC,
     BAN_META_STORAGE_KEY,
+    BOOTH_SETTINGS_KEY,
     QR_MAX_BYTES,
     createSeededRandom,
     getBoothSpawnPositions,
@@ -3399,6 +3444,9 @@ body.booth-active .draft-name { font-size: 15px; }
     resolveDraft,
     isAbilityBanned,
     sanitizeInitials,
+    sanitizeBoothSettings,
+    readBoothSettings,
+    writeBoothSettings,
     normalizeDateKey,
     leaderboardStorageKey,
     stepPlayableFighter,
@@ -3407,6 +3455,7 @@ body.booth-active .draft-name { font-size: 15px; }
     recordBoothMatch,
     readDailyLeaderboard,
     writeDailyLeaderboard,
+    clearDailyLeaderboard,
     shouldStartAttractMode,
     createMatchTelemetry,
     recordTelemetryEvent,
@@ -4134,6 +4183,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       draftReady: 'READY',
       attractBanner: 'DEMO · PRESS ANY BUTTON TO PLAY',
       boothLeaderboardTitle: "TODAY'S BOOTH LEADERBOARD",
+      boothSettingsTitle: 'BOOTH SETTINGS',
+      boothEventLabel: 'Event name',
+      boothPrizeLabel: 'Prize line',
+      boothPrizePlaceholder: 'Top streak at 17:00 wins',
+      boothResetScores: "Reset today's scores",
+      boothConfirmReset: 'Press again to reset',
       boothKingLabel: 'WINNER STAYS',
       boothSaveBtn: 'SAVE TO BOARD',
       roundLabel: 'ROUND',
@@ -4313,6 +4368,12 @@ window.StreetGrudge = window.StreetGrudge || {};
       draftReady: 'HAZIR',
       attractBanner: 'DEMO · OYNAMAK İÇİN BİR TUŞA BAS',
       boothLeaderboardTitle: 'GÜNÜN STANT LİDERLERİ',
+      boothSettingsTitle: 'STANT AYARLARI',
+      boothEventLabel: 'Etkinlik adı',
+      boothPrizeLabel: 'Ödül satırı',
+      boothPrizePlaceholder: '17:00 en uzun seri kazanır',
+      boothResetScores: 'Bugünün skorlarını sıfırla',
+      boothConfirmReset: 'Sıfırlamak için tekrar bas',
       boothKingLabel: 'KAZANAN KALIR',
       boothSaveBtn: 'SKORU KAYDET',
       roundLabel: 'TUR',
@@ -7232,18 +7293,19 @@ window.StreetGrudge = window.StreetGrudge || {};
     text(ctx, tr ? 'ÖN SIRAYA TEK BİLET KALDI' : 'ONE FRONT-ROW PASS LEFT', SCREEN.w / 2, 226, 19, '#7dd3fc', 'center', 560);
   }
 
-  function screenTitle(ctx, t) {
+  function screenTitle(ctx, t, eventName) {
     ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
     for (let x = -200 + ((t * 22) % 100); x < SCREEN.w + 100; x += 100) {
       ctx.beginPath();
       ctx.moveTo(x, SCREEN.h); ctx.lineTo(x + 120, 0); ctx.lineTo(x + 158, 0); ctx.lineTo(x + 38, SCREEN.h);
       ctx.closePath(); ctx.fill();
     }
-    text(ctx, 'STREET', SCREEN.w / 2, 112, 104, '#ffffff', 'center', 590);
-    text(ctx, 'GRUDGE', SCREEN.w / 2, 216, 104, '#38bdf8', 'center', 590);
+    if (eventName) text(ctx, eventName, SCREEN.w / 2, 29, 22, '#fde047', 'center', 590, FONT_MONO);
+    text(ctx, 'STREET', SCREEN.w / 2, eventName ? 120 : 112, eventName ? 84 : 104, '#ffffff', 'center', 590);
+    text(ctx, 'GRUDGE', SCREEN.w / 2, eventName ? 214 : 216, eventName ? 84 : 104, '#38bdf8', 'center', 590);
   }
 
-  function screenLeaders(ctx, t, leaders, tr) {
+  function screenLeaders(ctx, t, leaders, tr, prizeLine) {
     screenHeader(ctx, t, tr ? 'BUGÜNÜN EN İYİLERİ' : 'BEST TODAY', tr ? 'SERİ' : 'STREAK');
     leaders.slice(0, 4).forEach((entry, i) => {
       const y = 70 + i * 34;
@@ -7254,7 +7316,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       text(ctx, `x${entry.streak}`, SCREEN.w - 40, y, 28, color, 'right', 100);
     });
     const top = leaders[0];
-    text(ctx, tr ? `${top.initials} x${top.streak} SERİSİNİ GEÇ` : `BEAT ${top.initials} x${top.streak}`, SCREEN.w / 2, 226, 34, '#ffffff', 'center', 560);
+    text(ctx, tr ? `${top.initials} x${top.streak} SERİSİNİ GEÇ` : `BEAT ${top.initials} x${top.streak}`, SCREEN.w / 2, prizeLine ? 206 : 226, prizeLine ? 27 : 34, '#ffffff', 'center', 560);
+    if (prizeLine) text(ctx, prizeLine, SCREEN.w / 2, 233, 18, '#fde047', 'center', 590, FONT_MONO);
   }
 
   function screenStory(ctx, t, state, tr) {
@@ -7320,8 +7383,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     if (state.view === 'ko') screenKo(ctx, t, state, tr);
     else if (state.view === 'story' && state.story) screenStory(ctx, t, state, tr);
     else if (state.view === 'fight') screenFight(ctx, t, state, tr);
-    else if (state.view === 'title') screenTitle(ctx, t);
-    else if (state.view === 'leaders' && state.leaders && state.leaders.length) screenLeaders(ctx, t, state.leaders, tr);
+    else if (state.view === 'title') screenTitle(ctx, t, state.eventName);
+    else if (state.view === 'leaders' && state.leaders && state.leaders.length) screenLeaders(ctx, t, state.leaders, tr, state.prizeLine);
     else if (state.view !== 'blank') screenBracket(ctx, t, tr);
     ctx.fillStyle = 'rgba(4, 10, 26, 0.16)';
     for (let y = 0; y < SCREEN.h; y += 4) ctx.fillRect(0, y, SCREEN.w, 1.3);
@@ -10431,6 +10494,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // Booth kiosk state (Pick/Ban, Attract Demo, Daily Leaderboard, Telemetry)
       this.boothState = SG.Booth ? SG.Booth.createBoothState() : null;
+      this.boothSettings = SG.Booth ? SG.Booth.readBoothSettings(SEC.getSafeStorage()) : { eventName: '', prizeLine: '' };
+      this.boothResetDeadline = 0;
       this.draftSession = null;
       this.activeDraft = null;
       this.matchTelemetry = null;
@@ -10711,6 +10776,25 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (btnSaveBoothScore) btnSaveBoothScore.addEventListener('click', () => this.saveBoothScore());
       const btnDownloadBoothCard = document.getElementById('btnDownloadBoothCard');
       if (btnDownloadBoothCard) btnDownloadBoothCard.addEventListener('click', () => this.downloadBoothVictoryCard());
+      const eventInput = document.getElementById('boothEventName');
+      const prizeInput = document.getElementById('boothPrizeLine');
+      if (eventInput && prizeInput && SG.Booth) {
+        eventInput.value = this.boothSettings.eventName;
+        prizeInput.value = this.boothSettings.prizeLine;
+        [eventInput, prizeInput].forEach((input) => {
+          input.addEventListener('keydown', (e) => { this.idleSec = 0; e.stopPropagation(); });
+          input.addEventListener('keyup', (e) => e.stopPropagation());
+          input.addEventListener('input', () => {
+            this.boothSettings = SG.Booth.sanitizeBoothSettings({ eventName: eventInput.value, prizeLine: prizeInput.value });
+            SG.Booth.writeBoothSettings(SEC.getSafeStorage(), this.boothSettings);
+          });
+          input.addEventListener('blur', () => {
+            input.value = input === eventInput ? this.boothSettings.eventName : this.boothSettings.prizeLine;
+          });
+        });
+      }
+      const resetScores = document.getElementById('btnResetBoothScores');
+      if (resetScores) resetScores.addEventListener('click', () => this.resetTodayBoothScores());
       const initialsInput = document.getElementById('boothInitialsInput');
       if (initialsInput) {
         initialsInput.addEventListener('input', () => this.renderBoothVictoryPreview(this.lastOutcome));
@@ -10963,7 +11047,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const views = leaders.length ? ['title', 'leaders', 'bracket'] : ['title', 'bracket'];
       if (!this.heroShownAt) this.heroShownAt = timeSec;
       const step = Math.floor((timeSec - this.heroShownAt) / 5) % views.length;
-      return { view: views[step], leaders };
+      return { view: views[step], leaders, ...this.boothSettings };
     }
 
     syncStartModeCopy() {
@@ -11127,6 +11211,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (attractBanner) attractBanner.textContent = t('attractBanner');
       const lbTitle = document.getElementById('boothLeaderboardTitle');
       if (lbTitle) lbTitle.textContent = t('boothLeaderboardTitle');
+      [['boothSettingsTitle', 'boothSettingsTitle'], ['boothEventLabel', 'boothEventLabel'], ['boothPrizeLabel', 'boothPrizeLabel']].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+      const prizeInput = document.getElementById('boothPrizeLine');
+      if (prizeInput) prizeInput.placeholder = t('boothPrizePlaceholder');
+      this.syncBoothResetButton();
       const saveBtn = document.getElementById('btnSaveBoothScore');
       if (saveBtn) saveBtn.textContent = t('boothSaveBtn');
       [['heroPress', 'heroPress'], ['btnHeroOptions', 'heroOptions'], ['btnHeroLang', 'languageToggle']].forEach(([id, key]) => {
@@ -12105,7 +12196,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
         if (!this.running && !this.gameOver && !this.inAttractMode && SG.Booth) {
           this.idleSec += dt;
-          if (SG.Booth.shouldStartAttractMode(this.idleSec, this.running, Boolean(this.draftSession))) {
+          const editingSettings = document.activeElement && ['boothEventName', 'boothPrizeLine'].includes(document.activeElement.id);
+          if (SG.Booth.shouldStartAttractMode(this.idleSec, this.running, Boolean(this.draftSession) || editingSettings)) {
             this.startAttractDemo();
           }
         }
@@ -12951,6 +13043,30 @@ window.StreetGrudge = window.StreetGrudge || {};
       return loaded;
     }
 
+    syncBoothResetButton() {
+      const button = document.getElementById('btnResetBoothScores');
+      if (button) button.textContent = t(Date.now() < this.boothResetDeadline ? 'boothConfirmReset' : 'boothResetScores');
+    }
+
+    resetTodayBoothScores() {
+      if (!SG.Booth || !this.boothState) return;
+      if (Date.now() >= this.boothResetDeadline) {
+        this.boothResetDeadline = Date.now() + 4000;
+        this.syncBoothResetButton();
+        clearTimeout(this.boothResetTimer);
+        this.boothResetTimer = setTimeout(() => this.syncBoothResetButton(), 4000);
+        return;
+      }
+      this.boothResetDeadline = 0;
+      clearTimeout(this.boothResetTimer);
+      const day = SG.Booth.normalizeDateKey();
+      if (SG.Booth.clearDailyLeaderboard(SEC.getSafeStorage(), day)) {
+        this.boothState.dailyLeaderboards[day] = [];
+        this.renderBoothLeaderboard();
+      }
+      this.syncBoothResetButton();
+    }
+
     renderLeaderboardRows(container, entries) {
       if (!container) return;
       const frag = document.createDocumentFragment();
@@ -13305,6 +13421,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         bans: cardBans,
         summary,
         grudgeLine: this.grudgeReason || '',
+        eventName: this.boothSettings.eventName,
         approved: winnerNum > 0,
         replayUrl
       });

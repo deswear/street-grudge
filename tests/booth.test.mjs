@@ -91,6 +91,22 @@ test('sanitizeInitials strips XSS/special characters and clamps to 3 uppercase A
   assert.equal(Booth.sanitizeInitials('', 'P2'), 'P2');
 });
 
+test('booth settings have empty defaults and sanitize untrusted text on read and write', () => {
+  const storage = createMemoryStorage();
+  assert.deepEqual(Booth.readBoothSettings(storage), { eventName: '', prizeLine: '' });
+  assert.deepEqual(Booth.sanitizeBoothSettings({ eventName: `  <b>Hi</b>\u0000\u0085  `, prizeLine: 'x'.repeat(50) }), {
+    eventName: '<b>Hi</b>', prizeLine: 'x'.repeat(40)
+  });
+  assert.equal(Booth.writeBoothSettings(storage, { eventName: ` ${'a'.repeat(40)} `, prizeLine: '  Prize\nline  ' }), true);
+  assert.deepEqual(Booth.readBoothSettings(storage), { eventName: 'a'.repeat(28), prizeLine: 'Prizeline' });
+  storage.setItem(Booth.BOOTH_SETTINGS_KEY, '{broken');
+  assert.deepEqual(Booth.readBoothSettings(storage), { eventName: '', prizeLine: '' });
+  storage.setItem(Booth.BOOTH_SETTINGS_KEY, JSON.stringify({ eventName: 123, prizeLine: '<img>' }));
+  assert.deepEqual(Booth.readBoothSettings(storage), { eventName: '', prizeLine: '<img>' });
+  assert.deepEqual(Booth.readBoothSettings({ getItem() { throw new Error('blocked'); } }), { eventName: '', prizeLine: '' });
+  assert.equal(Booth.writeBoothSettings(null, {}), false);
+});
+
 test('Ban Meta persists safe per-ability win rates through Security storage', () => {
   const storage = createMemoryStorage();
   const empty = Booth.readBanMeta(storage);
@@ -171,6 +187,20 @@ test('Victory Card draws winner, streak, score, Ban Meta and QR onto a local can
   assert.ok(texts.some((text) => text.includes('NO DASH') && text.includes('67%')));
   assert.ok(texts.some((text) => text.includes('K.O. with NO DASH')));
   assert.ok(texts.some((text) => text.includes('SCAN')));
+});
+
+test('Victory Card draws sanitized event text only when supplied and keeps it out of the replay URL', () => {
+  const texts = [];
+  const ctx = { fillRect() {}, strokeRect() {}, fillText(text) { texts.push(String(text)); }, measureText(text) { return { width: String(text).length * 9 }; } };
+  const canvas = { getContext() { return ctx; } };
+  const replayUrl = Booth.createBoothReplayUrl('test-seed', 'https://example.test/');
+  Booth.renderBoothVictoryCard(canvas, { eventName: '', replayUrl });
+  const withoutEvent = texts.slice();
+  texts.length = 0;
+  const result = Booth.renderBoothVictoryCard(canvas, { eventName: '  <b>Event</b>\u0000  ', replayUrl });
+  assert.deepEqual(texts.filter((text) => !withoutEvent.includes(text)), ['<b>Event</b>']);
+  assert.equal(result.replayUrl, replayUrl);
+  assert.ok(!result.replayUrl.includes('Event'));
 });
 
 test('Victory summary chooses deterministic KO and time-up lines', () => {
@@ -360,6 +390,23 @@ test('Daily leaderboard storage rejects corrupt, oversized, prototype-polluted, 
   assert.deepEqual(Booth.readDailyLeaderboard(throwing, day), []);
   assert.equal(Booth.writeDailyLeaderboard(throwing, day, []), false);
   assert.deepEqual(Booth.readDailyLeaderboard(null, day), []);
+});
+
+test('clearing a daily leaderboard leaves other dates, settings, and other data intact', () => {
+  const storage = createMemoryStorage();
+  const today = '2026-12-28';
+  const yesterday = '2026-12-27';
+  const entries = [{ initials: 'ABC', streak: 2, score: 100, fastestKoSec: 20 }];
+  Booth.writeDailyLeaderboard(storage, today, entries);
+  Booth.writeDailyLeaderboard(storage, yesterday, entries);
+  Booth.writeBoothSettings(storage, { eventName: 'Local event', prizeLine: 'A prize' });
+  storage.setItem('unrelated', 'keep');
+  assert.equal(Booth.clearDailyLeaderboard(storage, today), true);
+  assert.deepEqual(Booth.readDailyLeaderboard(storage, today), []);
+  assert.equal(Booth.readDailyLeaderboard(storage, yesterday).length, 1);
+  assert.deepEqual(Booth.readBoothSettings(storage), { eventName: 'Local event', prizeLine: 'A prize' });
+  assert.equal(storage.getItem('unrelated'), 'keep');
+  assert.equal(Booth.clearDailyLeaderboard(null, today), false);
 });
 
 test('shouldStartAttractMode enforces 15s idle threshold and pauses during matches or modals', () => {

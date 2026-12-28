@@ -103,6 +103,8 @@ window.StreetGrudge = window.StreetGrudge || {};
 
       // Booth kiosk state (Pick/Ban, Attract Demo, Daily Leaderboard, Telemetry)
       this.boothState = SG.Booth ? SG.Booth.createBoothState() : null;
+      this.boothSettings = SG.Booth ? SG.Booth.readBoothSettings(SEC.getSafeStorage()) : { eventName: '', prizeLine: '' };
+      this.boothResetDeadline = 0;
       this.draftSession = null;
       this.activeDraft = null;
       this.matchTelemetry = null;
@@ -383,6 +385,25 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (btnSaveBoothScore) btnSaveBoothScore.addEventListener('click', () => this.saveBoothScore());
       const btnDownloadBoothCard = document.getElementById('btnDownloadBoothCard');
       if (btnDownloadBoothCard) btnDownloadBoothCard.addEventListener('click', () => this.downloadBoothVictoryCard());
+      const eventInput = document.getElementById('boothEventName');
+      const prizeInput = document.getElementById('boothPrizeLine');
+      if (eventInput && prizeInput && SG.Booth) {
+        eventInput.value = this.boothSettings.eventName;
+        prizeInput.value = this.boothSettings.prizeLine;
+        [eventInput, prizeInput].forEach((input) => {
+          input.addEventListener('keydown', (e) => { this.idleSec = 0; e.stopPropagation(); });
+          input.addEventListener('keyup', (e) => e.stopPropagation());
+          input.addEventListener('input', () => {
+            this.boothSettings = SG.Booth.sanitizeBoothSettings({ eventName: eventInput.value, prizeLine: prizeInput.value });
+            SG.Booth.writeBoothSettings(SEC.getSafeStorage(), this.boothSettings);
+          });
+          input.addEventListener('blur', () => {
+            input.value = input === eventInput ? this.boothSettings.eventName : this.boothSettings.prizeLine;
+          });
+        });
+      }
+      const resetScores = document.getElementById('btnResetBoothScores');
+      if (resetScores) resetScores.addEventListener('click', () => this.resetTodayBoothScores());
       const initialsInput = document.getElementById('boothInitialsInput');
       if (initialsInput) {
         initialsInput.addEventListener('input', () => this.renderBoothVictoryPreview(this.lastOutcome));
@@ -635,7 +656,7 @@ window.StreetGrudge = window.StreetGrudge || {};
       const views = leaders.length ? ['title', 'leaders', 'bracket'] : ['title', 'bracket'];
       if (!this.heroShownAt) this.heroShownAt = timeSec;
       const step = Math.floor((timeSec - this.heroShownAt) / 5) % views.length;
-      return { view: views[step], leaders };
+      return { view: views[step], leaders, ...this.boothSettings };
     }
 
     syncStartModeCopy() {
@@ -799,6 +820,13 @@ window.StreetGrudge = window.StreetGrudge || {};
       if (attractBanner) attractBanner.textContent = t('attractBanner');
       const lbTitle = document.getElementById('boothLeaderboardTitle');
       if (lbTitle) lbTitle.textContent = t('boothLeaderboardTitle');
+      [['boothSettingsTitle', 'boothSettingsTitle'], ['boothEventLabel', 'boothEventLabel'], ['boothPrizeLabel', 'boothPrizeLabel']].forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+      const prizeInput = document.getElementById('boothPrizeLine');
+      if (prizeInput) prizeInput.placeholder = t('boothPrizePlaceholder');
+      this.syncBoothResetButton();
       const saveBtn = document.getElementById('btnSaveBoothScore');
       if (saveBtn) saveBtn.textContent = t('boothSaveBtn');
       [['heroPress', 'heroPress'], ['btnHeroOptions', 'heroOptions'], ['btnHeroLang', 'languageToggle']].forEach(([id, key]) => {
@@ -1777,7 +1805,8 @@ window.StreetGrudge = window.StreetGrudge || {};
         }
         if (!this.running && !this.gameOver && !this.inAttractMode && SG.Booth) {
           this.idleSec += dt;
-          if (SG.Booth.shouldStartAttractMode(this.idleSec, this.running, Boolean(this.draftSession))) {
+          const editingSettings = document.activeElement && ['boothEventName', 'boothPrizeLine'].includes(document.activeElement.id);
+          if (SG.Booth.shouldStartAttractMode(this.idleSec, this.running, Boolean(this.draftSession) || editingSettings)) {
             this.startAttractDemo();
           }
         }
@@ -2623,6 +2652,30 @@ window.StreetGrudge = window.StreetGrudge || {};
       return loaded;
     }
 
+    syncBoothResetButton() {
+      const button = document.getElementById('btnResetBoothScores');
+      if (button) button.textContent = t(Date.now() < this.boothResetDeadline ? 'boothConfirmReset' : 'boothResetScores');
+    }
+
+    resetTodayBoothScores() {
+      if (!SG.Booth || !this.boothState) return;
+      if (Date.now() >= this.boothResetDeadline) {
+        this.boothResetDeadline = Date.now() + 4000;
+        this.syncBoothResetButton();
+        clearTimeout(this.boothResetTimer);
+        this.boothResetTimer = setTimeout(() => this.syncBoothResetButton(), 4000);
+        return;
+      }
+      this.boothResetDeadline = 0;
+      clearTimeout(this.boothResetTimer);
+      const day = SG.Booth.normalizeDateKey();
+      if (SG.Booth.clearDailyLeaderboard(SEC.getSafeStorage(), day)) {
+        this.boothState.dailyLeaderboards[day] = [];
+        this.renderBoothLeaderboard();
+      }
+      this.syncBoothResetButton();
+    }
+
     renderLeaderboardRows(container, entries) {
       if (!container) return;
       const frag = document.createDocumentFragment();
@@ -2977,6 +3030,7 @@ window.StreetGrudge = window.StreetGrudge || {};
         bans: cardBans,
         summary,
         grudgeLine: this.grudgeReason || '',
+        eventName: this.boothSettings.eventName,
         approved: winnerNum > 0,
         replayUrl
       });

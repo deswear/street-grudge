@@ -19,6 +19,7 @@
   const LEADERBOARD_KEY_PREFIX = 'street_grudge_booth_lb_';
   const LEADERBOARD_MAX_ENTRIES = 10;
   const LEADERBOARD_MAX_BYTES = 16384;
+  const BOOTH_SETTINGS_KEY = 'street_grudge_booth_settings_v1';
   const BAN_META_STORAGE_KEY = 'street_grudge_booth_ban_meta_v1';
   const BAN_META_MAX_COUNT = 1000000;
   const QR_VERSION = 6;
@@ -189,6 +190,24 @@
       .replace(/[^A-Z0-9]/g, '')
       .slice(0, 3);
     return cleaned.length > 0 ? cleaned : cleanFallback;
+  }
+
+  function sanitizeBoothSettings(raw) {
+    const settings = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const clean = (value, limit) => typeof value === 'string'
+      ? value.replace(/[\x00-\x1f\x7f-\x9f]/g, '').trim().slice(0, limit).trim()
+      : '';
+    return { eventName: clean(settings.eventName, 28), prizeLine: clean(settings.prizeLine, 40) };
+  }
+
+  function readBoothSettings(storage) {
+    if (!Security) return sanitizeBoothSettings(null);
+    const raw = Security.safeGetItem(storage, BOOTH_SETTINGS_KEY, null);
+    return sanitizeBoothSettings(Security.safeJsonParse(raw, null, 4096));
+  }
+
+  function writeBoothSettings(storage, settings) {
+    return !!Security && Security.safeSetItem(storage, BOOTH_SETTINGS_KEY, JSON.stringify(sanitizeBoothSettings(settings)));
   }
 
   function normalizeDateKey(dateKey) {
@@ -408,6 +427,10 @@
     } catch (_) {
       return false;
     }
+  }
+
+  function clearDailyLeaderboard(storage, dateKey) {
+    return !!Security && Security.safeRemoveItem(storage, leaderboardStorageKey(dateKey));
   }
 
   function shouldStartAttractMode(idleSec, isRunning, isModalOpen) {
@@ -859,6 +882,13 @@
     ctx.font = '900 22px "Courier New", monospace';
     ctx.fillText('STREET GRUDGE • BOOTH K.O.', 34, 42, 680);
 
+    const eventName = sanitizeBoothSettings({ eventName: card.eventName }).eventName;
+    if (eventName) {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 14px "Courier New", monospace';
+      ctx.fillText(eventName, 34, 61, 420);
+    }
+
     const initials = sanitizeInitials(card.winnerInitials, 'DRW');
     ctx.fillStyle = '#f8fafc';
     ctx.font = bigFont(ctx, 92);
@@ -954,6 +984,7 @@
     ATTRACT_IDLE_SEC,
     DRAFT_DEFAULT_DURATION_SEC,
     BAN_META_STORAGE_KEY,
+    BOOTH_SETTINGS_KEY,
     QR_MAX_BYTES,
     createSeededRandom,
     getBoothSpawnPositions,
@@ -965,6 +996,9 @@
     resolveDraft,
     isAbilityBanned,
     sanitizeInitials,
+    sanitizeBoothSettings,
+    readBoothSettings,
+    writeBoothSettings,
     normalizeDateKey,
     leaderboardStorageKey,
     stepPlayableFighter,
@@ -973,6 +1007,7 @@
     recordBoothMatch,
     readDailyLeaderboard,
     writeDailyLeaderboard,
+    clearDailyLeaderboard,
     shouldStartAttractMode,
     createMatchTelemetry,
     recordTelemetryEvent,

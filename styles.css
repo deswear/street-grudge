@@ -616,6 +616,11 @@ canvas#gameCanvas {
   scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
 }
 #startModal .modal-top-bar { margin-bottom: 6px; }
+.booth-settings { display: grid; gap: 5px; margin: 14px 0; text-align: left; }
+.booth-settings h2 { margin: 0 0 4px; font-size: 13px; }
+.booth-settings label { font-size: 13px; }
+.booth-settings input { width: 100%; padding: 6px; color: #f8fafc; background: #0f172a; border: 1px solid #64748b; }
+.booth-settings button { justify-self: start; padding: 6px 10px; cursor: pointer; }
 #startModal .title-logo { font-size: 42px; }
 #startModal .mode-hero-row { margin-top: 8px; }
 #startModal .mode-hero-row .mode-booth { padding: 8px 12px; font-size: 13px; }

@@ -227,6 +227,15 @@
         <div id="boothLeaderboardRows" class="booth-lb-rows font-pixel"></div>
       </section>
 
+      <section class="booth-settings" aria-labelledby="boothSettingsTitle">
+        <h2 id="boothSettingsTitle" class="font-pixel">BOOTH SETTINGS</h2>
+        <label for="boothEventName" id="boothEventLabel">Event name</label>
+        <input id="boothEventName" type="text" maxlength="28" autocomplete="off" />
+        <label for="boothPrizeLine" id="boothPrizeLabel">Prize line</label>
+        <input id="boothPrizeLine" type="text" maxlength="40" autocomplete="off" placeholder="Top streak at 17:00 wins" />
+        <button id="btnResetBoothScores" type="button">Reset today's scores</button>
+      </section>
+
       <!-- PLAYABLE FIGHTER ROSTER PICKER -->
       <div id="pickFighterLabel" class="font-pixel pick-label">DÖVÜŞÇÜNÜ SEÇ:</div>
       <div id="fighterPicker" class="fighter-grid"></div>
