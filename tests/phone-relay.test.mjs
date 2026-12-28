@@ -8,6 +8,20 @@ const require = createRequire(import.meta.url);
 const { startTunnel, findTunnelUrl, download } = require('../phone/tunnel.js');
 const { createRelay, listen, lanAddresses, resolvePublicFile } = require('../phone/relay.js');
 
+// The plain HTTP answer to a WebSocket request: 101 when it is let in, 403 when it is refused
+function handshakeStatus(port, route, origin) {
+  return new Promise((resolve, reject) => {
+    const headers = {
+      origin, connection: 'Upgrade', upgrade: 'websocket',
+      'sec-websocket-version': '13', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ=='
+    };
+    const req = http.get({ host: '127.0.0.1', port, path: route, headers });
+    req.on('response', (res) => { res.resume(); resolve(res.statusCode); });
+    req.on('upgrade', (res, socket) => { socket.destroy(); resolve(res.statusCode); });
+    req.on('error', reject);
+  });
+}
+
 async function start(t) {
   const relay = createRelay({ key: 'testkey', addresses: ['127.0.0.1'] });
   const port = await listen(relay.server, 20000 + Math.floor(Math.random() * 20000));
@@ -25,8 +39,13 @@ async function start(t) {
       }
     };
     socket.addEventListener('message', (event) => { inbox.push(JSON.parse(event.data)); settle(); });
-    const closed = new Promise((resolve) => socket.addEventListener('close', (event) => resolve(event.code)));
-    socket.addEventListener('error', () => {});
+    let opened = false;
+    socket.addEventListener('open', () => { opened = true; });
+    const closed = new Promise((resolve) => {
+      socket.addEventListener('close', (event) => resolve(event.code));
+      // Some Node versions report a refused connection only as an error, without a close event
+      socket.addEventListener('error', () => { if (!opened) resolve(1006); });
+    });
     return {
       closed,
       close: () => socket.close(),
@@ -55,12 +74,14 @@ test('button states reach the game with the right player number, and leaving is 
   assert.equal((await replacement.next('slot')).slot, 0);
 });
 
-test('a third phone, a wrong key and a foreign page are turned away', async (t) => {
-  const { open } = await start(t);
+test('a third phone, a wrong key and a foreign page are turned away', { timeout: 10000 }, async (t) => {
+  const { port, open } = await start(t);
   const pads = [open('/ws/pad?k=testkey'), open('/ws/pad?k=testkey')];
   await Promise.all(pads.map((pad) => pad.next('slot')));
   assert.equal(await open('/ws/pad?k=testkey').closed, 4001);
   assert.equal(await open('/ws/pad?k=wrong').closed, 4003);
+  assert.equal(await handshakeStatus(port, '/ws/host', `http://127.0.0.1:${port}`), 101);
+  assert.equal(await handshakeStatus(port, '/ws/host', 'https://example.com'), 403);
   assert.equal(await open('/ws/host', 'https://example.com').closed, 1006);
 });
 

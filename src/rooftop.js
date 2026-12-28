@@ -562,18 +562,19 @@ window.StreetGrudge = window.StreetGrudge || {};
     text(ctx, tr ? 'ÖN SIRAYA TEK BİLET KALDI' : 'ONE FRONT-ROW PASS LEFT', SCREEN.w / 2, 226, 19, '#7dd3fc', 'center', 560);
   }
 
-  function screenTitle(ctx, t) {
+  function screenTitle(ctx, t, eventName) {
     ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
     for (let x = -200 + ((t * 22) % 100); x < SCREEN.w + 100; x += 100) {
       ctx.beginPath();
       ctx.moveTo(x, SCREEN.h); ctx.lineTo(x + 120, 0); ctx.lineTo(x + 158, 0); ctx.lineTo(x + 38, SCREEN.h);
       ctx.closePath(); ctx.fill();
     }
-    text(ctx, 'STREET', SCREEN.w / 2, 112, 104, '#ffffff', 'center', 590);
-    text(ctx, 'GRUDGE', SCREEN.w / 2, 216, 104, '#38bdf8', 'center', 590);
+    if (eventName) text(ctx, eventName, SCREEN.w / 2, 29, 22, '#fde047', 'center', 590, FONT_MONO);
+    text(ctx, 'STREET', SCREEN.w / 2, eventName ? 120 : 112, eventName ? 84 : 104, '#ffffff', 'center', 590);
+    text(ctx, 'GRUDGE', SCREEN.w / 2, eventName ? 214 : 216, eventName ? 84 : 104, '#38bdf8', 'center', 590);
   }
 
-  function screenLeaders(ctx, t, leaders, tr) {
+  function screenLeaders(ctx, t, leaders, tr, prizeLine) {
     screenHeader(ctx, t, tr ? 'BUGÜNÜN EN İYİLERİ' : 'BEST TODAY', tr ? 'SERİ' : 'STREAK');
     leaders.slice(0, 4).forEach((entry, i) => {
       const y = 70 + i * 34;
@@ -584,7 +585,8 @@ window.StreetGrudge = window.StreetGrudge || {};
       text(ctx, `x${entry.streak}`, SCREEN.w - 40, y, 28, color, 'right', 100);
     });
     const top = leaders[0];
-    text(ctx, tr ? `${top.initials} x${top.streak} SERİSİNİ GEÇ` : `BEAT ${top.initials} x${top.streak}`, SCREEN.w / 2, 226, 34, '#ffffff', 'center', 560);
+    text(ctx, tr ? `${top.initials} x${top.streak} SERİSİNİ GEÇ` : `BEAT ${top.initials} x${top.streak}`, SCREEN.w / 2, prizeLine ? 206 : 226, prizeLine ? 27 : 34, '#ffffff', 'center', 560);
+    if (prizeLine) text(ctx, prizeLine, SCREEN.w / 2, 233, 18, '#fde047', 'center', 590, FONT_MONO);
   }
 
   function screenStory(ctx, t, state, tr) {
@@ -650,8 +652,8 @@ window.StreetGrudge = window.StreetGrudge || {};
     if (state.view === 'ko') screenKo(ctx, t, state, tr);
     else if (state.view === 'story' && state.story) screenStory(ctx, t, state, tr);
     else if (state.view === 'fight') screenFight(ctx, t, state, tr);
-    else if (state.view === 'title') screenTitle(ctx, t);
-    else if (state.view === 'leaders' && state.leaders && state.leaders.length) screenLeaders(ctx, t, state.leaders, tr);
+    else if (state.view === 'title') screenTitle(ctx, t, state.eventName);
+    else if (state.view === 'leaders' && state.leaders && state.leaders.length) screenLeaders(ctx, t, state.leaders, tr, state.prizeLine);
     else if (state.view !== 'blank') screenBracket(ctx, t, tr);
     ctx.fillStyle = 'rgba(4, 10, 26, 0.16)';
     for (let y = 0; y < SCREEN.h; y += 4) ctx.fillRect(0, y, SCREEN.w, 1.3);
