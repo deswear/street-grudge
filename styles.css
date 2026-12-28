@@ -616,11 +616,35 @@ canvas#gameCanvas {
   scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
 }
 #startModal .modal-top-bar { margin-bottom: 6px; }
-.booth-settings { display: grid; gap: 5px; margin: 14px 0; text-align: left; }
-.booth-settings h2 { margin: 0 0 4px; font-size: 13px; }
-.booth-settings label { font-size: 13px; }
-.booth-settings input { width: 100%; padding: 6px; color: #f8fafc; background: #0f172a; border: 1px solid #64748b; }
-.booth-settings button { justify-self: start; padding: 6px 10px; cursor: pointer; }
+.booth-settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto auto;
+  gap: 4px 10px;
+  margin: 10px 0;
+  text-align: left;
+}
+.booth-settings h2 { grid-column: 1 / -1; grid-row: 1; margin: 0; font-size: 13px; }
+.booth-settings label { grid-row: 2; font-size: 13px; }
+.booth-settings input,
+.booth-settings button {
+  grid-row: 3;
+  padding: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: #f8fafc;
+  background: #0f172a;
+  border: 1px solid #64748b;
+}
+.booth-settings input { width: 100%; min-width: 0; }
+.booth-settings button { grid-column: 3; padding: 6px 10px; background: #1e293b; cursor: pointer; }
+.booth-settings button:hover { border-color: #38bdf8; }
+@media (max-width: 760px) {
+  .booth-settings { display: block; }
+  .booth-settings label { display: block; margin-top: 6px; }
+  .booth-settings button { margin-top: 8px; }
+}
 #startModal .title-logo { font-size: 42px; }
 #startModal .mode-hero-row { margin-top: 8px; }
 #startModal .mode-hero-row .mode-booth { padding: 8px 12px; font-size: 13px; }
@@ -798,10 +822,12 @@ canvas#gameCanvas {
   border-color: rgba(56, 189, 248, 0.6);
 }
 #startModal .cta-row {
-  position: static;
-  margin: 12px 0 0;
-  padding: 10px 0 0;
-  background: transparent;
+  /* Stays in view when the options are taller than the screen */
+  position: sticky;
+  bottom: -10px;
+  margin: 12px 0 -10px;
+  padding: 10px 0;
+  background: #0b1220;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 #pauseModal .secondary-cta {
