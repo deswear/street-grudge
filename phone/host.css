@@ -28,3 +28,14 @@ body.phone-joined .hero-fighter-hint { display: none; }
 /* The phone lists the moves itself, so the big screen needs no cursor and no pad hint */
 body.phone-joined #draftStatus { display: none; }
 body.phone-joined .draft-cursor { outline: none; box-shadow: none; }
+.phone-ask {
+  width: 100%;
+  padding: 10px 8px;
+  border: 2px solid #38bdf8;
+  background: rgba(11, 18, 32, 0.85);
+  color: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.phone-ask:hover { background: #38bdf8; color: #0b1220; }
+.phone-ask[hidden], .phone-card > div[hidden] { display: none; }

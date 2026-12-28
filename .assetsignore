@@ -1,0 +1,14 @@
+# Cloudflare serves only the game's own files (phone/wrangler.jsonc)
+/*
+!/index.html
+!/styles.css
+!/favicon.ico
+!/src
+!/assets
+!/phone
+/phone/*
+!/phone/pad.html
+!/phone/pad.css
+!/phone/pad.js
+!/phone/host.css
+!/phone/host.js

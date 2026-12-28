@@ -24,6 +24,9 @@ const styleBody = `\n${css}\n`;
 const scriptBody = `\n${scriptPaths.map((file) => `/* === ${file} === */\n${read(file).trim()}`).join('\n\n')}\n`;
 const hash = (body) => `'sha256-${crypto.createHash('sha256').update(body, 'utf8').digest('base64')}'`;
 let bundled = index.replace(/<link rel="stylesheet" href="styles\.css\?v=[^"]+"\s*\/>/, `<style>${styleBody}</style>`);
+// Phones need a web address, so the portable file leaves them out
+bundled = bundled.replace(/[ \t]*<(?:!-- Optional: phones[^>]*|meta name="phone-server"[^>]*|link [^>]*href="phone\/[^>]*|script [^>]*src="phone\/[^>]*><\/script)>\n/g, '')
+  .replace(/ (?:wss|https):\/\/street-grudge-phones[^ ;]*/g, '');
 let scriptsInserted = false;
 bundled = bundled.replace(/[ \t]*<script defer src="src\/[^"?]+\.js(?:\?[^"]*)?"><\/script>\r?\n?/g, () => {
   if (scriptsInserted) return '';
