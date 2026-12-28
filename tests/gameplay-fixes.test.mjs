@@ -10,7 +10,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8');
 
-function loadEngineSandbox(includeGame = false) {
+function loadEngineSandbox(includeGame = false, globals = {}) {
   const sandbox = {
     window: {},
     performance: { now: () => 1000 },
@@ -22,6 +22,7 @@ function loadEngineSandbox(includeGame = false) {
     String,
     Boolean,
   };
+  Object.assign(sandbox, globals);
   sandbox.window = sandbox;
   for (const rel of ['security.js', 'config.js', 'audio.js', 'world.js', 'fighters.js', 'sidefighter.js']) {
     vm.runInNewContext(read('src', rel), sandbox, { filename: rel });
@@ -31,6 +32,80 @@ function loadEngineSandbox(includeGame = false) {
   }
   return sandbox.StreetGrudge;
 }
+
+test('booth score reset requires a second press within four seconds', () => {
+  let now = Date.UTC(2026, 11, 28, 12);
+  const timers = new Map();
+  let nextTimerId = 1;
+  class TestDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
+  const data = new Map();
+  const storage = {
+    getItem(key) { return data.has(key) ? data.get(key) : null; },
+    setItem(key, value) { data.set(key, String(value)); },
+    removeItem(key) { data.delete(key); }
+  };
+  const button = { textContent: '' };
+  const document = { getElementById(id) { return id === 'btnResetBoothScores' ? button : null; } };
+  const SG = loadEngineSandbox(true, {
+    document,
+    Date: TestDate,
+    localStorage: storage,
+    setTimeout(callback, delay) {
+      const id = nextTimerId++;
+      timers.set(id, { callback, delay });
+      return id;
+    },
+    clearTimeout(id) { timers.delete(id); }
+  });
+  SG.currentLang = 'en';
+
+  const today = new Date(now).toISOString().slice(0, 10);
+  const yesterday = new Date(now - 86400000).toISOString().slice(0, 10);
+  const entries = [{ initials: 'AAA', score: 120, streak: 3, fastestKoSec: 12.5 }];
+  SG.Booth.writeDailyLeaderboard(storage, today, entries);
+  SG.Booth.writeDailyLeaderboard(storage, yesterday, entries);
+  SG.Booth.writeBoothSettings(storage, { eventName: 'Local event', prizeLine: 'A prize' });
+  storage.setItem('unrelated', 'keep');
+
+  const game = Object.create(SG.StreetGrudgeGame.prototype);
+  game.boothState = { dailyLeaderboards: { [today]: entries, [yesterday]: entries } };
+  game.boothResetDeadline = 0;
+  game.boothResetTimer = null;
+  let leaderboardRenders = 0;
+  game.renderBoothLeaderboard = () => { leaderboardRenders += 1; };
+
+  game.resetTodayBoothScores();
+  const firstTimerId = game.boothResetTimer;
+  assert.equal(timers.get(firstTimerId).delay, 4000);
+  assert.equal(button.textContent, SG.t('boothConfirmReset'));
+  assert.equal(SG.Booth.readDailyLeaderboard(storage, today).length, 1);
+  assert.equal(leaderboardRenders, 0);
+
+  now += 4000;
+  timers.get(firstTimerId).callback();
+  assert.equal(button.textContent, SG.t('boothResetScores'));
+  assert.equal(SG.Booth.readDailyLeaderboard(storage, today).length, 1);
+
+  game.resetTodayBoothScores();
+  const secondTimerId = game.boothResetTimer;
+  assert.equal(button.textContent, SG.t('boothConfirmReset'));
+  now += 3999;
+  game.resetTodayBoothScores();
+
+  assert.equal(SG.Booth.readDailyLeaderboard(storage, today).length, 0);
+  assert.equal(SG.Booth.readDailyLeaderboard(storage, yesterday).length, 1);
+  const savedSettings = SG.Booth.readBoothSettings(storage);
+  assert.equal(savedSettings.eventName, 'Local event');
+  assert.equal(savedSettings.prizeLine, 'A prize');
+  assert.equal(storage.getItem('unrelated'), 'keep');
+  assert.equal(game.boothState.dailyLeaderboards[today].length, 0);
+  assert.equal(leaderboardRenders, 1);
+  assert.equal(button.textContent, SG.t('boothResetScores'));
+  assert.equal(timers.has(secondTimerId), false);
+});
 
 test('active Booth champions cannot change their hidden title pick, and challengers skip the champion fighter', () => {
   const SG = loadEngineSandbox(true);
