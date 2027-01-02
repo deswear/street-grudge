@@ -186,6 +186,15 @@ class Peer {
   }
 }
 
+// A broken address such as "//" must get a refusal, not stop the relay in the middle of a match
+function requestUrl(req) {
+  try {
+    return new URL(req.url, 'http://relay');
+  } catch {
+    return new URL('http://relay/invalid-address');
+  }
+}
+
 function createRelay(options = {}) {
   const key = options.key || crypto.randomBytes(6).toString('hex');
   const onPhone = options.onPhone || (() => {});
@@ -273,7 +282,7 @@ function createRelay(options = {}) {
   }
 
   const server = http.createServer((req, res) => {
-    const url = new URL(req.url, 'http://relay');
+    const url = requestUrl(req);
     const reply = (status, type, body) => {
       res.writeHead(status, {
         'Content-Type': type,
@@ -311,7 +320,7 @@ function createRelay(options = {}) {
 
   server.on('upgrade', (req, socket, head) => {
     socket.on('error', () => socket.destroy());
-    const url = new URL(req.url, 'http://relay');
+    const url = requestUrl(req);
     // A web page from somewhere else must not be able to drive the game
     const ownOrigin = [`http://${req.headers.host}`, `https://${req.headers.host}`].includes(req.headers.origin);
     const asHost = url.pathname === '/ws/host' && isThisComputer(req);

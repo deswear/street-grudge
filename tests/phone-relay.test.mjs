@@ -221,3 +221,13 @@ test('the ban screen sends move names to the phones, and a tapped move goes to t
   pad.send({ t: 'ban', i: 1 });
   assert.deepEqual(await host.next('ban'), { t: 'ban', slot: 0, i: 1 });
 });
+
+test('a broken address is refused and the relay keeps running', async (t) => {
+  const { port } = await start(t);
+  const pageStatus = (route) => new Promise((resolve, reject) => {
+    http.get({ host: '127.0.0.1', port, path: route }, (res) => { res.resume(); resolve(res.statusCode); }).on('error', reject);
+  });
+  assert.equal(await pageStatus('//'), 404);
+  assert.equal(await handshakeStatus(port, '//', `http://127.0.0.1:${port}`), 403);
+  assert.equal(await pageStatus('/pad'), 200);
+});
